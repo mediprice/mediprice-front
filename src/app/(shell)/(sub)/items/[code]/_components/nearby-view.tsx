@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useMemo, useState } from 'react';
 
+import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
-import { MapSheet } from '@/components/ui/map-sheet';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DirectionsButton } from '@/features/hospitals/components/directions-button';
@@ -250,9 +250,13 @@ export function NearbyView({
   if (!isDesktop) {
     return (
       <div className="flex h-[calc(100dvh-var(--spacing-top-bar))] flex-col">
-        <MapSheet map={map} header={controls}>
-          {list}
-        </MapSheet>
+        <BottomSheet
+          map={map}
+          header={<div className="px-page pb-3">{controls}</div>}
+          label={t('title')}
+        >
+          <div className="px-page pb-6">{list}</div>
+        </BottomSheet>
       </div>
     );
   }
