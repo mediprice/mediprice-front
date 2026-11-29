@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 import Link from 'next/link';
-import { type ComponentProps, useCallback } from 'react';
+import { type ComponentProps, type ReactNode, useCallback } from 'react';
 
 import { Chip } from '@/components/ui/chip';
 
@@ -15,9 +15,15 @@ type ChipLink = {
 export function ChipLinks({
   label,
   chips,
+  extra,
+  note,
 }: {
   label: string;
   chips: ChipLink[];
+  /** 줄 끝에 덧붙일 칩(예: '잘 모르겠어요'). */
+  extra?: ReactNode;
+  /** 줄 아래 한 줄 안내(예: 고른 칩의 설명). */
+  note?: ReactNode;
 }) {
   const selectedKey = chips.find((chip) => chip.isSelected)?.key;
   /** 모바일 가로 줄에서 고른 칩이 화면 밖에 있으면 줄만 밀어 보이게 한다(페이지는 움직이지 않는다). */
@@ -54,7 +60,9 @@ export function ChipLinks({
             </Chip>
           </li>
         ))}
+        {extra && <li className="shrink-0">{extra}</li>}
       </ul>
+      {note}
     </div>
   );
 }

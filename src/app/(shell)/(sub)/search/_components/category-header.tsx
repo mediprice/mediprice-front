@@ -10,6 +10,7 @@ import {
 import { PageContainer } from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { HomeCategoryId } from '@/features/npay/catalog';
+import { subHintKey } from '@/features/npay/sub-hints';
 import { useCategoryLabel } from '@/features/npay/use-category-label';
 import {
   regionQuery,
@@ -22,6 +23,7 @@ import { categoryHref } from './category-href';
 import { ChipLinks } from './chip-links';
 import { ChipLinksSkeleton } from './chip-links-skeleton';
 import { KeepPhrase } from './keep-phrase';
+import { UnsureChip } from './unsure-chip';
 
 type Crumb = {
   key: string;
@@ -75,6 +77,17 @@ export function CategoryHeader({
     })),
   ];
   const isTitleKnown = Boolean(view) || (homeId !== undefined && !code);
+  const selectedChip = view?.chips.find(
+    (chip) => chip.code === view.selectedCode,
+  );
+  const hintKey = selectedChip ? subHintKey(selectedChip.code) : null;
+  const selectedHint =
+    selectedChip && hintKey
+      ? t('category.selectedHint', {
+          name: label(selectedChip.code, selectedChip.name),
+          hint: t(`category.subHints.${hintKey}`),
+        })
+      : null;
   const current = isTitleKnown ? crumbs.at(-1) : undefined;
   const parents = isTitleKnown ? crumbs.slice(0, -1) : crumbs;
 
@@ -162,6 +175,20 @@ export function CategoryHeader({
         view.chips.length > 0 && (
           <ChipLinks
             label={t('category.subCategories')}
+            extra={
+              homeId && (
+                <UnsureChip
+                  name={current?.label ?? t(`category.home.${homeId}`)}
+                />
+              )
+            }
+            note={
+              selectedHint && (
+                <p className="text-body-sm text-text-secondary">
+                  {selectedHint}
+                </p>
+              )
+            }
             chips={[
               {
                 key: 'all',
