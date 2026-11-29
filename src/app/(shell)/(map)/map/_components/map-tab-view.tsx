@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LocateFixed, RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { BottomSheet, type SheetSnap } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { lastSegment } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
 import { cn } from '@/lib/utils';
 
+import { baseCaptionKey } from './base-caption';
 import { HospitalOfferings, HospitalPanelHeader } from './hospital-panel';
 import { HospitalPeekCard } from './hospital-peek-card';
 import { LocationNoticeBanner } from './location-notice-banner';
@@ -48,7 +49,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
     categoryCodes,
     sort,
   });
-  const { selectedId, select } = useMapSelection(
+  const { selectedId, select, reset } = useMapSelection(
     initialParams.hospital ?? null,
   );
   const itemDetail = useQuery({
@@ -74,13 +75,40 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       back: null,
       hospital: null,
     });
+    reset();
     router.replace(query ? `/map?${query}` : '/map');
   }
 
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  /** 목록에서 병원으로 들어갈 때의 스크롤과 누른 줄. 목록으로 돌아오면 그 자리와 포커스를 되살린다. */
+  const listReturn = useRef<{ scrollTop: number; rowId: string } | null>(null);
+  const previousId = useRef(selectedId);
+
   function choose(id: string | null) {
+    if (id && !selectedId && scroller) {
+      listReturn.current = { scrollTop: scroller.scrollTop, rowId: id };
+    }
     select(id);
     setSnap('peek');
   }
+
+  useEffect(() => {
+    const previous = previousId.current;
+    previousId.current = selectedId;
+    if (previous === selectedId || !scroller) return;
+    requestAnimationFrame(() => {
+      if (selectedId) {
+        scroller.scrollTo({ top: 0 });
+        focusVisible('[data-hospital-title]');
+        return;
+      }
+      const saved = listReturn.current;
+      listReturn.current = null;
+      if (!saved) return;
+      scroller.scrollTo({ top: saved.scrollTop });
+      focusVisible(`[data-row-id="${CSS.escape(saved.rowId)}"]`);
+    });
+  }, [selectedId, scroller]);
 
   const overlay = (
     <MapOverlayBar
@@ -167,6 +195,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       item={item}
       sort={sort}
       onSortChange={setSort}
+      baseCaption={baseCaptionKey(state.source, initialParams.region)}
     />
   );
 
@@ -215,6 +244,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
         label={t('tab.listLabel')}
         snap={snap}
         onSnapChange={setSnap}
+        scrollRef={setScroller}
         bottomInset="tab-bar"
         header={head}
         map={map}
@@ -223,6 +253,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
           map: 'lg:relative lg:inset-auto lg:col-start-2 lg:row-start-1',
           section:
             'lg:static lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:rounded-none lg:border-r lg:border-hairline lg:shadow-none',
+          head: 'lg:touch-auto lg:select-auto',
           handle: 'lg:hidden',
           scroller: 'lg:overflow-y-auto',
           inset: 'lg:hidden',
@@ -235,6 +266,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
               ykiho={selectedId}
               categoryCodes={categoryCodes}
               fieldName={field ? tField(field) : null}
+              onOpenItem={() => scroller?.scrollTo({ top: 0 })}
             />
           ) : (
             <>
@@ -264,4 +296,12 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       />
     </>
   );
+}
+
+/** 같은 내용이 모바일·데스크톱용으로 둘 있을 때(하나는 숨김) 보이는 쪽에 포커스를 둔다. */
+function focusVisible(selector: string) {
+  const target = [...document.querySelectorAll<HTMLElement>(selector)].find(
+    (element) => element.offsetParent !== null,
+  );
+  target?.focus({ preventScroll: true });
 }

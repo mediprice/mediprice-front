@@ -73,11 +73,13 @@ export function HospitalPanelHeader({
         <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
         {t('back')}
       </button>
-      {hospital ? (
-        <h2 className="text-title break-keep">{hospital.name}</h2>
-      ) : (
-        <Skeleton className="h-7 w-56" />
-      )}
+      <h2
+        data-hospital-title
+        tabIndex={-1}
+        className="text-title break-keep outline-none"
+      >
+        {hospital ? hospital.name : <Skeleton className="h-7 w-56" />}
+      </h2>
       <div className="flex flex-col gap-0.5">
         <p className="text-body-sm text-text-secondary">
           {distanceMeters === null ? (
@@ -144,10 +146,13 @@ export function HospitalOfferings({
   ykiho,
   categoryCodes,
   fieldName,
+  onOpenItem,
 }: {
   ykiho: string;
   categoryCodes: readonly string[] | null;
   fieldName: string | null;
+  /** 항목 가격 카드를 열 때(시트 스크롤을 맨 위로). */
+  onOpenItem: () => void;
 }) {
   const t = useTranslations('map.hospital');
   const tActions = useTranslations('common.actions');
@@ -217,7 +222,15 @@ export function HospitalOfferings({
             key={group.name}
             name={group.name}
             offerings={group.offerings}
-            onSelect={setItem}
+            onSelect={(code) => {
+              setItem(code);
+              onOpenItem();
+              requestAnimationFrame(() =>
+                document
+                  .getElementById('selected-item')
+                  ?.focus({ preventScroll: true }),
+              );
+            }}
           />
         ))
       )}

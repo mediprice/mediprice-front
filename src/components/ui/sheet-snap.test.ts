@@ -38,6 +38,20 @@ describe('settleSnap', () => {
 });
 
 describe('shouldDragSheet', () => {
+  it('넓은 화면에서 시트를 풀어 둔(static) 때는 어떤 손짓도 가져가지 않는다', () => {
+    expect(
+      shouldDragSheet({ scrollTop: 0, deltaY: 20, snap: 'half', docked: true }),
+    ).toBe(false);
+    expect(
+      shouldDragSheet({
+        scrollTop: 0,
+        deltaY: -20,
+        snap: 'peek',
+        docked: true,
+      }),
+    ).toBe(false);
+  });
+
   it('내용이 맨 위일 때 아래로 끌면 시트가 내려간다', () => {
     expect(shouldDragSheet({ scrollTop: 0, deltaY: 20, snap: 'full' })).toBe(
       true,

@@ -30,11 +30,12 @@ import { useGeolocation } from '@/features/map/use-geolocation';
 import { useLocationAccess } from '@/features/map/use-location-access';
 import { useLocationConsent } from '@/features/map/use-location-consent';
 
+import type { CenterSource } from './base-caption';
+
 /** deferred: 현재 위치를 쓰지 않고 지역 중심(서울시청 등)을 보고 있다. "내 위치 사용"으로 이어 간다. */
 export type LocationNotice = 'denied' | 'unavailable' | 'outside' | 'deferred';
 /** 지도가 맞출 검색 영역. 사용자 동작마다 새 객체라서 같은 곳을 다시 골라도 지도가 돌아온다. */
 export type MapSearch = { center: LatLng; radius: RadiusOption };
-type CenterSource = 'url' | 'area' | 'location' | 'fallback';
 
 const currentPath = () => window.location.pathname + window.location.search;
 
@@ -163,6 +164,8 @@ export function useMapSearch(initial: MapParams) {
 
   return {
     search,
+    /** 지금 검색 중심이 어디서 왔는지(내 위치·지도 이동·공유 주소·지역 중심). */
+    source,
     radius,
     notice,
     dismissNotice: () => setNotice(null),

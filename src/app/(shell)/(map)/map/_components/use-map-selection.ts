@@ -9,11 +9,15 @@ const PARAM = 'h';
 /** 지도 탭에서 고른 병원. 주소의 ?h=와 함께 움직여, 휴대폰 뒤로 가기가 카드를 닫고 공유 주소가 카드를 연다. */
 export function useMapSelection(initial: string | null) {
   const [selectedId, setSelectedId] = useState(initial);
-  const enteredWithSelection = useRef(initial !== null);
+  /** 이 화면이 pushState로 쌓은 칸이 지금 기록 맨 위에 있는지. 있을 때만 닫으며 뒤로 간다. */
+  const hasPushed = useRef(false);
 
   useEffect(() => {
-    const sync = () =>
-      setSelectedId(new URLSearchParams(window.location.search).get(PARAM));
+    const sync = () => {
+      const current = new URLSearchParams(window.location.search).get(PARAM);
+      if (current === null) hasPushed.current = false;
+      setSelectedId(current);
+    };
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
@@ -22,10 +26,13 @@ export function useMapSelection(initial: string | null) {
     const action = selectionHistoryAction({
       from: selectedId,
       to: next,
-      enteredWithSelection: enteredWithSelection.current,
+      hasPushed: hasPushed.current,
     });
     if (action === 'none') return;
+    /** 뒤로 가기가 끝나기 전에 또 닫히지 않게(지도 두 번 누르기 등) 상태를 먼저 비운다. */
+    setSelectedId(next);
     if (action === 'back') {
+      hasPushed.current = false;
       window.history.back();
       return;
     }
@@ -34,12 +41,17 @@ export function useMapSelection(initial: string | null) {
     else url.searchParams.delete(PARAM);
     if (action === 'push') {
       window.history.pushState(window.history.state, '', url);
+      hasPushed.current = true;
     } else {
       window.history.replaceState(window.history.state, '', url);
-      if (next === null) enteredWithSelection.current = false;
     }
-    setSelectedId(next);
   }
 
-  return { selectedId, select };
+  /** 주소를 새로 바꿀 때(항목 지우기) 고른 병원과 쌓은 기록을 잊는다. */
+  function reset() {
+    hasPushed.current = false;
+    setSelectedId(null);
+  }
+
+  return { selectedId, select, reset };
 }

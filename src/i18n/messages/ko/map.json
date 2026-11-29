@@ -125,7 +125,13 @@
     "emptyField": "이 반경에 이 분야 가격을 공개한 병원이 없어요",
     "widen": "반경 {km, number}km로 넓히기",
     "error": "병원을 불러오지 못했어요",
-    "listLabel": "주변 병원"
+    "listLabel": "주변 병원",
+    "base": {
+      "myLocation": "내 위치 기준",
+      "mapCenter": "지도 중심 기준",
+      "seoulCityHall": "서울시청 기준 · 내 위치를 쓰려면 오른쪽 위 버튼",
+      "gyeonggiOffice": "경기도청 기준 · 내 위치를 쓰려면 오른쪽 위 버튼"
+    }
   },
   "hospital": {
     "close": "닫기",

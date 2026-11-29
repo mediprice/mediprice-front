@@ -57,11 +57,15 @@ export function shouldDragSheet({
   scrollTop,
   deltaY,
   snap,
+  docked = false,
 }: {
   scrollTop: number;
   deltaY: number;
   snap: SheetSnap;
+  /** 넓은 화면에서 시트를 평범한 흐름(static)으로 풀어 둔 상태. 손짓은 모두 스크롤이다. */
+  docked?: boolean;
 }): boolean {
+  if (docked) return false;
   if (deltaY > 0) return scrollTop <= 0;
   if (deltaY < 0) return snap !== 'full';
   return false;

@@ -53,11 +53,13 @@ export function HospitalPeekCard({
     <div className="flex flex-col gap-3 px-page pb-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {hospital ? (
-            <h2 className="text-title break-keep">{hospital.name}</h2>
-          ) : (
-            <Skeleton className="h-7 w-48" />
-          )}
+          <h2
+            data-hospital-title
+            tabIndex={-1}
+            className="text-title break-keep outline-none"
+          >
+            {hospital ? hospital.name : <Skeleton className="h-7 w-48" />}
+          </h2>
           <p className="text-body-sm text-text-secondary">
             <SubLine
               className={hospital?.className ?? null}

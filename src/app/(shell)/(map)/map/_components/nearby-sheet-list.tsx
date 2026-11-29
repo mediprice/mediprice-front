@@ -16,6 +16,8 @@ import type { NearbyHospital, NearbySort } from '@/features/map/queries';
 import { useDistanceLabel } from '@/features/map/use-distance-label';
 import { cn } from '@/lib/utils';
 
+import type { BaseCaptionKey } from './base-caption';
+
 type NearbyPage = { content: NearbyHospital[]; totalElements: number };
 type NearbyQuery = UseInfiniteQueryResult<InfiniteData<NearbyPage>>;
 
@@ -29,8 +31,11 @@ export function NearbyHead({
   item,
   sort,
   onSortChange,
+  baseCaption,
   className,
 }: {
+  /** 어디 기준인지 한 줄(map.tab.base). */
+  baseCaption: BaseCaptionKey;
   total: number | null;
   shown: number;
   isLoading: boolean;
@@ -51,11 +56,12 @@ export function NearbyHead({
               ? t('headLoading')
               : t('headTitle', { km: radius / 1000, count: total })}
           </h2>
-          {total !== null && total > shown && (
-            <p className="text-caption text-text-tertiary">
-              {t('headShown', { total, shown })}
-            </p>
-          )}
+          <p className="text-caption text-text-tertiary">
+            {t(`base.${baseCaption}`)}
+            {total !== null && total > shown && (
+              <> · {t('headShown', { total, shown })}</>
+            )}
+          </p>
         </div>
         <Select
           aria-label={t('radiusLabel')}
@@ -205,6 +211,7 @@ function NearbyRow({
     <button
       type="button"
       aria-current={isSelected || undefined}
+      data-row-id={hospital.ykiho}
       onClick={onSelect}
       className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3.5 text-left hover:bg-surface aria-[current=true]:bg-primary-tint"
     >

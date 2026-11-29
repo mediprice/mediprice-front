@@ -96,6 +96,7 @@ export function BottomSheet({
   const head = useRef<HTMLDivElement>(null);
   const inset = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
   const drag = useRef<Drag | null>(null);
 
   const change = (next: SheetSnap) => {
@@ -162,6 +163,11 @@ export function BottomSheet({
   };
 
   const readSnap = useEffectEvent(() => snap);
+  /** 넓은 화면에서 lg 클래스로 시트를 평범한 흐름(static)으로 풀었으면 끌기를 모두 끄고 스크롤에 맡긴다. */
+  const isDocked = () =>
+    section.current !== null &&
+    getComputedStyle(section.current).position === 'static';
+  const readDocked = useEffectEvent(isDocked);
   const startContentDrag = useEffectEvent((startY: number) => {
     if (restingTop === null) return false;
     drag.current = {
@@ -197,10 +203,12 @@ export function BottomSheet({
             scrollTop: element.scrollTop,
             deltaY,
             snap: readSnap(),
+            docked: readDocked(),
           })
         )
           return;
-        sheetOwns = startContentDrag(startY);
+        /** 내용을 스크롤하다 넘겨받았으면 손가락이 지금 있는 곳에서 시작해 시트가 튀지 않게 한다. */
+        sheetOwns = startContentDrag(y);
         if (!sheetOwns) return;
       }
       event.preventDefault();
@@ -223,7 +231,7 @@ export function BottomSheet({
   }, []);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || isDocked()) return;
     const target = event.target as HTMLElement;
     /** 머리 안의 버튼·링크·입력은 누르기 그대로 두고, 그 밖(빈 곳·손잡이)에서만 끈다. */
     const isHandle = target.closest('[data-sheet-handle]') !== null;
@@ -249,11 +257,11 @@ export function BottomSheet({
       ref={container}
       className={cn('relative min-h-0 flex-1 overflow-hidden', className)}
     >
-      <div className={cn('absolute inset-0', classNames?.map)}>{map}</div>
       <section
+        ref={section}
         aria-label={label}
         className={cn(
-          'absolute inset-x-0 bottom-0 flex flex-col rounded-t-3xl bg-bg shadow-sheet',
+          'absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl bg-bg shadow-sheet',
           dragTop === null &&
             'transition-[top] duration-250 ease-standard motion-reduce:transition-none',
           top === null &&
@@ -317,6 +325,8 @@ export function BottomSheet({
           className={cn('shrink-0', INSET[bottomInset], classNames?.inset)}
         />
       </section>
+      {/** 키보드·스크린 리더가 본문을 먼저 지나도록 지도는 시트 뒤에 둔다(겹침은 z-index로). */}
+      <div className={cn('absolute inset-0', classNames?.map)}>{map}</div>
     </div>
   );
 }

@@ -8,7 +8,7 @@ describe('selectionHistoryAction', () => {
       selectionHistoryAction({
         from: null,
         to: 'A',
-        enteredWithSelection: false,
+        hasPushed: false,
       }),
     ).toBe('push');
   });
@@ -18,7 +18,7 @@ describe('selectionHistoryAction', () => {
       selectionHistoryAction({
         from: 'A',
         to: 'B',
-        enteredWithSelection: false,
+        hasPushed: false,
       }),
     ).toBe('replace');
   });
@@ -28,17 +28,17 @@ describe('selectionHistoryAction', () => {
       selectionHistoryAction({
         from: 'A',
         to: null,
-        enteredWithSelection: false,
+        hasPushed: true,
       }),
     ).toBe('back');
   });
 
-  it('공유 주소로 병원이 열린 채 들어왔으면 닫을 때 뒤로 가지 않고(사이트를 떠나므로) 바꿔 쓴다', () => {
+  it('직접 쌓은 기록이 없으면(공유 주소로 열린 채 들어왔거나 항목을 지워 주소를 바꿨으면) 닫을 때 뒤로 가지 않고 바꿔 쓴다', () => {
     expect(
       selectionHistoryAction({
         from: 'A',
         to: null,
-        enteredWithSelection: true,
+        hasPushed: false,
       }),
     ).toBe('replace');
   });
@@ -48,7 +48,7 @@ describe('selectionHistoryAction', () => {
       selectionHistoryAction({
         from: 'A',
         to: 'A',
-        enteredWithSelection: false,
+        hasPushed: false,
       }),
     ).toBe('none');
   });
