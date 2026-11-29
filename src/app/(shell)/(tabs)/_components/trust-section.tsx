@@ -10,7 +10,10 @@ export function TrustSection({ stats }: { stats: SiteStats | null }) {
   const t = useTranslations('home.trust');
   const format = useFormatter();
   return (
-    <section aria-labelledby="home-trust" className="bg-surface">
+    <section
+      aria-labelledby="home-trust"
+      className="border-t-[10px] border-surface bg-bg"
+    >
       <PageContainer className="space-y-4 py-section lg:space-y-6">
         <SectionHeader id="home-trust" title={t('title')} />
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4 [&_li>span:last-child]:min-w-0 [&>li]:min-w-0">

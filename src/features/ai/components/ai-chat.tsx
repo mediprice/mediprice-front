@@ -281,7 +281,7 @@ export function AiChat() {
           onMouseDown={keepTypingFocus}
           onBlur={handleBlur}
           className={cn(
-            'group/chat flex min-w-0 flex-1 flex-col bg-surface md:mx-auto md:max-w-2xl lg:mx-0 lg:max-w-none',
+            'group/chat flex min-w-0 flex-1 flex-col bg-bg md:mx-auto md:max-w-2xl lg:mx-0 lg:max-w-none lg:border lg:border-border',
             /** 모바일은 상단 바와 하단 탭바 사이를 채운다. 입력 중에는 탭바가 숨으므로(globals.css) 그 높이까지 쓴다. 키보드가 열리면 dvh가 줄어든다. */
             'h-[calc(100dvh-var(--spacing-top-bar)-var(--spacing-tab-bar)-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]',
             'max-lg:has-[textarea:focus]:h-[calc(100dvh-var(--spacing-top-bar)-env(safe-area-inset-top,0px))]',

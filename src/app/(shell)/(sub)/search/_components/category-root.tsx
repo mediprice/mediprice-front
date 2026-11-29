@@ -74,7 +74,7 @@ export function CategoryRoot({
         </p>
       </PageContainer>
 
-      <div className="flex-1 bg-surface lg:bg-bg">
+      <div className="flex-1 border-t-[10px] border-surface bg-bg lg:border-t-0">
         <PageContainer className="space-y-8 pt-5 pb-section md:max-w-2xl lg:max-w-page lg:pt-2">
           <section
             aria-labelledby="search-home-categories"

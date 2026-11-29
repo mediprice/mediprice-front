@@ -56,7 +56,7 @@ export function ItemViewSwitch({
   return (
     <>
       {canOffer && (
-        <div className="bg-surface">
+        <div className="bg-bg">
           <PageContainer className="pt-4 md:max-w-2xl lg:max-w-page">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-bg px-4 py-3 shadow-card">
               <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">

@@ -91,6 +91,8 @@
 
 ### 4.2 디자인 체계
 
+> 2026-11-29 개정: 운영자가 회색·흰색 카드 인상과 고대비 시안 세 개를 "딱딱하다"며 받지 않았다. 당근·직방과 getdesign.kr을 참고로 들었고, 시안 C "부드러운 파랑"을 골랐다. 지금 규칙은 `docs/coding-convention.md` 8.2에 있다. 흰 바탕과 10px 구역 띠, 구분선 목록, 알약 버튼, 분야 색 타일을 쓰고, primary는 `#2f6bff`, 글자는 `#1b1d21`이다. 아래 색 토큰과 면 규칙은 개정 전 내용이다.
+
 **색 토큰**: 리브랜딩 브랜치의 `src/app/globals.css` 값을 그대로 가져온다. 이름은 바꾸지 않는다.
 
 - 주요 값: primary `#1a5fd8`, primary-text `#1a56c4`, primary-tint `#ebf2fe`, text-primary `#16202b`, text-secondary `#4a5563`, text-tertiary `#5e6976`, surface `#f3f5f7`, border `#e3e7eb`, hairline `#eef1f4`.

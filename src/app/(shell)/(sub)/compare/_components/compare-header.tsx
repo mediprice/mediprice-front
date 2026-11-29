@@ -89,7 +89,7 @@ export function CompareHeader({
           : t('basisLowestUnnamed');
 
   return (
-    <div className="bg-surface">
+    <div className="border-b border-hairline bg-bg">
       <PageContainer className="flex flex-col gap-2.5 pt-6 pb-5 md:max-w-2xl lg:max-w-page lg:pt-6 lg:pb-8">
         <Breadcrumb>
           <BreadcrumbLink href="/">{t('breadcrumbHome')}</BreadcrumbLink>

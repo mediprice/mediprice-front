@@ -257,7 +257,7 @@ export function NearbyView({
     );
   }
   return (
-    <div className="bg-surface">
+    <div className="bg-bg">
       <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)_26rem] gap-6 px-8 py-8">
         <div className="sticky top-(--spacing-top-nav) h-[calc(100dvh-var(--spacing-top-nav)-4rem)] overflow-hidden rounded-xl shadow-card">
           {map}

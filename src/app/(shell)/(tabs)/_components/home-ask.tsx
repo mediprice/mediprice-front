@@ -1,13 +1,12 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import { MAX_INPUT_LENGTH } from '@/features/ai/limits';
 import { queueAsk } from '@/features/ai/queued-ask';
 import { LocationChip } from '@/features/map/components/location-chip';
@@ -23,11 +22,13 @@ export function HomeAsk() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('symptom');
   const [text, setText] = useState('');
-  const modeLabelId = useId();
   const inputId = useId();
 
   const ask = (value: string) => {
-    if (!value.trim()) return;
+    if (!value.trim()) {
+      document.getElementById(inputId)?.focus();
+      return;
+    }
     queueAsk(value, 'send');
     router.push('/ai');
   };
@@ -36,7 +37,7 @@ export function HomeAsk() {
     <section
       aria-labelledby="home-title"
       data-tour="ask"
-      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:gap-5 lg:p-10"
+      className="flex flex-col gap-4 lg:gap-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
@@ -49,19 +50,6 @@ export function HomeAsk() {
         </div>
         <LocationChip className="-mr-1" data-tour="location" />
       </div>
-      <span id={modeLabelId} className="sr-only">
-        {t('modeLabel')}
-      </span>
-      <SegmentedControl
-        name="home-ask-mode"
-        aria-labelledby={modeLabelId}
-        value={mode}
-        onValueChange={setMode}
-        options={[
-          { value: 'symptom', label: t('modes.symptom') },
-          { value: 'name', label: t('modes.name') },
-        ]}
-      />
       {mode === 'symptom' ? (
         <form
           className="flex flex-col gap-3"
@@ -80,7 +68,7 @@ export function HomeAsk() {
             onChange={(event) => setText(event.target.value)}
             placeholder={t('placeholder')}
             rows={3}
-            className="w-full resize-none rounded-lg border border-border-strong bg-bg px-4 py-3 text-field placeholder:text-text-tertiary focus-visible:outline-2 focus-visible:outline-focus-ring lg:min-h-36"
+            className="w-full resize-none rounded-2xl bg-surface px-4 py-3.5 text-field placeholder:text-text-tertiary focus-visible:bg-bg focus-visible:outline-2 focus-visible:outline-primary lg:min-h-36"
           />
           <ul className="flex flex-wrap gap-2" aria-label={t('examplesLabel')}>
             {EXAMPLES.map((key) => (
@@ -93,15 +81,31 @@ export function HomeAsk() {
                 </Chip>
               </li>
             ))}
+            <li>
+              <Chip type="button" onClick={() => setMode('name')}>
+                <Search aria-hidden="true" className="size-4" />
+                {t('modes.name')}
+              </Chip>
+            </li>
           </ul>
-          <Button type="submit" size="lg" disabled={!text.trim()}>
+          <Button type="submit" size="lg">
             <Sparkles aria-hidden="true" />
             {t('submit')}
           </Button>
           <p className="text-caption text-text-tertiary">{t('costHint')}</p>
         </form>
       ) : (
-        <HomeSearchForm />
+        <div className="flex flex-col gap-3">
+          <HomeSearchForm />
+          <Chip
+            type="button"
+            className="w-fit"
+            onClick={() => setMode('symptom')}
+          >
+            <Sparkles aria-hidden="true" className="size-4" />
+            {t('modes.symptom')}
+          </Chip>
+        </div>
       )}
     </section>
   );

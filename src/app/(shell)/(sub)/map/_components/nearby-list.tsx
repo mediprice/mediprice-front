@@ -70,7 +70,7 @@ export function NearbyList({
     <section
       aria-labelledby="map-list-title"
       className={cn(
-        'bg-surface md:w-88 md:shrink-0 md:overflow-y-auto md:border-r md:border-hairline lg:w-100 xl:w-115',
+        'bg-bg md:w-88 md:shrink-0 md:overflow-y-auto md:border-r md:border-hairline lg:w-100 xl:w-115',
         className,
       )}
     >

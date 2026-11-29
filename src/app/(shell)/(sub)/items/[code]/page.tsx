@@ -81,7 +81,7 @@ export default async function ItemPricePage({
               />
             }
           >
-            <div className="bg-surface">
+            <div className="bg-bg">
               <PageContainer className="flex flex-col gap-5 py-6 md:max-w-2xl lg:max-w-page lg:py-10">
                 <ItemHeader
                   code={code}
@@ -96,7 +96,7 @@ export default async function ItemPricePage({
               </PageContainer>
             </div>
             <MobileToolbar code={code} filters={filters} />
-            <div className="flex-1 bg-surface">
+            <div className="flex-1 border-t-[10px] border-surface bg-bg">
               <PageContainer className="flex flex-col gap-4 pt-4 pb-section md:max-w-2xl lg:max-w-page lg:flex-row lg:items-start lg:gap-8 lg:pt-8">
                 <FilterColumn code={code} filters={filters} />
                 <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-6">

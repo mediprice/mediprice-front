@@ -428,13 +428,16 @@ export const hospitalQueries = {
 
 ### 8.2 면 규칙 (MUST)
 
-2026-11-29 설계(`docs/superpowers/specs/2026-11-29-user-centered-ux-design.md` 4.2)에서 정했다.
+2026-11-29 운영자가 고른 시안 C "부드러운 파랑"이다. 당근·직방처럼 편한 인상을 목표로 한다.
 
-1. 페이지 바탕은 한 가지다. 머리 영역에 색 띠(`bg-primary-tint`)를 깔지 않는다. 카드로 담는 화면은 `bg-surface` 바탕을 쓴다.
-2. 내용은 흰 카드 한 종류(`rounded-xl bg-bg shadow-card`)에 담는다. 카드 안에 카드를 넣지 않고 `divide-hairline`으로 나눈다.
-3. 파랑(`primary`, `primary-tint`)은 누를 수 있는 것과 선택 상태에만 쓴다. 안내 상자는 `bg-surface`를 쓴다.
-4. '선택'·'필수' 같은 상태 표시는 `<Tag tone="outline">` 하나로 쓴다.
-5. 아이콘은 lucide-react만 쓰고 이모지는 쓰지 않는다.
+1. 페이지 바탕은 흰색(`bg-bg`)이다. 넓은 회색 바탕을 깔지 않는다. 구역 사이는 10px 띠(`border-t-[10px] border-surface`)로 나눈다.
+2. 목록은 상자 없이 평평하게 두고 `divide-hairline` 구분선으로 나눈다. 꼭 상자가 필요하면 `rounded-xl` + `shadow-card`(그림자가 아니라 1px 테두리)로 쓴다. 상자 안에 상자를 넣지 않는다.
+3. 버튼은 알약 모양(`rounded-full`)이다. 칩도 알약이다. 입력칸은 `rounded-2xl bg-surface`처럼 채운 면을 쓸 수 있다.
+4. 파랑(`primary`, `primary-tint`)은 누를 수 있는 것과 선택 상태에만 쓴다. 분야 아이콘은 `cat-*` 색 타일로 구분하고 이름을 함께 쓴다.
+5. 그림자는 떠 있는 것(시트, 토스트, 다이얼로그, 지도 위 버튼)에만 쓴다.
+6. '선택'·'필수' 같은 상태 표시는 `<Tag tone="outline">` 하나로 쓴다.
+7. 아이콘은 lucide-react만 쓰고 이모지는 쓰지 않는다.
+8. 데스크톱(lg 이상)은 모바일 한 열을 늘리지 않고 따로 짠다(2열, 옆 칸, 넓은 머리).
 
 ### 8.3 디자인 토큰 (MUST)
 

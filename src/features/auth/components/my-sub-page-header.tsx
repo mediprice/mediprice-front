@@ -27,7 +27,7 @@ export function MySubPageHeader({
 }) {
   const tNav = useTranslations('nav');
   return (
-    <div className={cn('lg:bg-surface', isTabRoot && 'bg-surface')}>
+    <div className={'bg-bg'}>
       <PageContainer
         className={cn(
           'flex flex-col gap-2 md:max-w-2xl lg:max-w-page lg:py-10',

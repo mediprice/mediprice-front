@@ -50,7 +50,10 @@ export function PopularItems({
   );
 
   return (
-    <section aria-labelledby="home-popular" className="bg-surface">
+    <section
+      aria-labelledby="home-popular"
+      className="border-t-[10px] border-surface bg-bg"
+    >
       <PageContainer className="space-y-4 py-section lg:space-y-6">
         <SectionHeader
           id="home-popular"

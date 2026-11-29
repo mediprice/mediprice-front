@@ -63,14 +63,16 @@ export default async function HomePage() {
         'home.tour',
       ]}
     >
-      <div className="bg-surface">
-        {/** 데스크톱은 왼쪽에 묻는 상자와 최근 항목, 오른쪽에 분야 목록을 나란히 둔다. 모바일은 한 열이다. */}
-        <PageContainer className="flex flex-col gap-4 py-4 md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8 lg:py-12">
-          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+      {/** 모바일은 상자 없이 흰 바탕에 구역을 띠로 나누고, 데스크톱은 왼쪽 묻는 칸과 오른쪽 분야 목록을 선으로 나눈다. */}
+      <div className="bg-bg">
+        <PageContainer className="flex flex-col py-5 md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12 lg:py-14">
+          <div className="flex min-w-0 flex-col gap-4 pb-6 lg:gap-5 lg:pb-0">
             <HomeAsk />
             <RecentItemChips />
           </div>
-          <FieldList />
+          <div className="-mx-page border-t-[10px] border-surface pt-5 px-page lg:mx-0 lg:border-t-0 lg:border-l lg:border-hairline lg:pt-0 lg:pl-12">
+            <FieldList />
+          </div>
         </PageContainer>
       </div>
       <Suspense>
