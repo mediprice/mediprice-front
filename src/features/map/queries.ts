@@ -30,6 +30,10 @@ export type NearbySearch = {
   size?: number;
   /** 가까운 순(기본) 또는 가격 낮은 순. 가격순은 항목 코드가 있을 때만 보낸다. */
   sort?: NearbySort;
+  /** 항목 없이 비급여 가격이 있는 병원만(병원별 항목 수와 함께). */
+  pricedOnly?: boolean;
+  /** 항목 없이 이 중분류의 가격이 있는 병원만(홈 분야 칩). */
+  categoryCodes?: readonly string[];
 };
 
 export type NearbySort = 'distance' | 'price';
@@ -46,6 +50,11 @@ export function toNearbyCondition(search: NearbySearch): NearbyCondition {
     radius: clampRadius(search.radius),
     ...(search.npayCode && { npayCode: search.npayCode, ...search.band }),
     ...(search.npayCode && search.sort === 'price' && { sort: 'price' }),
+    ...(!search.npayCode && search.pricedOnly && { pricedOnly: true }),
+    ...(!search.npayCode &&
+      search.categoryCodes?.length && {
+        categoryCodes: [...search.categoryCodes],
+      }),
   };
 }
 

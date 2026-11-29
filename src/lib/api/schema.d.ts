@@ -473,6 +473,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/hospitals/{ykiho}/offerings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 병원에서 받을 수 있는 비급여 항목 조회
+         * @description 병원이 가격을 공개한 비급여 항목을 항목마다 한 줄로, 그 병원의 최저가·최고가·가격 수와 함께 조회합니다. 가격이 없으면 빈 배열, 없는 병원이면 404입니다.
+         */
+        get: operations["getOfferings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/hospitals/{ykiho}/prices": {
         parameters: {
             query?: never;
@@ -1038,6 +1058,10 @@ export interface components {
             npayCode?: string;
             /** distance(기본) 또는 price. price는 npayCode가 있어야 한다. */
             sort?: string;
+            /** true면 비급여 가격이 하나라도 있는 병원만(itemCount와 함께). npayCode가 있으면 무시된다. */
+            pricedOnly?: boolean;
+            /** 비급여 중분류 코드(최대 10개). 그 분류 항목 가격이 있는 병원만. npayCode와 함께 쓸 수 없다. */
+            categoryCodes?: string[];
         };
         NearbyHospitalResponse: {
             ykiho: string;
@@ -1053,6 +1077,24 @@ export interface components {
             distanceMeters: number;
             /** Format: int64 */
             minPrice: number | null;
+            /**
+             * Format: int32
+             * @description 가격 공개 항목 수(분류 조건이면 그 안의 수). pricedOnly·categoryCodes로 찾을 때만 있다.
+             */
+            itemCount: number | null;
+        };
+        HospitalOfferingResponse: {
+            npayCode: string;
+            name: string;
+            subcategoryName: string | null;
+            categoryCode: string | null;
+            categoryName: string | null;
+            /** Format: int64 */
+            minPrice: number;
+            /** Format: int64 */
+            maxPrice: number;
+            /** Format: int32 */
+            priceCount: number;
         };
         PageResponseNearbyHospitalResponse: {
             content: components["schemas"]["NearbyHospitalResponse"][];
@@ -1688,6 +1730,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["NpayItemDetailResponse"];
+                };
+            };
+        };
+    };
+    getOfferings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 병원 고유키 */
+                ykiho: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HospitalOfferingResponse"][];
                 };
             };
         };
