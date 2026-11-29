@@ -1,9 +1,11 @@
 import { HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 
 import { openGraphFor } from '@/app/_components/open-graph';
 import { PageContainer } from '@/components/layout/page-container';
+import { HomeTour } from '@/features/onboarding/components/home-tour';
 import { ClientMessages } from '@/i18n/client-messages';
 import { fetchPopularItems, fetchSiteStats } from '@/server/api/home-data';
 
@@ -58,6 +60,7 @@ export default async function HomePage() {
         'home.ask',
         'home.location',
         'home.search',
+        'home.tour',
       ]}
     >
       <div className="bg-surface">
@@ -70,6 +73,9 @@ export default async function HomePage() {
           <FieldList />
         </PageContainer>
       </div>
+      <Suspense>
+        <HomeTour />
+      </Suspense>
       <HydrationBoundary state={prices}>
         <PopularItems ranked={popular} />
       </HydrationBoundary>

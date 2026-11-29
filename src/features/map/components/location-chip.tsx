@@ -9,7 +9,13 @@ import { useLocationAccess } from '@/features/map/use-location-access';
 import { cn } from '@/lib/utils';
 
 /** 지금 기준 위치를 짧게 보여 준다. 누르면 지도로 가서 기존 위치 게이트(로그인·동의·권한)를 거친다. */
-export function LocationChip({ className }: { className?: string }) {
+export function LocationChip({
+  className,
+  ...props
+}: {
+  className?: string;
+  'data-tour'?: string;
+}) {
   const t = useTranslations('home.location');
   const access = useLocationAccess();
   const { permission } = useGeolocation();
@@ -17,6 +23,7 @@ export function LocationChip({ className }: { className?: string }) {
   const isNearMe = access === 'ready' && permission === 'granted';
   return (
     <Link
+      {...props}
       href="/map"
       className={cn(
         'inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-label text-text-secondary hover:bg-surface',

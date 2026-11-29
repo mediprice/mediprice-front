@@ -8,6 +8,7 @@ import { ConsentGate } from '@/features/auth/components/consent-gate';
 import { PendingFavoriteRunner } from '@/features/favorites/components/pending-favorite-runner';
 import { ConnectionBanner } from '@/features/feedback/connection-banner';
 import { Toaster } from '@/features/feedback/toaster';
+import { InstallPromptListener } from '@/features/onboarding/components/install-prompt-listener';
 
 import { IntentPrefetch } from './_components/intent-prefetch';
 import { useNavItems } from './_components/use-nav-items';
@@ -26,6 +27,7 @@ export default function ShellLayout({ children }: { children: ReactNode }) {
       <Toaster />
       <PendingFavoriteRunner />
       <IntentPrefetch />
+      <InstallPromptListener />
     </>
   );
 }

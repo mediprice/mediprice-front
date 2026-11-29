@@ -47,7 +47,7 @@ export function HomeAsk() {
             {t('subtitle')}
           </p>
         </div>
-        <LocationChip className="-mr-1" />
+        <LocationChip className="-mr-1" data-tour="location" />
       </div>
       <span id={modeLabelId} className="sr-only">
         {t('modeLabel')}

@@ -1,7 +1,8 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { CircleAlert, LogOut, UserRound } from 'lucide-react';
+import { CircleAlert, CircleHelp, LogOut, UserRound } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { PageContainer } from '@/components/layout/page-container';
@@ -92,6 +93,13 @@ export function MyHome() {
       {/** 내 정보 홈은 메뉴 카드가 곧 탐색이라 옆 메뉴를 두지 않는다(하위 화면만 옆 메뉴를 쓴다). */}
       <PageContainer className="pb-section md:max-w-2xl lg:max-w-page">
         <MyMenuList />
+        <Link
+          href="/?tour=1"
+          className="mt-4 inline-flex min-h-11 items-center gap-1 text-label text-primary-text hover:underline"
+        >
+          <CircleHelp aria-hidden="true" className="size-4" />
+          {t('tourAgain')}
+        </Link>
         <div className="mt-4 border-t border-hairline pt-6 lg:mt-8 lg:border-t-0 lg:pt-0">
           <Button
             variant="neutral"
