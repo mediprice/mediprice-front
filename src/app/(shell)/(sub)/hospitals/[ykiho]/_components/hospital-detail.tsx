@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
+import { SiteFooter } from '@/components/layout/site-footer';
+import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useRecordView } from '@/features/history/use-record-view';
@@ -25,11 +27,10 @@ import {
 } from '@/features/regions/service-region';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
-import { cn } from '@/lib/utils';
 
 import { DetailSkeleton } from './detail-skeleton';
 import { HospitalActionBar } from './hospital-action-bar';
-import { HospitalHeader } from './hospital-header';
+import { HospitalHeader, HospitalSheetTitle } from './hospital-header';
 import { LocationSection } from './location-section';
 import { OperatingSection } from './operating-section';
 import { PriceList, priceRowKey } from './price-list';
@@ -83,6 +84,8 @@ export function HospitalDetail({
   const [expectedRows, setExpectedRows] = useState(DEFAULT_EXPECTED_ROWS);
   /** 목록에서 골랐으면 그 행. 선택 카드의 "목록으로 돌아가기"가 이 행으로 돌아온다. */
   const [listRow, setListRow] = useState<string | null>(null);
+  /** 모바일 시트의 스크롤 영역. 구역 탭이 이 안의 스크롤을 따라간다. */
+  const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
   const detail = useQuery(hospitalQueries.detail(ykiho));
   useRecordView(hospitalQueries.detail(ykiho));
   /** 선택 항목의 상세도 서버가 채우므로, 로그인했으면 항목도 최근 본 기록에 남긴다(서버 렌더 전과 같은 동작). */
@@ -239,7 +242,7 @@ export function HospitalDetail({
       )}
       {hasSettled && (
         <>
-          <SectionNav />
+          <SectionNav scrollRoot={scrollRoot} />
           <PriceList
             ykiho={ykiho}
             selectedItem={item}
@@ -272,39 +275,50 @@ export function HospitalDetail({
   }
 
   /**
-   * 지도와 함께 보는 상세. 데스크톱은 왼쪽 패널에 병원 정보, 오른쪽은 화면 끝까지 지도이고 지도는 스크롤해도 머문다.
-   * 모바일은 위에 지도(항목을 골랐으면 가격이 첫 화면에 들도록 낮게), 아래에 같은 정보가 이어진다. 키보드는 본문을 먼저 지나도록 DOM은 본문이 앞이다.
-   * 패널은 창 스크롤을 그대로 써서 구역 탭(SectionNav)이 그대로 동작한다.
+   * 지도와 함께 보는 상세. 모바일은 지도 위에 끌어 올리는 시트이고(숨김·반·전체), 처음에는 항목을 골라 왔으면 다 펼쳐 가격 카드를 보여 준다.
+   * 데스크톱은 같은 마크업을 lg 클래스로 풀어 왼쪽 패널(창 스크롤) + 오른쪽 고정 지도로 그린다. 화면 크기로 갈라 그리지 않아 서버 렌더와 같다.
    */
   return (
-    <div className="flex min-h-dvh flex-col pb-24 lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:pb-0 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
-      {/** 모바일은 지도 위로 끌어 올린 시트처럼 보이게 둥근 윗변과 그림자를 둔다. 창 스크롤을 그대로 써서 구역 탭이 동작하도록 overflow-clip(스크롤 영역을 만들지 않음)을 쓴다. */}
-      <div className="relative min-w-0 max-lg:-mt-5 max-lg:overflow-clip max-lg:rounded-t-3xl max-lg:bg-bg max-lg:shadow-sheet">
-        <span
-          aria-hidden="true"
-          className="absolute top-2 left-1/2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong/50 lg:hidden"
+    <div
+      data-sheet-page
+      className="flex flex-col max-lg:h-[calc(100dvh-var(--spacing-top-bar)-env(safe-area-inset-top,0px))]"
+    >
+      <BottomSheet
+        label={hospital.name}
+        defaultSnap={initialItem ? 'full' : 'half'}
+        bottomInset="action-bar"
+        scrollRef={setScrollRoot}
+        header={<HospitalSheetTitle hospital={hospital} />}
+        map={
+          <HospitalAreaMap
+            ykiho={ykiho}
+            name={hospital.name}
+            position={position}
+            itemCode={item}
+            band={comparableBand(summary.data?.avgPrice)}
+            directionsQuery={hospital.address?.trim() || hospital.name}
+          />
+        }
+        className="lg:grid lg:flex-none lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:overflow-visible xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]"
+        classNames={{
+          map: 'lg:sticky lg:inset-auto lg:top-top-nav lg:col-start-2 lg:row-start-1 lg:h-[calc(100dvh-var(--spacing-top-nav))] lg:border-l lg:border-hairline',
+          section:
+            'lg:static lg:col-start-1 lg:row-start-1 lg:min-h-[calc(100dvh-var(--spacing-top-nav))] lg:rounded-none lg:shadow-none',
+          head: 'lg:hidden',
+          scroller: 'lg:overflow-visible',
+        }}
+      >
+        <HospitalHeader
+          hospital={hospital}
+          itemCrumb={itemCrumb}
+          titleInSheet
         />
-        <HospitalHeader hospital={hospital} itemCrumb={itemCrumb} />
         <div className="flex min-w-0 flex-col gap-8 pt-6 px-page pb-section lg:gap-10 lg:pt-8">
           {sections}
         </div>
-      </div>
+        <SiteFooter className="lg:hidden" />
+      </BottomSheet>
       <HospitalActionBar hospital={hospital} position={position} />
-      <div
-        className={cn(
-          'border-b border-hairline max-lg:order-first lg:sticky lg:top-top-nav lg:h-[calc(100dvh-var(--spacing-top-nav))] lg:border-b-0 lg:border-l',
-          item ? 'h-[28svh] min-h-48' : 'h-[36svh] min-h-60',
-        )}
-      >
-        <HospitalAreaMap
-          ykiho={ykiho}
-          name={hospital.name}
-          position={position}
-          itemCode={item}
-          band={comparableBand(summary.data?.avgPrice)}
-          directionsQuery={hospital.address?.trim() || hospital.name}
-        />
-      </div>
     </div>
   );
 }

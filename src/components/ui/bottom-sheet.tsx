@@ -61,6 +61,7 @@ export function BottomSheet({
   scrollRef,
   label,
   className,
+  classNames,
 }: {
   map: ReactNode;
   /** 숨김일 때도 보이는 머리. */
@@ -76,6 +77,13 @@ export function BottomSheet({
   /** 시트 영역 이름(스크린 리더). */
   label?: string;
   className?: string;
+  /** 넓은 화면에서 시트를 풀어 평범한 흐름으로 그릴 때(lg:static 등) 부분별로 덧붙일 클래스. */
+  classNames?: {
+    map?: string;
+    section?: string;
+    head?: string;
+    scroller?: string;
+  };
 }) {
   const t = useTranslations('common.sheet');
   const [innerSnap, setInnerSnap] = useState<SheetSnap>(defaultSnap);
@@ -239,7 +247,7 @@ export function BottomSheet({
       ref={container}
       className={cn('relative min-h-0 flex-1 overflow-hidden', className)}
     >
-      <div className="absolute inset-0">{map}</div>
+      <div className={cn('absolute inset-0', classNames?.map)}>{map}</div>
       <section
         aria-label={label}
         className={cn(
@@ -252,6 +260,7 @@ export function BottomSheet({
               : snap === 'half'
                 ? 'top-[48%]'
                 : 'top-[calc(100%-8rem)]'),
+          classNames?.section,
         )}
         style={top === null ? undefined : { top }}
       >
@@ -261,7 +270,7 @@ export function BottomSheet({
           onPointerMove={(event) => move(event.clientY)}
           onPointerUp={() => end(true)}
           onPointerCancel={() => end(false)}
-          className="shrink-0 touch-none select-none"
+          className={cn('shrink-0 touch-none select-none', classNames?.head)}
         >
           <button
             type="button"
@@ -292,6 +301,7 @@ export function BottomSheet({
             snap === 'peek' && dragTop === null
               ? 'overflow-hidden'
               : 'overflow-y-auto',
+            classNames?.scroller,
           )}
         >
           {children}

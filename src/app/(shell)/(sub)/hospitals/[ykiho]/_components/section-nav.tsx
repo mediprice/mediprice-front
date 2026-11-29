@@ -5,14 +5,18 @@ import { type MouseEvent, useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-const SECTIONS = ['prices', 'hours', 'location', 'reviews'] as const;
-type SectionId = (typeof SECTIONS)[number];
+import { activeSection, type SectionId, SECTIONS } from './active-section';
 
 /**
  * 구역 바로가기. 상단 바 아래에 붙어 있고, 화면 위쪽에 걸친 구역을 현재 위치로 표시한다.
  * 누르면 기록을 쌓지 않고 그 구역으로 스크롤과 포커스만 옮긴다(뒤로 가기가 이전 화면으로 바로 가게).
  */
-export function SectionNav() {
+export function SectionNav({
+  scrollRoot = null,
+}: {
+  /** 모바일 시트처럼 창이 아닌 요소 안에서 스크롤할 때 그 요소. 없으면 창 스크롤이다. */
+  scrollRoot?: HTMLElement | null;
+}) {
   const t = useTranslations('hospitals.detail.nav');
   const [active, setActive] = useState<SectionId>('prices');
 
@@ -22,30 +26,35 @@ export function SectionNav() {
   const pinnedUntil = useRef(0);
 
   useEffect(() => {
-    /** 탭 아래 선에 닿은 마지막 구역이 현재 위치다. 짧은 마지막 구역은 위에 닿지 못하므로 페이지 끝이면 마지막 탭을 켠다. */
+    /** 데스크톱은 같은 요소가 스크롤하지 않고(overflow visible) 창이 스크롤한다. */
+    const root =
+      scrollRoot && getComputedStyle(scrollRoot).overflowY !== 'visible'
+        ? scrollRoot
+        : null;
     const update = () => {
       if (performance.now() < pinnedUntil.current) return;
       const line = (navRef.current?.getBoundingClientRect().bottom ?? 0) + 16;
-      const root = document.documentElement;
-      if (window.innerHeight + window.scrollY >= root.scrollHeight - 4) {
-        setActive('reviews');
-        return;
-      }
-      let current: SectionId = 'prices';
-      for (const id of SECTIONS) {
-        const top = document.getElementById(id)?.getBoundingClientRect().top;
-        if (top != null && top <= line) current = id;
-      }
-      setActive(current);
+      const atEnd = root
+        ? root.scrollTop + root.clientHeight >= root.scrollHeight - 4
+        : window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 4;
+      const tops = Object.fromEntries(
+        SECTIONS.map((id) => [
+          id,
+          document.getElementById(id)?.getBoundingClientRect().top ?? null,
+        ]),
+      ) as Record<SectionId, number | null>;
+      setActive(activeSection({ tops, line, atEnd }));
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
+    const target: HTMLElement | Window = root ?? window;
+    target.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     return () => {
-      window.removeEventListener('scroll', update);
+      target.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [scrollRoot]);
 
   /** 글자가 커서 탭 줄이 옆으로 넘치면 켜진 탭이 보이게 줄을 민다. */
   useEffect(() => {
@@ -78,7 +87,13 @@ export function SectionNav() {
     <nav
       ref={navRef}
       aria-label={t('label')}
-      className="sticky top-[calc(var(--spacing-top-bar)+env(safe-area-inset-top,0px))] z-(--z-header) -mx-(--page-gutter) border-b border-border bg-bg px-(--page-gutter) lg:top-top-nav lg:mx-0 lg:px-0"
+      className={cn(
+        'sticky z-(--z-header)',
+        scrollRoot
+          ? 'top-0'
+          : 'top-[calc(var(--spacing-top-bar)+env(safe-area-inset-top,0px))]',
+        '-mx-(--page-gutter) border-b border-border bg-bg px-(--page-gutter) lg:top-top-nav lg:mx-0 lg:px-0',
+      )}
     >
       <ul
         ref={listRef}

@@ -364,7 +364,7 @@ function RegionComparison({
       : DIRECTION_STYLE.incomparable;
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-surface px-4 py-4">
+    <div className="flex flex-col gap-3 border-t border-hairline pt-4">
       <p className="flex items-start gap-2 text-subheading text-balance break-keep">
         <Icon
           aria-hidden="true"
@@ -412,7 +412,7 @@ function RegionComparisonSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col gap-3 rounded-lg bg-surface px-4 py-4"
+      className="flex flex-col gap-3 border-t border-hairline pt-4"
     >
       <Skeleton className="my-0.5 h-6 w-64 max-w-full" />
       <Skeleton className="h-21 w-full" />
