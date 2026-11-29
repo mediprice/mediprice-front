@@ -52,6 +52,8 @@ export function DirectionsButton({
   query,
   position,
   origin = null,
+  variant = 'outline',
+  size = 'sm',
   className,
 }: {
   name: string;
@@ -60,6 +62,8 @@ export function DirectionsButton({
   position: LatLng | null;
   /** 기기에서 잡은 내 위치. 없으면 앱이 현재 위치에서 시작한다. */
   origin?: LatLng | null;
+  variant?: 'outline' | 'primary';
+  size?: 'sm' | 'lg';
   className?: string;
 }) {
   const t = useTranslations('common.directions');
@@ -95,8 +99,8 @@ export function DirectionsButton({
     <>
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant={variant}
+        size={size}
         onClick={handleClick}
         className={cn('relative z-10', className)}
       >

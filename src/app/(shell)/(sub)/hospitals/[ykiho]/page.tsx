@@ -68,6 +68,8 @@ export default async function HospitalDetailPage({
     <ClientMessages
       namespaces={[
         'hospitals.detail',
+        'hospitals.openStatus',
+        'hospitals.actionBar',
         'reviews',
         'claims.entry',
         'liveFee',
