@@ -6,6 +6,12 @@ import { createStore } from 'zustand/vanilla';
 import { classifyTurnError } from './ai-errors';
 import { type AiApi, aiApi } from './api';
 import {
+  AGE_BANDS,
+  EMPTY_SITUATION,
+  type SituationContext,
+  toTurnContext,
+} from './context';
+import {
   type Conversation,
   type ConversationAction,
   conversationReducer,
@@ -36,6 +42,8 @@ type ConversationStore = Conversation & {
   /** 기다리던 요청을 끊는다. 입력은 남아 다시 보낼 수 있다. */
   cancel: () => void;
   restart: () => void;
+  /** "내 상황" 판의 값을 바꾼다. 다음 턴부터 요청에 싣는다. */
+  setContext: (context: SituationContext) => void;
 };
 
 const storedSchema = z.object({
@@ -72,6 +80,22 @@ const storedSchema = z.object({
   hasEmergency: z.boolean(),
   remainingTurns: z.number().int().nonnegative().nullable(),
   dailyScope: z.enum(['anonymous', 'member']).nullable().default(null),
+  context: z
+    .object({
+      location: z
+        .object({
+          lat: z.number(),
+          lng: z.number(),
+          label: z.string().max(40),
+          source: z.literal('device'),
+        })
+        .nullable(),
+      ageBand: z.enum(AGE_BANDS).nullable(),
+      allergies: z.string().max(500),
+    })
+    .default(EMPTY_SITUATION)
+    .catch(EMPTY_SITUATION),
+  needsLocation: z.boolean().default(false),
 });
 
 function pickConversation(state: ConversationStore): Conversation {
@@ -85,6 +109,8 @@ function pickConversation(state: ConversationStore): Conversation {
     hasEmergency,
     remainingTurns,
     dailyScope,
+    context,
+    needsLocation,
   } = state;
   return {
     messages,
@@ -96,6 +122,8 @@ function pickConversation(state: ConversationStore): Conversation {
     hasEmergency,
     remainingTurns,
     dailyScope,
+    context,
+    needsLocation,
   };
 }
 
@@ -133,7 +161,7 @@ export function createConversationStore({
         }
 
         async function request(requestId: string) {
-          const { pendingInput, serverState } = get();
+          const { pendingInput, serverState, context } = get();
           if (pendingInput === null) return;
           abortPending();
           controller = new AbortController();
@@ -142,6 +170,7 @@ export function createConversationStore({
           try {
             const response = await api.sendTurn(pendingInput, serverState, {
               signal: controller.signal,
+              context: toTurnContext(context),
             });
             dispatch({
               type: 'receive',
@@ -188,6 +217,7 @@ export function createConversationStore({
             abortPending();
             dispatch({ type: 'restart' });
           },
+          setContext: (context) => dispatch({ type: 'setContext', context }),
         };
       },
       {

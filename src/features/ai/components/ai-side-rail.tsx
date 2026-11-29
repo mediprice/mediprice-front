@@ -9,6 +9,8 @@ import { AI_DAILY_LIMIT } from '@/features/ai/usage-limits';
 import { openLoginDialog } from '@/features/auth/login-dialog-store';
 import type { SessionStatus } from '@/features/auth/use-session';
 
+import { SituationPanel } from './situation-panel';
+
 /** 데스크톱 오른쪽 열. 하루 한도와 AI 없이 찾는 길을 둔다. */
 export function AiSideRail({
   sessionStatus,
@@ -22,6 +24,7 @@ export function AiSideRail({
   const isMember = sessionStatus === 'authenticated';
   return (
     <aside className="hidden w-85 shrink-0 flex-col gap-4 lg:flex">
+      <SituationPanel placement="rail" />
       <section className="flex min-h-47 flex-col gap-2 rounded-xl bg-bg px-6 py-5.5 shadow-card">
         <h2 className="text-label-bold">{t('usage.cardTitle')}</h2>
         {sessionStatus === 'pending' ? (

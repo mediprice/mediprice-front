@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import {
   type FocusEvent,
@@ -33,6 +34,7 @@ import { AI_DAILY_LIMIT } from '@/features/ai/usage-limits';
 import { useAiNotice } from '@/features/ai/use-ai-notice';
 import { useVoiceInput } from '@/features/ai/use-voice-input';
 import { useSession } from '@/features/auth/use-session';
+import { locationUsageMutations } from '@/features/map/queries';
 import { cn } from '@/lib/utils';
 
 import { AiNoticeDialog } from './ai-notice-dialog';
@@ -46,6 +48,7 @@ import { DailyLimitNotice } from './daily-limit-notice';
 import { EmergencyBanner } from './emergency-banner';
 import { QuotaDialog } from './quota-dialog';
 import type { DailyUsage } from './send-cost-hint';
+import { SituationPanel } from './situation-panel';
 import { TurnFailure } from './turn-failure';
 import { TypingIndicator } from './typing-indicator';
 import { UserBubble } from './user-bubble';
@@ -68,7 +71,19 @@ export function AiChat() {
   const t = useTranslations('ai');
   const conversation = useConversation((state) => state);
   const { messages, status, failure, hasEmergency, requestId } = conversation;
-  const { send, retry, cancel, restart, sentAt } = conversation;
+  const { send: sendTurn, retry, cancel, restart, sentAt } = conversation;
+  const queryClient = useQueryClient();
+  const { mutate: recordLocationUsage } = useMutation(
+    locationUsageMutations.record(queryClient),
+  );
+  /** 기기 위치를 실은 턴은 보낼 때마다 위치 이용 사실을 기록한다(지도와 같은 규칙). */
+  const send = (text: string, sendScope: DailyScope) => {
+    const isSent = sendTurn(text, sendScope);
+    if (isSent && conversation.context.location?.source === 'device') {
+      recordLocationUsage();
+    }
+    return isSent;
+  };
   const isRestored = useSyncExternalStore(
     restoredState.subscribe,
     restoredState.get,
@@ -247,6 +262,9 @@ export function AiChat() {
                 ),
               })}
             </p>
+          </div>
+          <div className="group-has-[textarea:focus]/chat:hidden">
+            <SituationPanel placement="chat" />
           </div>
           {hasEmergency && (
             <div className="pt-3 px-page lg:px-8">

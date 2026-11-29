@@ -23,6 +23,7 @@ const reply = {
   emergencyBanner: false,
   area: null,
   remainingTurns: 5,
+  needs: [],
 };
 
 const errorBody = (code: string, status: number) =>
@@ -181,5 +182,26 @@ describe('transcribe', () => {
         await api.transcribe(audio).catch((e: unknown) => e),
       ),
     ).toBe('network');
+  });
+});
+
+describe('sendTurn context', () => {
+  it('내 상황을 주면 본문에 context로 싣는다', async () => {
+    const { api } = setup();
+    let body: unknown;
+    server.use(
+      http.post(TURN, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(reply);
+      }),
+    );
+    await api.sendTurn('어깨', null, {
+      context: { profile: '40대' },
+    });
+    expect(body).toEqual({
+      input: '어깨',
+      state: null,
+      context: { profile: '40대' },
+    });
   });
 });

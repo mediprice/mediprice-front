@@ -89,6 +89,12 @@ export const turnResponseSchema = z.object({
     .nonnegative()
     .nullish()
     .transform((value) => value ?? null),
+  /** AI가 더 필요로 하는 정보(예: location). 모르는 값은 버린다. */
+  needs: z
+    .array(z.string())
+    .default([])
+    .catch([])
+    .transform((needs) => needs.filter((need) => need === 'location')),
 });
 
 export const transcribeResponseSchema = z.object({ text: z.string() });

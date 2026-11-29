@@ -9,11 +9,13 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { NearPlace } from '@/features/ai/area-filters';
+import { useConversation } from '@/features/ai/conversation-store';
 import { DirectionsButton } from '@/features/hospitals/components/directions-button';
 import { toTelHref } from '@/features/hospitals/detail-links';
 import { LazyHospitalMap } from '@/features/map/components/lazy-hospital-map';
 import type { MapMarker } from '@/features/map/components/marker-icon';
 import { withExactDistances } from '@/features/map/exact-distance';
+import type { LatLng } from '@/features/map/map-geo';
 import { defaultRadius } from '@/features/map/map-geo';
 import { buildMapQuery } from '@/features/map/map-params';
 import { mapQueries, type NearbyHospital } from '@/features/map/queries';
@@ -22,7 +24,7 @@ import type { PriceBand } from '@/features/npay/average-verdict';
 import { DEFAULT_REGION } from '@/features/regions/service-region';
 import { cn } from '@/lib/utils';
 
-const SHOWN = 5;
+const SHOWN = 2;
 /** 서버는 약 1km로 흐린 중심에서 재므로 넉넉히 받아 정확한 중심에서 다시 잰 뒤 가까운 곳을 고른다. */
 const FETCHED = 15;
 const PLACE_MARKER_ID = 'place';
@@ -47,6 +49,10 @@ export function NearbyMapPanel({
   band: PriceBand | null;
 }) {
   const t = useTranslations('ai.result.near');
+  const deviceLocation = useConversation((state) => state.context.location);
+  const origin = deviceLocation
+    ? { lat: deviceLocation.lat, lng: deviceLocation.lng }
+    : null;
   const radius = defaultRadius(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const query = useInfiniteQuery(
@@ -167,6 +173,7 @@ export function NearbyMapPanel({
                   code={code}
                   itemName={itemName}
                   rank={index + 1}
+                  origin={origin}
                   hospital={hospital}
                   isSelected={hospital.ykiho === selectedId}
                   onSelect={() => setSelectedId(hospital.ykiho)}
@@ -177,18 +184,28 @@ export function NearbyMapPanel({
         )}
       </div>
 
-      <Link
-        href={mapHref}
-        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-label text-primary-text hover:underline"
-      >
-        {t('map')}
-        <ChevronRight aria-hidden="true" className="size-4" />
-      </Link>
+      <div className="flex flex-wrap gap-x-4">
+        <Link
+          href={`/items/${encodeURIComponent(code)}`}
+          className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-label-bold text-primary-text hover:underline"
+        >
+          {t('moreNearby')}
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </Link>
+        <Link
+          href={mapHref}
+          className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-label text-primary-text hover:underline"
+        >
+          {t('map')}
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </Link>
+      </div>
     </section>
   );
 }
 
 function NearbyRow({
+  origin,
   code,
   itemName,
   rank,
@@ -196,6 +213,8 @@ function NearbyRow({
   isSelected,
   onSelect,
 }: {
+  /** 기기에서 잡은 내 위치(내 상황 판). 없으면 지도 앱의 현재 위치에서 시작한다. */
+  origin: LatLng | null;
   code: string;
   itemName: string;
   rank: number;
@@ -268,6 +287,7 @@ function NearbyRow({
           name={hospital.name}
           query={hospital.address?.trim() || hospital.name}
           position={position}
+          origin={origin}
         />
         {tel && (
           <Button asChild variant="outline" size="sm" className="relative z-10">

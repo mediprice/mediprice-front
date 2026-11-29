@@ -28,6 +28,7 @@ function response(overrides: Partial<TurnResponse> = {}): TurnResponse {
     emergencyBanner: false,
     area: null,
     remainingTurns: 5,
+    needs: [],
     ...overrides,
   };
 }
@@ -300,5 +301,28 @@ describe('shouldConfirmRestart', () => {
       failure: 'network',
     });
     expect(shouldConfirmRestart(failed)).toBe(false);
+  });
+});
+
+describe('내 상황(context)과 위치 요청', () => {
+  it('내 상황을 바꾸고, 새 대화를 시작하면 비운다', () => {
+    const state = run({
+      type: 'setContext',
+      context: { location: null, ageBand: '40s', allergies: '페니실린' },
+    });
+    expect(state.context.ageBand).toBe('40s');
+    expect(conversationReducer(state, { type: 'restart' }).context).toEqual(
+      INITIAL_CONVERSATION.context,
+    );
+  });
+
+  it('응답이 위치를 필요로 하면 표시하고, 다음 답에서 풀린다', () => {
+    const asked = run(send('어깨'), receive(response({ needs: ['location'] })));
+    expect(asked.needsLocation).toBe(true);
+    const next = conversationReducer(
+      conversationReducer(asked, send('응암동', 2)),
+      receive(response(), 2),
+    );
+    expect(next.needsLocation).toBe(false);
   });
 });
