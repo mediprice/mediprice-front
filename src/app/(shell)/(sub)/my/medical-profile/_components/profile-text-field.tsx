@@ -29,7 +29,7 @@ export function ProfileTextField({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 rounded-xl bg-surface p-4 lg:p-6',
+        'flex flex-col gap-2 rounded-xl bg-bg p-4 shadow-card lg:p-6',
         className,
       )}
     >

@@ -5,5 +5,5 @@ import type { ReactNode } from 'react';
 export const metadata: Metadata = { robots: { index: false } };
 
 export default function MyLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <div className="flex flex-1 flex-col bg-surface">{children}</div>;
 }

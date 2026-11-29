@@ -69,7 +69,7 @@ export function MyHome() {
               title={t('signedOutTitle')}
               description={t('signedOutDescription')}
               action={<GoogleLoginButton size="md" />}
-              className="rounded-xl bg-surface"
+              className="rounded-xl bg-bg shadow-card"
             />
           )}
         </PageContainer>

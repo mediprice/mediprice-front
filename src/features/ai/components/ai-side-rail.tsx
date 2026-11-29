@@ -22,12 +22,12 @@ export function AiSideRail({
   const isMember = sessionStatus === 'authenticated';
   return (
     <aside className="hidden w-85 shrink-0 flex-col gap-4 lg:flex">
-      <section className="flex min-h-47 flex-col gap-2 rounded-xl bg-primary-tint px-6 py-5.5">
+      <section className="flex min-h-47 flex-col gap-2 rounded-xl bg-bg px-6 py-5.5 shadow-card">
         <h2 className="text-label-bold">{t('usage.cardTitle')}</h2>
         {sessionStatus === 'pending' ? (
           <>
-            <Skeleton className="h-8.5 w-32 bg-primary-tint-pressed" />
-            <Skeleton className="h-5 w-56 bg-primary-tint-pressed" />
+            <Skeleton className="h-8.5 w-32 bg-surface-strong" />
+            <Skeleton className="h-5 w-56 bg-surface-strong" />
           </>
         ) : (
           <>

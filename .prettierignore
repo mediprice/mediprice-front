@@ -7,3 +7,6 @@ pnpm-lock.yaml
 next-env.d.ts
 
 src/lib/api/schema.d.ts
+
+# 계획 실행 작업 공간(.git/info/exclude로 git에서도 뺀다)
+.superpowers/

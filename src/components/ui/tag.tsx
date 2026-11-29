@@ -10,6 +10,8 @@ const tagVariants = cva(
       tone: {
         neutral: 'bg-surface-strong',
         onBand: 'bg-bg',
+        /** '선택'·'필수' 같은 상태 표시. 면 규칙 4: 테두리만 있는 꼬리표 하나로 쓴다. */
+        outline: 'border border-border bg-bg',
       },
     },
     defaultVariants: { tone: 'neutral' },

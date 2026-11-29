@@ -212,7 +212,7 @@ export function PriceResults({
             {query.hasNextPage &&
               !filters.sggu &&
               (query.data?.pages.length ?? 0) >= NARROW_HINT_PAGES && (
-                <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-primary-tint px-4 py-3 text-primary-text">
+                <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-surface px-4 py-3 text-text-primary">
                   <p className="min-w-0 flex-[1_1_14rem] text-body-sm">
                     {t('narrowHint')}
                   </p>

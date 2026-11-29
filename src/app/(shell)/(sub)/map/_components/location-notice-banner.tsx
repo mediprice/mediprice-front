@@ -56,7 +56,7 @@ export function LocationNoticeBanner({
       <div
         className={cn(
           '@container flex flex-col gap-1 rounded-xl p-4',
-          isDeferred ? 'bg-primary-tint' : 'bg-warning-tint',
+          isDeferred ? 'bg-surface' : 'bg-warning-tint',
         )}
       >
         <div className="flex items-start gap-3">

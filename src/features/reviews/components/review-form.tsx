@@ -150,7 +150,7 @@ export function ReviewForm({
       className="flex flex-col gap-6"
     >
       {restoredDraft && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary-tint px-4 py-2 text-body-sm text-primary-text">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-4 py-2 text-body-sm text-text-primary">
           <p>{t('draftRestored')}</p>
           <Button
             type="button"

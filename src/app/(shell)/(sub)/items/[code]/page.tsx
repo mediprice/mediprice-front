@@ -60,7 +60,7 @@ export default async function ItemPricePage({
       <SubTopBar title={t('topBar.title')} backHref="/" />
       <HydrationBoundary state={state}>
         <ItemGate code={code}>
-          <div className="rounded-b-4xl bg-primary-tint lg:rounded-none">
+          <div className="bg-surface">
             <PageContainer className="flex flex-col gap-5 py-6 md:max-w-2xl lg:max-w-page lg:py-10">
               <ItemHeader
                 code={code}

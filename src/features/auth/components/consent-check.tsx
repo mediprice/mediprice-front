@@ -44,7 +44,7 @@ export function ConsentCheck({
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {isRequired && (
-              <span className="rounded-md bg-primary-tint px-1.5 py-0.5 text-caption-bold text-primary-text">
+              <span className="rounded-md border border-border bg-bg px-1.5 py-0.5 text-caption-bold text-text-primary">
                 {t('required')}
               </span>
             )}

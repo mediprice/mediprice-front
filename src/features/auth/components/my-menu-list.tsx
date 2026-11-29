@@ -12,7 +12,7 @@ export function MyMenuList() {
   const t = useTranslations('mypage.menu');
   const items = useMyMenuItems().filter((item) => item.key !== 'home');
   return (
-    <ul className="flex flex-col divide-y divide-hairline lg:grid lg:grid-cols-3 lg:gap-4 lg:divide-y-0">
+    <ul className="flex flex-col divide-y divide-hairline rounded-xl bg-bg px-4 shadow-card lg:grid lg:grid-cols-3 lg:gap-4 lg:divide-y-0 lg:bg-transparent lg:px-0 lg:shadow-none">
       {items.map((item) => (
         <li key={item.key}>
           {item.href ? (

@@ -5,12 +5,12 @@ import {
 
 /** globals.css 토큰 값. ImageResponse(satori)는 CSS 변수를 읽지 못해 hex로 옮겨 둔다. 토큰을 바꾸면 함께 바꾼다. */
 export const BRAND_COLORS = {
-  primary: '#016cbf',
-  primaryTint: '#e6f2ff',
+  primary: '#1a5fd8',
+  primaryTint: '#ebf2fe',
   onPrimary: '#ffffff',
   bg: '#ffffff',
-  textPrimary: '#0f2d5b',
-  textSecondary: '#4a5b6c',
+  textPrimary: '#16202b',
+  textSecondary: '#4a5563',
 } as const;
 
 /** 앱 아이콘(Figma Icons · icon-512·icon-192·apple-touch-icon): 흰 정사각형 가운데에 폭 60%의 심볼. */

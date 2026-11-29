@@ -136,7 +136,7 @@ export function ItemSearchView({
       {header}
       <ResultsLayout aside={aside}>
         {usesFallback && relaxed && (
-          <p className="rounded-lg bg-primary-tint px-4 py-3 text-body-sm text-primary-text">
+          <p className="rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
             {t('relaxed.notice', { query: keyword, relaxed })}
           </p>
         )}

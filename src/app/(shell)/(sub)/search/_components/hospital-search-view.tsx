@@ -42,7 +42,7 @@ export function HospitalSearchView({
   const hasSameNames = new Set(names).size < names.length;
 
   const notice = (
-    <p className="mt-2 flex items-start gap-2 rounded-lg bg-primary-tint px-4 py-3 text-body-sm text-text-primary">
+    <p className="mt-2 flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
       <Info
         aria-hidden="true"
         className="mt-0.5 size-4.5 shrink-0 text-primary"

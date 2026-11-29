@@ -27,7 +27,7 @@ export function ConsentField({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-4 rounded-xl bg-primary-tint p-4 lg:p-6"
+      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-6"
     >
       <div className="flex flex-col gap-1">
         <h2
@@ -35,7 +35,7 @@ export function ConsentField({
           className="flex flex-wrap items-center gap-2 text-subheading"
         >
           {t('consent.title')}
-          <Tag tone="onBand">{t('consent.optional')}</Tag>
+          <Tag tone="outline">{t('consent.optional')}</Tag>
         </h2>
         <p className="text-body-sm text-text-secondary">
           {t('consent.description')}
@@ -43,7 +43,7 @@ export function ConsentField({
       </div>
       <dl
         id={`${id}-notice`}
-        className="flex flex-col divide-y divide-hairline rounded-lg bg-bg px-4"
+        className="flex flex-col divide-y divide-hairline"
       >
         {NOTICES.map((notice) => (
           <div key={notice} className="flex flex-col gap-0.5 py-3">

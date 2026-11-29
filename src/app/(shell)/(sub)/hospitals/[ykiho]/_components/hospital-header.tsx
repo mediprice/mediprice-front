@@ -53,7 +53,7 @@ export function HospitalHeader<T extends string>({
   const homepage = toHomepageUrl(hospital.homepage);
 
   return (
-    <div className="@container bg-primary-tint">
+    <div className="@container bg-surface">
       <PageContainer className="flex flex-col gap-2.5 pt-6 pb-5 lg:pt-4 lg:pb-7 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_auto] @5xl:gap-x-8">
         <div className="hidden lg:block @5xl:col-span-2">
           <Breadcrumb>

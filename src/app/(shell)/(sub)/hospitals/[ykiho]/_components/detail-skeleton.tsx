@@ -15,7 +15,7 @@ export function DetailSkeleton() {
       <span className="sr-only">{t('loading')}</span>
       <Skeleton className="h-[36svh] min-h-60 rounded-none lg:sticky lg:top-top-nav lg:order-2 lg:h-[calc(100dvh-var(--spacing-top-nav))]" />
       <div className="min-w-0 lg:order-1">
-        <div className="bg-primary-tint">
+        <div className="bg-surface">
           <PageContainer className="flex flex-col gap-3 pt-6 pb-5 lg:pt-8 lg:pb-7">
             <Skeleton className="h-5 w-32" />
             <Skeleton className="h-9 w-64 max-w-full" />

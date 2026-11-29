@@ -93,7 +93,7 @@ export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
             : t('description')}
         </p>
       </div>
-      <div className="rounded-xl bg-primary-tint p-4 max-[22rem]:p-3 lg:p-6">
+      <div className="rounded-xl border border-border bg-bg p-4 max-[22rem]:p-3 lg:p-6">
         <ConsentCheck
           id={`${id}-all`}
           label={t('all')}

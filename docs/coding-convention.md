@@ -426,13 +426,23 @@ export const hospitalQueries = {
 - `components/primitives/`의 shadcn 생성물은 직접 고치지 않는다. 바꾸고 싶으면 `components/ui/`에 감싸는 컴포넌트를 만든다.
 - 인라인 `style`은 런타임 값을 CSS 변수로 넘길 때만 쓴다(``style={{ '--progress': `${pct}%` }}``).
 
-### 8.2 디자인 토큰 (MUST)
+### 8.2 면 규칙 (MUST)
+
+2026-11-29 설계(`docs/superpowers/specs/2026-11-29-user-centered-ux-design.md` 4.2)에서 정했다.
+
+1. 페이지 바탕은 한 가지다. 머리 영역에 색 띠(`bg-primary-tint`)를 깔지 않는다. 카드로 담는 화면은 `bg-surface` 바탕을 쓴다.
+2. 내용은 흰 카드 한 종류(`rounded-xl bg-bg shadow-card`)에 담는다. 카드 안에 카드를 넣지 않고 `divide-hairline`으로 나눈다.
+3. 파랑(`primary`, `primary-tint`)은 누를 수 있는 것과 선택 상태에만 쓴다. 안내 상자는 `bg-surface`를 쓴다.
+4. '선택'·'필수' 같은 상태 표시는 `<Tag tone="outline">` 하나로 쓴다.
+5. 아이콘은 lucide-react만 쓰고 이모지는 쓰지 않는다.
+
+### 8.3 디자인 토큰 (MUST)
 
 토큰은 `src/app/globals.css`에 있다. Figma(Mediprice) 변수·텍스트 스타일·이펙트 스타일에서 시작했고, 대비와 가독성 QA에서 바꾼 값은 파일에 이유를 적어 두었다. Figma는 하나의 안이므로 QA 결과가 우선한다. 우리 코드는 이 이름만 쓴다.
 
 | 종류     | 클래스 예                                                                                                                                                                                                                          |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 색       | `bg-primary` `hover:bg-primary-hover` `active:bg-primary-pressed` `text-primary-text` `bg-primary-tint`(`-hover`, `-pressed`, 페이지 머리 띠) `bg-surface` `bg-surface-strong` `border-hairline`                                   |
+| 색       | `bg-primary` `hover:bg-primary-hover` `active:bg-primary-pressed` `text-primary-text` `bg-primary-tint`(`-hover`, `-pressed`, 선택 상태·칩에만) `bg-surface` `bg-surface-strong` `border-hairline`                                 |
 | 글자색   | `text-text-primary` `text-text-secondary` `text-text-tertiary` `text-text-disabled` `text-on-primary`                                                                                                                              |
 | 상태     | `text-positive` `bg-positive-tint` `text-warning` `bg-warning-tint` `text-danger` `bg-danger`(`-hover`, `-pressed`) `bg-danger-tint` `bg-overlay`                                                                                  |
 | 선       | `border-border` `border-border-strong` `outline-focus-ring`, 파란 면 위는 `focus-inverse`                                                                                                                                          |
@@ -457,7 +467,7 @@ export const hospitalQueries = {
 - 토큰 이름이 shadcn 별칭과 겹치지 않게 한다(예: 입력창 타이포가 `text-input`이면 `--color-input`과 겹쳐 색까지 바뀐다).
 - 다크 모드는 없다.
 
-### 8.3 움직임과 공용 조각
+### 8.4 움직임과 공용 조각
 
 | 조각                                                                   | 쓰임                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -470,11 +480,11 @@ export const hospitalQueries = {
 - 움직이는 숫자·막대는 장식이다. 같은 뜻을 글자로 함께 둔다.
 - 자동으로 바뀌는 것은 멈춤 수단이 있어야 한다(MUST). 멈출 수 없는 자동 슬라이드는 쓰지 않는다.
 
-### 8.4 폰트
+### 8.5 폰트
 
 Pretendard 하나만 쓴다. `app/layout.tsx`에서 `pretendard` 패키지의 dynamic subset CSS를 import한다. 화면에 필요한 글자 조각만 받으므로 `next/font/local`로 2MB 전체 파일을 받지 않는다.
 
-### 8.5 shadcn 추가
+### 8.6 shadcn 추가
 
 ```bash
 pnpm ui:add dialog sheet   # components/primitives에 생성, cn import를 @/lib/utils로 바꿈
