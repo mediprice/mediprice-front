@@ -63,7 +63,7 @@ describe('markerContentOf', () => {
   it('고른 마커는 더 큰 알약과 고리로 구분한다', () => {
     expect(
       classesOf({ kind: 'price', label: 'x', display: 'selected' }),
-    ).toEqual(expect.arrayContaining(['before:min-h-9', 'before:ring-2']));
+    ).toEqual(expect.arrayContaining(['before:min-h-10', 'before:ring-2']));
   });
 
   it('항목 없는 지도(plain)는 평소 점, 마우스를 올리면 이름 알약이다', () => {
@@ -103,5 +103,25 @@ describe('markerContentOf', () => {
     expect(content.label).toBe('강남역');
     expect(content.className.split(' ')).toContain('cursor-default');
     expect(content.className.split(' ')).not.toContain('before:shadow-float');
+  });
+});
+
+describe('고른 병원 핀', () => {
+  it('고른 병원은 병원 아이콘이 들어간 핀 모양 말풍선에 이름을 넣는다', () => {
+    const classes = classesOf({
+      kind: 'plain',
+      label: '서울적십자병원',
+      display: 'selected',
+    });
+    expect(classes).toContain('marker-hospital-pin');
+  });
+
+  it('기준 장소와 고르지 않은 마커는 병원 핀 모양이 아니다', () => {
+    expect(
+      classesOf({ kind: 'place', label: '내 위치', display: 'label' }),
+    ).not.toContain('marker-hospital-pin');
+    expect(
+      classesOf({ kind: 'price', label: '6만', display: 'label' }),
+    ).not.toContain('marker-hospital-pin');
   });
 });

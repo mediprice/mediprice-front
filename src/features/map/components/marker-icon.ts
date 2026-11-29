@@ -49,8 +49,9 @@ const DOT_KIND: Record<MapMarkerKind, string> = {
 };
 
 /** 고른 핀은 색과 함께 크기·테두리 고리로도 구분한다(색만으로 구분하지 않음). */
+/** 고른 병원은 병원 아이콘(marker-hospital-pin, globals.css)이 들어간 말풍선 핀으로 이름을 보여 주고, 꼬리가 위치를 가리킨다. */
 const SELECTED =
-  'text-label-bold text-on-primary before:min-h-9 before:border-primary before:bg-primary before:px-3.5 before:shadow-float before:ring-2 before:ring-primary before:ring-offset-2 before:ring-offset-bg after:bottom-[calc(100%+0.125rem)] after:size-3 after:border-primary after:bg-primary';
+  'marker-hospital-pin text-label-bold text-on-primary before:bottom-[calc(100%+0.625rem)] before:min-h-10 before:rounded-2xl before:border-primary before:bg-primary before:pr-4 before:shadow-float before:ring-2 before:ring-primary before:ring-offset-2 before:ring-offset-bg after:bottom-[calc(100%+0.1875rem)] after:size-3.5 after:border-primary after:bg-primary';
 const HOVER =
   'text-primary-text before:border-primary before:shadow-float after:border-primary';
 

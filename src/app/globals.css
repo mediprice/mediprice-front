@@ -449,3 +449,12 @@
     outline-offset: 2px;
   }
 }
+
+/* 지도에서 고른 병원 핀(marker-icon.ts SELECTED): 말풍선 왼쪽에 흰 원 안 파란 십자(병원) 아이콘을 둔다. 아이콘은 장식이라 글자로 읽지 않는다. */
+.marker-hospital-pin::before {
+  padding-left: 2.375rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='white'/%3E%3Cpath d='M12 7v10M7 12h10' stroke='%232f6bff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.5rem center;
+  background-size: 1.375rem;
+}
