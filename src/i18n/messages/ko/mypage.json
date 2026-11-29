@@ -66,6 +66,14 @@
       "confirmAction": "철회하기",
       "done": "위치정보 이용 동의를 철회했어요."
     },
+    "directions": {
+      "title": "길찾기 앱",
+      "rowTitle": "바로 여는 지도 앱",
+      "saved": "길찾기를 누르면 {app} 앱으로 바로 열어요.",
+      "none": "길찾기를 누를 때마다 지도 앱을 골라요.",
+      "reset": "선택 지우기",
+      "resetDone": "길찾기 앱 선택을 지웠어요."
+    },
     "loggedOut": "로그아웃했어요"
   },
   "nickname": {
