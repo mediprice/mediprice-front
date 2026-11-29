@@ -28,6 +28,7 @@ import {
   restoredState,
   useConversation,
 } from '@/features/ai/conversation-store';
+import { takeQueuedAsk } from '@/features/ai/queued-ask';
 import { AI_DAILY_LIMIT } from '@/features/ai/usage-limits';
 import { useAiNotice } from '@/features/ai/use-ai-notice';
 import { useVoiceInput } from '@/features/ai/use-voice-input';
@@ -83,6 +84,8 @@ export function AiChat() {
   const [dismissedQuota, setDismissedQuota] = useState<string | null>(null);
   const [isConfirmingRestart, setIsConfirmingRestart] = useState(false);
   const isRestartConfirmed = useRef(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const hasTakenQueue = useRef(false);
 
   const isOverDaily = isOverDailyLimit(conversation, scope);
   const isOpen = canSend(conversation) && !isOverDaily;
@@ -101,6 +104,22 @@ export function AiChat() {
   useEffect(() => {
     void restoreConversation();
   }, []);
+
+  /** 홈 상자에서 넘긴 질문은 대화를 불러오고 로그인 여부를 안 뒤 한 번만 쓴다. 이어지는 대화가 있으면 섞지 않고 입력창에만 채운다. */
+  useEffect(() => {
+    if (!isRestored || sessionStatus === 'pending' || hasTakenQueue.current) {
+      return;
+    }
+    hasTakenQueue.current = true;
+    const queued = takeQueuedAsk();
+    if (!queued) return;
+    if (queued.mode === 'send' && messages.length === 0) {
+      handlePick(queued.text);
+      return;
+    }
+    // 입력창 채우기는 그리기가 끝난 뒤로 미룬다(효과 안에서 바로 상태를 바꾸지 않는다).
+    void Promise.resolve().then(() => setDraft(queued.text));
+  });
 
   /** 새 답의 첫 줄이 보이게 맞추고, 결과 카드가 뒤늦게 채워져 높이가 바뀌는 동안(1.5초)은 같은 기준으로 다시 맞춘다. */
   useLayoutEffect(() => {
@@ -330,6 +349,7 @@ export function AiChat() {
                   : t('ended.placeholder')
               }
               onSend={handleSend}
+              draft={draft}
               onMic={voice.engine ? handleMic : undefined}
             />
           )}

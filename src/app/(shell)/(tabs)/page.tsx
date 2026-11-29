@@ -3,19 +3,20 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { openGraphFor } from '@/app/_components/open-graph';
+import { PageContainer } from '@/components/layout/page-container';
 import { ClientMessages } from '@/i18n/client-messages';
 import { fetchPopularItems, fetchSiteStats } from '@/server/api/home-data';
 
-import { CategoryGrid } from './_components/category-grid';
 import { FaqSection } from './_components/faq-section';
-import { HomeHero } from './_components/home-hero';
-import { HowItWorks } from './_components/how-it-works';
+import { FieldList } from './_components/field-list';
+import { HomeAsk } from './_components/home-ask';
 import { PopularItems } from './_components/popular-items';
 import {
   POPULAR_ROW_COUNT,
   popularCodesOf,
   prefetchPopularPrices,
 } from './_components/popular-prices';
+import { RecentItemChips } from './_components/recent-item-chips';
 import { TrustSection } from './_components/trust-section';
 
 /** 홈은 제목 틀(%s | Mediprice) 없이 서비스 이름과 하는 일을 함께 쓴다. */
@@ -50,13 +51,25 @@ export default async function HomePage() {
     ranked.then((rows) => prefetchPopularPrices(popularCodesOf(rows))),
   ]);
   return (
-    <ClientMessages namespaces={['home.popular', 'home.recent']}>
-      <HomeHero />
-      <CategoryGrid />
+    <ClientMessages
+      namespaces={[
+        'home.popular',
+        'home.recent',
+        'home.ask',
+        'home.location',
+        'home.search',
+      ]}
+    >
+      <div className="bg-surface">
+        <PageContainer className="flex flex-col gap-4 py-4 md:max-w-2xl lg:max-w-3xl lg:gap-5 lg:py-10">
+          <HomeAsk />
+          <RecentItemChips />
+          <FieldList />
+        </PageContainer>
+      </div>
       <HydrationBoundary state={prices}>
         <PopularItems ranked={popular} />
       </HydrationBoundary>
-      <HowItWorks />
       <TrustSection stats={stats} />
       <FaqSection />
     </ClientMessages>

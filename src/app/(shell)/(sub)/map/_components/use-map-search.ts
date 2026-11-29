@@ -23,8 +23,8 @@ import {
 } from '@/features/map/pending-location';
 import { locationUsageMutations } from '@/features/map/queries';
 import { useGeolocation } from '@/features/map/use-geolocation';
+import { useLocationAccess } from '@/features/map/use-location-access';
 
-import { useLocationAccess } from './use-location-access';
 import { useLocationConsent } from './use-location-consent';
 
 /** deferred: 현재 위치를 쓰지 않고 지역 중심(서울시청 등)을 보고 있다. "내 위치 사용"으로 이어 간다. */

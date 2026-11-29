@@ -19,7 +19,7 @@
     "cta": "AI로 찾아보기"
   },
   "categories": {
-    "title": "진료 분야별로 찾아보세요",
+    "title": "분야로 찾기",
     "all": "전체 분류",
     "physio": "물리치료·재활",
     "dental": "치과",
@@ -27,7 +27,15 @@
     "vaccine": "예방접종",
     "imaging": "MRI·초음파",
     "nearbyTitle": "내 주변 병원",
-    "nearbyDescription": "지도에서 가까운 병원을 찾아요"
+    "nearbyDescription": "지도에서 가까운 병원을 가격과 함께 봐요",
+    "hints": {
+      "physio": "도수치료, 체외충격파, 증식치료",
+      "dental": "임플란트, 크라운, 레진",
+      "eye": "라식, 라섹, 다초점 렌즈",
+      "vaccine": "독감, 대상포진, 자궁경부암",
+      "imaging": "MRI, 초음파",
+      "all": "모든 비급여 분류 보기"
+    }
   },
   "recent": {
     "title": "최근 본 항목",
@@ -124,5 +132,28 @@
       "question": "로그인해야 쓸 수 있나요?",
       "answer": "가격 검색과 비교는 로그인 없이 쓸 수 있어요. 관심 병원 저장, 최근 기록, 후기 작성은 로그인이 필요해요."
     }
+  },
+  "ask": {
+    "title": "어디가 불편하세요?",
+    "subtitle": "증상을 말하면 맞는 진료 항목과 근처 가격을 찾아 드려요.",
+    "modeLabel": "찾는 방식",
+    "modes": {
+      "symptom": "증상으로 물어보기",
+      "name": "이름으로 찾기"
+    },
+    "inputLabel": "증상이나 상황",
+    "placeholder": "예: 어깨가 아파서 팔을 못 들겠어요",
+    "examplesLabel": "예시",
+    "examples": {
+      "shoulder": "어깨가 아파서 팔을 못 들겠어요",
+      "back": "허리가 아파요",
+      "flu": "독감 주사 맞고 싶어요"
+    },
+    "submit": "AI에게 물어보기",
+    "costHint": "보내면 AI 찾기 하루 이용 횟수에서 1회를 써요."
+  },
+  "location": {
+    "nearMe": "내 위치 근처",
+    "set": "위치 설정"
   }
 }
