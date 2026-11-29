@@ -1,5 +1,6 @@
 import { z } from 'zod/mini';
 
+import { HOME_CATEGORIES, type HomeCategoryId } from '@/features/npay/catalog';
 import {
   buildPriceFiltersQuery,
   parsePriceFilters,
@@ -29,11 +30,28 @@ export type MapParams = {
   radius: RadiusOption;
   /** 항목 가격 화면의 필터 조건(검증해 다시 만든 쿼리). 목록으로 돌아갈 때 그대로 되살린다. */
   back?: string | null;
+  /** 지도 탭에서 고른 병원(ykiho). 공유하면 그 병원 카드가 열린 채 시작한다. */
+  hospital?: string | null;
+  /** 지도 탭의 분야 칩(홈 분야). 항목이 있으면 쓰지 않는다. */
+  field?: HomeCategoryId | null;
 };
 
 const itemSchema = z.pipe(
   z.transform(firstParam),
   z.string().check(z.regex(/^[A-Za-z0-9]{1,20}$/)),
+);
+const hospitalSchema = z.pipe(
+  z.transform(firstParam),
+  z.string().check(z.regex(/^[A-Za-z0-9+/=]{1,200}$/)),
+);
+const fieldSchema = z.pipe(
+  z.transform(firstParam),
+  z.enum(
+    HOME_CATEGORIES.map(({ id }) => id) as [
+      HomeCategoryId,
+      ...HomeCategoryId[],
+    ],
+  ),
 );
 const coordinate = z.pipe(z.transform(firstParam), z.coerce.number());
 const radiusSchema = z.pipe(
@@ -63,12 +81,16 @@ export function parseMapParams(
           parsePriceFilters(Object.fromEntries(new URLSearchParams(rawBack))),
         ) || null
       : null;
+  const hospital = hospitalSchema.safeParse(search.h);
+  const field = fieldSchema.safeParse(search.field);
   return {
     item,
     region: parseServiceRegion(search.region),
     center,
     radius: radius.success ? radius.data : defaultRadius(item !== null),
     back,
+    hospital: hospital.success ? hospital.data : null,
+    field: !item && field.success ? field.data : null,
   };
 }
 
@@ -87,6 +109,8 @@ export function buildMapQuery(params: MapParams) {
     search.set('radius', String(params.radius));
   }
   if (params.item && params.back) search.set('back', params.back);
+  if (params.hospital) search.set('h', params.hospital);
+  if (!params.item && params.field) search.set('field', params.field);
   return search.toString();
 }
 

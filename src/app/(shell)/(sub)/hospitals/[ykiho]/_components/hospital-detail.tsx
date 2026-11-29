@@ -305,6 +305,7 @@ export function HospitalDetail({
           section:
             'lg:static lg:col-start-1 lg:row-start-1 lg:min-h-[calc(100dvh-var(--spacing-top-nav))] lg:rounded-none lg:shadow-none',
           head: 'lg:hidden',
+          inset: 'lg:hidden',
           scroller: 'lg:overflow-visible',
         }}
       >

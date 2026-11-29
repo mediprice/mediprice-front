@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { parseMapParams } from '@/features/map/map-params';
 import { ClientMessages } from '@/i18n/client-messages';
 
-import { MapView } from './_components/map-view';
+import { MapTabView } from './_components/map-tab-view';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('map.metadata');
@@ -20,9 +20,18 @@ export default async function MapPage({ searchParams }: PageProps<'/map'>) {
   const t = await getTranslations('map.topBar');
 
   return (
-    <ClientMessages namespaces={['map', 'legal.document']}>
+    <ClientMessages
+      namespaces={[
+        'map',
+        'legal.document',
+        'home.categories',
+        'hospitals.detail',
+        'hospitals.openStatus',
+        'liveFee',
+      ]}
+    >
       <h1 className="sr-only">{t('title')}</h1>
-      <MapView initialParams={params} />
+      <MapTabView initialParams={params} />
     </ClientMessages>
   );
 }

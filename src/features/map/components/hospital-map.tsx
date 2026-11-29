@@ -2,11 +2,13 @@
 
 import { MapPinOff, Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import type { LatLng } from '@/features/map/map-geo';
+import { runCleanup } from '@/features/map/naver-sdk';
 import { useReducedMotion } from '@/lib/motion/use-reduced-motion';
+import { cn } from '@/lib/utils';
 
 import type { MapMarker } from './marker-icon';
 import { type MapSearchArea, useNaverMap } from './use-naver-map';
@@ -28,6 +30,10 @@ export type HospitalMapProps = {
   fallbackAction?: ReactNode;
   /** 검색 반경 원. 기본은 그린다. */
   showArea?: boolean;
+  /** 마커가 아닌 지도 빈 곳을 눌렀을 때(선택 해제 등). */
+  onMapClick?: () => void;
+  /** 확대·내 위치 버튼 묶음의 위치. 시트가 지도 아래를 가리는 화면은 위로 올린다. 기본은 오른쪽 아래다. */
+  controlsClassName?: string;
 };
 
 /**
@@ -44,6 +50,8 @@ export function HospitalMap({
   controls,
   fallbackAction,
   showArea = true,
+  onMapClick,
+  controlsClassName = 'right-3 bottom-10',
 }: HospitalMapProps) {
   const t = useTranslations('map.mapControls');
   const isReducedMotion = useReducedMotion();
@@ -61,6 +69,15 @@ export function HospitalMap({
     isReducedMotion,
     showArea,
   });
+
+  const handleMapClick = useEffectEvent(() => onMapClick?.());
+  useEffect(() => {
+    if (!handle) return;
+    const listener = handle.api.Event.addListener(handle.map, 'click', () =>
+      handleMapClick(),
+    );
+    return () => runCleanup(() => handle.api.Event.removeListener(listener));
+  }, [handle]);
 
   if (status === 'unavailable') {
     return (
@@ -94,7 +111,12 @@ export function HospitalMap({
         <Skeleton className="absolute inset-0 size-full rounded-none" />
       )}
       {handle && (
-        <div className="absolute right-3 bottom-10 flex flex-col items-end gap-3">
+        <div
+          className={cn(
+            'absolute flex flex-col items-end gap-3',
+            controlsClassName,
+          )}
+        >
           {controls}
           <div className="flex flex-col overflow-hidden rounded-lg bg-bg shadow-card">
             <button

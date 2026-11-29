@@ -82,7 +82,9 @@ export function BottomSheet({
     map?: string;
     section?: string;
     head?: string;
+    handle?: string;
     scroller?: string;
+    inset?: string;
   };
 }) {
   const t = useTranslations('common.sheet');
@@ -282,7 +284,10 @@ export function BottomSheet({
               /** 포인터로 누르면 위의 onPointerUp이 처리한다. 키보드(Enter·Space)만 여기서. */
               if (event.detail === 0) change(nextSnapOnTap(snap));
             }}
-            className="flex h-6 w-full items-center justify-center -outline-offset-2"
+            className={cn(
+              'flex h-6 w-full items-center justify-center -outline-offset-2',
+              classNames?.handle,
+            )}
           >
             <span
               aria-hidden="true"
@@ -309,7 +314,7 @@ export function BottomSheet({
         <div
           ref={inset}
           aria-hidden="true"
-          className={cn('shrink-0', INSET[bottomInset])}
+          className={cn('shrink-0', INSET[bottomInset], classNames?.inset)}
         />
       </section>
     </div>

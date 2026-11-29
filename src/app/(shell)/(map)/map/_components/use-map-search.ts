@@ -16,7 +16,11 @@ import {
   regionCenter,
   roundLatLng,
 } from '@/features/map/map-geo';
-import { buildMapQuery, type MapParams } from '@/features/map/map-params';
+import {
+  buildMapQuery,
+  type MapParams,
+  parseMapParams,
+} from '@/features/map/map-params';
 import {
   savePendingLocation,
   takePendingLocation,
@@ -138,8 +142,18 @@ export function useMapSearch(initial: MapParams) {
   });
   useEffect(() => resumeOnce(), [access, entry]);
 
+  /** 고른 병원(h)·분야(field)는 화면이 따로 바꾸므로 지금 주소의 값을 그대로 둔다. */
   function replaceUrl(center: LatLng | null, nextRadius: RadiusOption) {
-    const query = buildMapQuery({ ...initial, center, radius: nextRadius });
+    const current = parseMapParams(
+      Object.fromEntries(new URLSearchParams(window.location.search)),
+    );
+    const query = buildMapQuery({
+      ...initial,
+      center,
+      radius: nextRadius,
+      hospital: current.hospital,
+      field: current.field,
+    });
     window.history.replaceState(
       window.history.state,
       '',

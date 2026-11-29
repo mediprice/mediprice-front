@@ -104,5 +104,49 @@
     "agree": "위치정보 이용에 동의해요",
     "agreeHint": "동의는 내 정보 › 계정에서 언제든 철회할 수 있어요.",
     "confirm": "동의하고 위치 찾기"
+  },
+  "tab": {
+    "searchPlaceholder": "병원·항목 이름으로 찾기",
+    "fieldsLabel": "분야로 거르기",
+    "allFields": "전체",
+    "clearItem": "{name} 조건 지우기",
+    "itemFallback": "고른 항목",
+    "headTitle": "반경 {km, number}km 안 병원 {count, number}곳",
+    "headLoading": "병원을 찾는 중",
+    "headShown": "{total, number}곳 중 가까운 {shown, number}곳",
+    "radiusLabel": "반경",
+    "radius": "{km, number}km",
+    "sortLabel": "정렬",
+    "sortDistance": "가까운 순",
+    "sortPrice": "가격 낮은 순",
+    "itemCount": "가격 공개 항목 {count, number}개",
+    "more": "더 보기",
+    "empty": "이 반경에 가격을 공개한 병원이 없어요",
+    "emptyField": "이 반경에 이 분야 가격을 공개한 병원이 없어요",
+    "widen": "반경 {km, number}km로 넓히기",
+    "error": "병원을 불러오지 못했어요",
+    "listLabel": "주변 병원"
+  },
+  "hospital": {
+    "close": "닫기",
+    "moreOfferings": "외 {count, number}개",
+    "showOfferings": "받을 수 있는 것 보기",
+    "back": "목록으로",
+    "offeringsTitle": "받을 수 있는 것 {count, number}개",
+    "fieldOnly": "{field}만 보는 중",
+    "showAllFields": "다른 분야도 보기",
+    "showFewer": "접기",
+    "showMore": "{count, number}개 더 보기",
+    "noOfferings": "이 병원은 공개한 비급여 가격이 없어요",
+    "offeringsError": "받을 수 있는 것을 불러오지 못했어요",
+    "backToOfferings": "받을 수 있는 것으로",
+    "detail": "병원 자세히 보기",
+    "call": "전화",
+    "distance": "{className} · {distance}"
+  },
+  "offeringPrice": {
+    "single": "{amount, number}원",
+    "same": "{amount, number}원 · {count, number}가지",
+    "range": "{min, number}~{max, number}원 · {count, number}가지"
   }
 }

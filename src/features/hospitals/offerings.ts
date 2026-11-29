@@ -70,13 +70,29 @@ export function offeringPrice(offering: HospitalOffering): OfferingPrice {
   };
 }
 
-/** 요약 카드에 띄울 대표 항목(정렬 순서의 앞 두 개, 분야 칩을 골랐으면 그 안에서). */
+/** 항목의 제목. "파절 등"처럼 이름만으로 알기 어려운 항목이 많아 소분류(광중합형 복합레진 충전)를 앞세운다. */
+export function offeringTitle(offering: HospitalOffering): string {
+  return offering.subcategoryName ?? offering.name;
+}
+
+/** 제목 아래 줄(세부 이름). 제목과 같으면 null. */
+export function offeringDetail(offering: HospitalOffering): string | null {
+  return offering.name === offeringTitle(offering) ? null : offering.name;
+}
+
+/** 요약 카드에 띄울 대표 항목(정렬 순서의 앞 두 개, 분야 칩을 골랐으면 그 안에서). 같은 제목은 한 번만 고른다. */
 export function pickHighlights(
   list: readonly HospitalOffering[],
   categoryCodes: readonly string[] | null,
 ): HospitalOffering[] {
-  return sortOfferings(filterOfferings(list, categoryCodes)).slice(
-    0,
-    HIGHLIGHT_COUNT,
-  );
+  const picked: HospitalOffering[] = [];
+  for (const offering of sortOfferings(filterOfferings(list, categoryCodes))) {
+    if (picked.length === HIGHLIGHT_COUNT) break;
+    if (
+      picked.some((other) => offeringTitle(other) === offeringTitle(offering))
+    )
+      continue;
+    picked.push(offering);
+  }
+  return picked;
 }

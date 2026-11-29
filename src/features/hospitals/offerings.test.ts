@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   filterOfferings,
   type HospitalOffering,
+  offeringDetail,
   offeringPrice,
+  offeringTitle,
   pickHighlights,
   sortOfferings,
 } from './offerings';
@@ -98,6 +100,43 @@ describe('pickHighlights', () => {
   it('분야 칩을 골랐으면 그 분야 안에서 고른다', () => {
     expect(pickHighlights(list, ['1180Z']).map((o) => o.npayCode)).toEqual([
       'D1',
+    ]);
+  });
+});
+
+describe('offeringTitle / offeringDetail', () => {
+  it('소분류가 있으면 소분류가 제목이고 항목 이름은 아래 줄이다', () => {
+    const o = offering('C', 'X', 1, {
+      name: '파절 등',
+      subcategoryName: '광중합형 복합레진 충전',
+    });
+    expect(offeringTitle(o)).toBe('광중합형 복합레진 충전');
+    expect(offeringDetail(o)).toBe('파절 등');
+  });
+
+  it('소분류와 이름이 같거나 소분류가 없으면 한 줄이다', () => {
+    const same = offering('M', 'X', 1, {
+      name: '도수치료',
+      subcategoryName: '도수치료',
+    });
+    expect(offeringTitle(same)).toBe('도수치료');
+    expect(offeringDetail(same)).toBeNull();
+    expect(
+      offeringDetail(offering('B', 'X', 1, { name: '체외충격파' })),
+    ).toBeNull();
+  });
+});
+
+describe('pickHighlights 중복', () => {
+  it('제목(소분류)이 같은 항목은 한 번만 고른다', () => {
+    const list = [
+      offering('V1', '1991C', 190000, { subcategoryName: '대상포진' }),
+      offering('V2', '1991C', 200000, { subcategoryName: '대상포진' }),
+      offering('V3', '1991C', 250000, { subcategoryName: '독감' }),
+    ];
+    expect(pickHighlights(list, null).map((o) => o.npayCode)).toEqual([
+      'V1',
+      'V3',
     ]);
   });
 });
