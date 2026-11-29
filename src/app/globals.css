@@ -206,7 +206,7 @@
 
 /* 페이지 좌우 여백(가로 모드 노치보다 좁아지지 않음)과 겹침 순서. z-index는 z-(--z-header)처럼 이 이름으로만 쓴다. */
 :root {
-  --page-gutter: 1rem;
+  --page-gutter: 1.25rem;
   --z-header: 40;
   --z-tab-bar: 40;
   --z-bottom-cta: 45;
@@ -217,13 +217,13 @@
 
 @media (width >= 48rem) {
   :root {
-    --page-gutter: 1.5rem;
+    --page-gutter: 1.75rem;
   }
 }
 
 @media (width >= 64rem) {
   :root {
-    --page-gutter: 2rem;
+    --page-gutter: 2.5rem;
   }
 }
 
