@@ -3,7 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
 import { Tag } from '@/components/ui/tag';
-import { LEGAL_FACTS } from '@/config/legal';
+import { aiProfileSent, LEGAL_FACTS } from '@/config/legal';
 import { PendingFact } from '@/features/legal/components/pending-fact';
 import { medicalProfileErrorKey } from '@/features/medical-profile/schemas';
 
@@ -23,7 +23,7 @@ export function ConsentField({
 }) {
   const t = useTranslations('library.medicalProfile');
   const format = useFormatter();
-  const isSent = LEGAL_FACTS.ai.medicalProfileSentToProvider;
+  const sent = aiProfileSent(LEGAL_FACTS.ai.medicalProfileSentToProvider);
   return (
     <section
       aria-labelledby={`${id}-title`}
@@ -55,10 +55,10 @@ export function ConsentField({
               {notice === 'purpose' && (
                 <>
                   {' '}
-                  {isSent === null ? (
+                  {sent === null ? (
                     <PendingFact item={t('consent.aiPending')} />
                   ) : (
-                    t('consent.ai', { sent: isSent ? 'yes' : 'no' })
+                    t('consent.ai', { sent })
                   )}
                 </>
               )}

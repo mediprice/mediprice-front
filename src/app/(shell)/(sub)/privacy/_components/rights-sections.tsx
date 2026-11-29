@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { LEGAL_FACTS } from '@/config/legal';
+import { aiProfileSent, LEGAL_FACTS } from '@/config/legal';
 import { FactList } from '@/features/legal/components/fact-list';
 import { legalRichTags } from '@/features/legal/components/legal-rich-tags';
 import { LegalSection } from '@/features/legal/components/legal-section';
@@ -31,17 +31,16 @@ function OperatorFacts() {
 export function RightsSections() {
   const t = useTranslations('legal.privacy');
   const { privacyOfficer, ai, minimumAge, security } = LEGAL_FACTS;
+  const aiSent = aiProfileSent(ai.medicalProfileSentToProvider);
   return (
     <>
       <LegalSection id="sensitive" title={t('sensitive.title')}>
         {t.rich('sensitive.body', legalRichTags)}
         <p>
-          {ai.medicalProfileSentToProvider === null ? (
+          {aiSent === null ? (
             <PendingFact item={t('sensitive.aiProfilePending')} />
           ) : (
-            t('sensitive.aiProfile', {
-              sent: ai.medicalProfileSentToProvider ? 'yes' : 'no',
-            })
+            t('sensitive.aiProfile', { sent: aiSent })
           )}
         </p>
       </LegalSection>

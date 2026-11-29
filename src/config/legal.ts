@@ -9,7 +9,7 @@ export const LEGAL_DOCUMENT_VERSIONS = {
   LOCATION: '2026-11-23',
   AGE_14: '2026-11-19',
   REVIEW_POLICY: '2026-11-19',
-  MEDICAL_PROFILE: '2026-11-19',
+  MEDICAL_PROFILE: '2026-11-29',
 } as const;
 
 /** 권리침해 신고 화면의 개인정보 수집·이용 안내문 버전. 백엔드 CLAIMS_PRIVACY_NOTICE_VERSION과 같아야 접수를 받는다. 안내문(reviews.claim.notice)을 고치면 양쪽을 함께 올린다. */
@@ -82,7 +82,10 @@ const legalFactsSchema = z.object({
   }),
   ai: z.object({
     providerTrainingUse: z.nullable(z.boolean()),
-    medicalProfileSentToProvider: z.nullable(z.boolean()),
+    /** true·false는 이전 값. onLoad: AI 찾기에서 '프로필에서 불러오기'를 누른 대화에만 보낸다. */
+    medicalProfileSentToProvider: z.nullable(
+      z.union([z.boolean(), z.literal('onLoad')]),
+    ),
   }),
   security: z.object({ internalPlanAdopted: z.nullable(z.boolean()) }),
   processors: z.array(
@@ -105,3 +108,12 @@ const legalFactsSchema = z.object({
 export const LEGAL_FACTS = legalFactsSchema.parse(facts);
 
 export type LegalDocumentKey = keyof (typeof LEGAL_FACTS)['effectiveDates'];
+
+/** 의료 프로필의 AI 전송 사실을 문구 select 값으로 바꾼다. 운영자가 정하지 않았으면 null(미정 표시). */
+export function aiProfileSent(
+  fact: boolean | 'onLoad' | null,
+): 'yes' | 'no' | 'onLoad' | null {
+  if (fact === null) return null;
+  if (fact === 'onLoad') return 'onLoad';
+  return fact ? 'yes' : 'no';
+}

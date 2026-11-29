@@ -32,7 +32,7 @@
   },
   "ai": {
     "providerTrainingUse": null,
-    "medicalProfileSentToProvider": false
+    "medicalProfileSentToProvider": "onLoad"
   },
   "security": {
     "internalPlanAdopted": null
