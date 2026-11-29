@@ -25,21 +25,47 @@ export function parseYkiho(value: string): string | null {
   return result.success ? result.data : null;
 }
 
+type LatLng = { lat: number; lng: number };
+
 /**
- * 네이버 지도 앱의 대중교통 길찾기(URL Scheme, nmap://route/public). 출발지를 비우면 앱이 현재 위치에서 시작해,
- * 사용자의 위치를 우리 서버에 보내지 않고 길을 안내할 수 있다. appname은 웹이면 이 사이트 주소다.
+ * 네이버 지도 앱의 대중교통 길찾기(URL Scheme, nmap://route/public). 출발지를 모르면 비워서 앱이 현재 위치에서 시작한다.
+ * 기기에서 이미 아는 위치만 출발지로 넘기며, 이 값은 우리 서버로 가지 않는다. appname은 웹이면 이 사이트 주소다.
  */
 export function buildNaverRouteScheme(
-  destination: { lat: number; lng: number; name: string },
+  destination: LatLng & { name: string },
   appname: string,
+  origin?: (LatLng & { name: string }) | null,
 ) {
   const params = new URLSearchParams({
+    ...(origin && {
+      slat: String(origin.lat),
+      slng: String(origin.lng),
+      sname: origin.name,
+    }),
     dlat: String(destination.lat),
     dlng: String(destination.lng),
     dname: destination.name,
     appname,
   });
   return `nmap://route/public?${params.toString()}`;
+}
+
+/** 카카오맵 앱의 대중교통 길찾기. 출발지를 모르면 sp를 빼서 앱이 현재 위치에서 시작한다. */
+export function buildKakaoRouteScheme(
+  destination: LatLng,
+  origin?: LatLng | null,
+) {
+  const start = origin ? `sp=${origin.lat},${origin.lng}&` : '';
+  return `kakaomap://route?${start}ep=${destination.lat},${destination.lng}&by=PUBTRANS`;
+}
+
+/** 카카오맵 웹 길찾기(도착지 고정). 앱이 없을 때 쓴다. */
+export function buildKakaoWebUrl(destination: LatLng & { name: string }) {
+  return `https://map.kakao.com/link/to/${encodeURIComponent(destination.name)},${destination.lat},${destination.lng}`;
+}
+
+export function buildKakaoSearchUrl(query: string) {
+  return `https://map.kakao.com/link/search/${encodeURIComponent(query)}`;
 }
 
 export function buildNaverMapUrl(query: string) {

@@ -291,3 +291,28 @@ describe('mapQueries.locationConsent', () => {
     expect(accessOnMount(consentQueries.status())).toBe('ready');
   });
 });
+
+describe('toNearbyCondition 정렬', () => {
+  it('항목 코드가 있으면 가격순 정렬을 넘긴다', () => {
+    expect(
+      toNearbyCondition({
+        lat: 37.6,
+        lng: 126.92,
+        radius: 1000,
+        npayCode: 'MX1220000',
+        sort: 'price',
+      }).sort,
+    ).toBe('price');
+  });
+
+  it('항목 코드가 없으면 정렬을 빼서 거리순으로 보낸다', () => {
+    expect(
+      toNearbyCondition({
+        lat: 37.6,
+        lng: 126.92,
+        radius: 1000,
+        sort: 'price',
+      }),
+    ).not.toHaveProperty('sort');
+  });
+});

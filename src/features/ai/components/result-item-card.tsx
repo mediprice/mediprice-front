@@ -24,7 +24,7 @@ type NpayItemDetail = components['schemas']['NpayItemDetailResponse'];
 
 export type ItemDetail = Pick<
   NpayItemDetail,
-  'code' | 'name' | 'mdivCode' | 'mdivName'
+  'code' | 'name' | 'mdivCode' | 'mdivName' | 'sdivName'
 >;
 
 /**
@@ -53,11 +53,17 @@ export function ResultItemCard({
     `/items/${encodeURIComponent(item.code)}${query ? `?${query}` : ''}` as const;
   const heading = (
     <>
-      {detail.mdivName && (
-        <p className="text-caption-strong text-primary-text">
-          {categoryLabel(detail.mdivCode, detail.mdivName)}
-        </p>
-      )}
+      {/** 증상에서 어떤 분야를 거쳐 이 항목이 나왔는지 보여 줘, 사용자가 한 번 더 확인할 수 있게 한다. */}
+      <p className="text-caption-strong text-text-secondary">
+        {t('path', {
+          field:
+            detail.sdivName ??
+            (detail.mdivName
+              ? categoryLabel(detail.mdivCode, detail.mdivName)
+              : t('pathUnknownField')),
+          item: formatItemPath(detail.name, detail.mdivName),
+        })}
+      </p>
       <h3 className="text-heading">
         {formatItemPath(detail.name, detail.mdivName)}
       </h3>

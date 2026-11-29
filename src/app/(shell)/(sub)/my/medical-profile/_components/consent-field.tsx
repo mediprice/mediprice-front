@@ -3,7 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
 import { Tag } from '@/components/ui/tag';
-import { LEGAL_FACTS } from '@/config/legal';
+import { aiProfileSent, LEGAL_FACTS } from '@/config/legal';
 import { PendingFact } from '@/features/legal/components/pending-fact';
 import { medicalProfileErrorKey } from '@/features/medical-profile/schemas';
 
@@ -23,11 +23,11 @@ export function ConsentField({
 }) {
   const t = useTranslations('library.medicalProfile');
   const format = useFormatter();
-  const isSent = LEGAL_FACTS.ai.medicalProfileSentToProvider;
+  const sent = aiProfileSent(LEGAL_FACTS.ai.medicalProfileSentToProvider);
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-4 rounded-xl bg-primary-tint p-4 lg:p-6"
+      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-6"
     >
       <div className="flex flex-col gap-1">
         <h2
@@ -35,7 +35,7 @@ export function ConsentField({
           className="flex flex-wrap items-center gap-2 text-subheading"
         >
           {t('consent.title')}
-          <Tag tone="onBand">{t('consent.optional')}</Tag>
+          <Tag tone="outline">{t('consent.optional')}</Tag>
         </h2>
         <p className="text-body-sm text-text-secondary">
           {t('consent.description')}
@@ -43,7 +43,7 @@ export function ConsentField({
       </div>
       <dl
         id={`${id}-notice`}
-        className="flex flex-col divide-y divide-hairline rounded-lg bg-bg px-4"
+        className="flex flex-col divide-y divide-hairline"
       >
         {NOTICES.map((notice) => (
           <div key={notice} className="flex flex-col gap-0.5 py-3">
@@ -55,10 +55,10 @@ export function ConsentField({
               {notice === 'purpose' && (
                 <>
                   {' '}
-                  {isSent === null ? (
+                  {sent === null ? (
                     <PendingFact item={t('consent.aiPending')} />
                   ) : (
-                    t('consent.ai', { sent: isSent ? 'yes' : 'no' })
+                    t('consent.ai', { sent })
                   )}
                 </>
               )}

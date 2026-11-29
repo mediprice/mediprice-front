@@ -108,7 +108,7 @@ export function HospitalAreaMap({
             name={name}
             query={directionsQuery}
             position={center}
-            className="rounded-full shadow-float"
+            className="rounded-full shadow-float max-lg:hidden"
           />
         }
       />

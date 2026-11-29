@@ -142,5 +142,14 @@
       "description": "{name}의 비급여 진료비 공개 가격과 진료 시간, 위치를 확인해요. 건강보험심사평가원 공개 자료 기준이에요.",
       "descriptionWithLocation": "{location}에 있는 {name}의 비급여 진료비 공개 가격과 진료 시간, 위치를 확인해요. 건강보험심사평가원 공개 자료 기준이에요."
     }
+  },
+  "openStatus": {
+    "open": "진료 중",
+    "closed": "지금은 진료 시간이 아니에요",
+    "until": "{time}까지"
+  },
+  "actionBar": {
+    "label": "병원 바로 하기",
+    "call": "전화"
   }
 }

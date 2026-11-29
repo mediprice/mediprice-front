@@ -17,6 +17,7 @@ describe('turnResponseSchema', () => {
       emergencyBanner: false,
       area: null,
       remainingTurns: null,
+      needs: [],
     });
   });
 
@@ -97,5 +98,13 @@ describe('turnInputSchema', () => {
     expect(turnInputSchema.safeParse('   ').success).toBe(false);
     expect(turnInputSchema.safeParse('가'.repeat(1001)).success).toBe(false);
     expect(turnInputSchema.safeParse('가'.repeat(1000)).success).toBe(true);
+  });
+});
+
+describe('turnResponseSchema needs', () => {
+  it('아는 값(location)만 남기고 모르는 값은 버린다', () => {
+    expect(
+      turnResponseSchema.parse({ ...base, needs: ['location', 'age'] }).needs,
+    ).toEqual(['location']);
   });
 });

@@ -190,6 +190,7 @@ export function MapView({ initialParams }: { initialParams: MapParams }) {
           selectedId={activeId}
           onShowOnMap={handleShowOnMap}
           onRadiusChange={state.changeRadius}
+          origin={state.userPosition}
           listHref={
             item
               ? itemListHref(item, initialParams.region, initialParams.back)
@@ -201,6 +202,7 @@ export function MapView({ initialParams }: { initialParams: MapParams }) {
           <SelectedHospitalPanel
             hospital={selected}
             item={item}
+            origin={state.userPosition}
             onClear={() => setSelectedId(null)}
           />
         )}

@@ -66,7 +66,7 @@ export function ItemGroupList({
                 {heading.minor && <span>{heading.minor.name}</span>}
               </Heading>
             )}
-            <ul className="divide-y divide-hairline overflow-hidden rounded-xl bg-bg px-4 lg:px-6 lg:shadow-card">
+            <ul className="divide-y divide-hairline overflow-hidden bg-bg lg:rounded-xl lg:px-6 lg:shadow-card">
               {group.items.map((item) => (
                 <li key={item.code}>
                   <ItemRow item={item} region={region} />

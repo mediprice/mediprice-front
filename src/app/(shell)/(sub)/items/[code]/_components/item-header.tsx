@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tag } from '@/components/ui/tag';
+import { itemExplanation } from '@/features/npay/item-explanation';
 import { formatItemPath } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
 import { useCategoryLabel } from '@/features/npay/use-category-label';
@@ -71,6 +72,7 @@ export function ItemHeader({
   }
 
   const title = formatItemPath(data.name, data.mdivName);
+  const explanation = itemExplanation(data);
   const categoryQuery = new URLSearchParams({
     ...(data.mdivCode && { code: data.mdivCode }),
     ...regionQuery(region),
@@ -93,6 +95,25 @@ export function ItemHeader({
         </Tag>
       )}
       <h1 className="text-display">{title}</h1>
+      {(explanation.path.length > 0 ||
+        explanation.detail ||
+        explanation.description) && (
+        <div className="flex flex-col gap-1 text-body-sm">
+          {explanation.path.length > 0 && (
+            <p className="text-text-tertiary">
+              {t('header.officialPath', {
+                path: explanation.path.join(' › '),
+              })}
+            </p>
+          )}
+          {explanation.detail && (
+            <p className="font-semibold">{explanation.detail}</p>
+          )}
+          {explanation.description && (
+            <p className="text-text-secondary">{explanation.description}</p>
+          )}
+        </div>
+      )}
       <SourceLine dataDate={dataDate} />
     </div>
   );

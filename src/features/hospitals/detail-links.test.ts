@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildKakaoRouteScheme,
+  buildKakaoWebUrl,
   buildNaverMapUrl,
   buildNaverRouteScheme,
   decodeYkiho,
@@ -145,5 +147,46 @@ describe('buildNaverRouteScheme', () => {
       dname: '리드힐병원 & 의원',
       appname: 'https://mediprice.example',
     });
+  });
+});
+
+describe('buildNaverRouteScheme 출발지', () => {
+  it('내 위치를 알면 출발지 좌표와 이름을 더한다', () => {
+    const url = buildNaverRouteScheme(
+      { lat: 37.6, lng: 126.92, name: '응암정형외과의원' },
+      'https://mediprice.app',
+      { lat: 37.59, lng: 126.91, name: '내 위치' },
+    );
+    const params = new URLSearchParams(url.split('?')[1]);
+    expect(params.get('slat')).toBe('37.59');
+    expect(params.get('slng')).toBe('126.91');
+    expect(params.get('sname')).toBe('내 위치');
+  });
+});
+
+describe('buildKakaoRouteScheme', () => {
+  it('출발지와 도착지를 넣어 대중교통 길찾기를 연다', () => {
+    expect(
+      buildKakaoRouteScheme(
+        { lat: 37.6, lng: 126.92 },
+        { lat: 37.59, lng: 126.91 },
+      ),
+    ).toBe('kakaomap://route?sp=37.59,126.91&ep=37.6,126.92&by=PUBTRANS');
+  });
+
+  it('출발지를 모르면 sp를 빼서 앱이 현재 위치에서 시작한다', () => {
+    expect(buildKakaoRouteScheme({ lat: 37.6, lng: 126.92 })).toBe(
+      'kakaomap://route?ep=37.6,126.92&by=PUBTRANS',
+    );
+  });
+});
+
+describe('buildKakaoWebUrl', () => {
+  it('이름과 좌표로 카카오맵 웹 길찾기 링크를 만든다', () => {
+    expect(
+      buildKakaoWebUrl({ lat: 37.6, lng: 126.92, name: '응암 정형외과' }),
+    ).toBe(
+      'https://map.kakao.com/link/to/%EC%9D%91%EC%95%94%20%EC%A0%95%ED%98%95%EC%99%B8%EA%B3%BC,37.6,126.92',
+    );
   });
 });

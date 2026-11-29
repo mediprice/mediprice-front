@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import {
   type FocusEvent,
@@ -23,15 +24,20 @@ import {
   SESSION_TURN_LIMIT,
   shouldConfirmRestart,
 } from '@/features/ai/conversation';
+import { shouldDiscardFor } from '@/features/ai/conversation';
 import {
+  conversationStore,
   restoreConversation,
   restoredState,
   useConversation,
 } from '@/features/ai/conversation-store';
+import { takeQueuedAsk } from '@/features/ai/queued-ask';
 import { AI_DAILY_LIMIT } from '@/features/ai/usage-limits';
 import { useAiNotice } from '@/features/ai/use-ai-notice';
 import { useVoiceInput } from '@/features/ai/use-voice-input';
 import { useSession } from '@/features/auth/use-session';
+import { locationUsageMutations } from '@/features/map/queries';
+import { useStableLocationAccess } from '@/features/map/use-location-access';
 import { cn } from '@/lib/utils';
 
 import { AiNoticeDialog } from './ai-notice-dialog';
@@ -45,6 +51,7 @@ import { DailyLimitNotice } from './daily-limit-notice';
 import { EmergencyBanner } from './emergency-banner';
 import { QuotaDialog } from './quota-dialog';
 import type { DailyUsage } from './send-cost-hint';
+import { SituationPanel } from './situation-panel';
 import { TurnFailure } from './turn-failure';
 import { TypingIndicator } from './typing-indicator';
 import { UserBubble } from './user-bubble';
@@ -67,7 +74,37 @@ export function AiChat() {
   const t = useTranslations('ai');
   const conversation = useConversation((state) => state);
   const { messages, status, failure, hasEmergency, requestId } = conversation;
-  const { send, retry, cancel, restart, sentAt } = conversation;
+  const { send: sendTurn, retry, cancel, restart, sentAt } = conversation;
+  const queryClient = useQueryClient();
+  const { mutate: recordLocationUsage } = useMutation(
+    locationUsageMutations.record(queryClient),
+  );
+  const locationAccess = useStableLocationAccess();
+  const isLocationAllowed = locationAccess === 'ready';
+  /** 기기 위치를 실은 턴은 보낼 때마다 위치 이용 사실을 기록한다(지도와 같은 규칙). 위치를 지금 쓸 수 없으면 빼고 보낸다. */
+  const send = (text: string, sendScope: DailyScope) => {
+    const isSent = sendTurn(text, sendScope);
+    if (isSent && isLocationAllowed && conversation.context.location) {
+      recordLocationUsage();
+    }
+    return isSent;
+  };
+
+  useEffect(() => {
+    conversationStore.getState().setLocationAllowed(isLocationAllowed);
+  }, [isLocationAllowed]);
+
+  /** 위치 동의를 철회했거나 로그아웃했으면 판에 남은 위치를 지운다. */
+  useEffect(() => {
+    if (locationAccess !== 'needsConsent' && locationAccess !== 'signedOut') {
+      return;
+    }
+    const state = conversationStore.getState();
+    if (state.context.location) {
+      state.setContext({ ...state.context, location: null });
+    }
+  }, [locationAccess]);
+
   const isRestored = useSyncExternalStore(
     restoredState.subscribe,
     restoredState.get,
@@ -76,6 +113,26 @@ export function AiChat() {
   const { status: sessionStatus } = useSession();
   const isMember = sessionStatus === 'authenticated';
   const scope: DailyScope = isMember ? 'member' : 'anonymous';
+
+  /** 회원이 쓰던 대화를 로그아웃한 뒤 열면 대화와 내 상황(건강 정보·위치)을 모두 버린다. */
+  useEffect(() => {
+    if (
+      !isRestored ||
+      sessionStatus === 'pending' ||
+      sessionStatus === 'error'
+    ) {
+      return;
+    }
+    const state = conversationStore.getState();
+    if (
+      shouldDiscardFor(
+        state,
+        sessionStatus === 'authenticated' ? 'member' : 'anonymous',
+      )
+    ) {
+      state.discard();
+    }
+  }, [isRestored, sessionStatus]);
   const voice = useVoiceInput();
   const notice = useAiNotice();
   const logRef = useRef<HTMLDivElement>(null);
@@ -83,6 +140,8 @@ export function AiChat() {
   const [dismissedQuota, setDismissedQuota] = useState<string | null>(null);
   const [isConfirmingRestart, setIsConfirmingRestart] = useState(false);
   const isRestartConfirmed = useRef(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const hasTakenQueue = useRef(false);
 
   const isOverDaily = isOverDailyLimit(conversation, scope);
   const isOpen = canSend(conversation) && !isOverDaily;
@@ -101,6 +160,22 @@ export function AiChat() {
   useEffect(() => {
     void restoreConversation();
   }, []);
+
+  /** 홈 상자에서 넘긴 질문은 대화를 불러오고 로그인 여부를 안 뒤 한 번만 쓴다. 이어지는 대화가 있으면 섞지 않고 입력창에만 채운다. */
+  useEffect(() => {
+    if (!isRestored || sessionStatus === 'pending' || hasTakenQueue.current) {
+      return;
+    }
+    hasTakenQueue.current = true;
+    const queued = takeQueuedAsk();
+    if (!queued) return;
+    if (queued.mode === 'send' && messages.length === 0) {
+      handlePick(queued.text);
+      return;
+    }
+    // 입력창 채우기는 그리기가 끝난 뒤로 미룬다(효과 안에서 바로 상태를 바꾸지 않는다).
+    void Promise.resolve().then(() => setDraft(queued.text));
+  });
 
   /** 새 답의 첫 줄이 보이게 맞추고, 결과 카드가 뒤늦게 채워져 높이가 바뀌는 동안(1.5초)은 같은 기준으로 다시 맞춘다. */
   useLayoutEffect(() => {
@@ -206,7 +281,7 @@ export function AiChat() {
           onMouseDown={keepTypingFocus}
           onBlur={handleBlur}
           className={cn(
-            'group/chat flex min-w-0 flex-1 flex-col bg-surface md:mx-auto md:max-w-2xl lg:mx-0 lg:max-w-none',
+            'group/chat flex min-w-0 flex-1 flex-col bg-bg md:mx-auto md:max-w-2xl lg:mx-0 lg:max-w-none lg:border lg:border-border',
             /** 모바일은 상단 바와 하단 탭바 사이를 채운다. 입력 중에는 탭바가 숨으므로(globals.css) 그 높이까지 쓴다. 키보드가 열리면 dvh가 줄어든다. */
             'h-[calc(100dvh-var(--spacing-top-bar)-var(--spacing-tab-bar)-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]',
             'max-lg:has-[textarea:focus]:h-[calc(100dvh-var(--spacing-top-bar)-env(safe-area-inset-top,0px))]',
@@ -221,13 +296,16 @@ export function AiChat() {
               dailyRemaining={usage.remaining}
               onRestart={messages.length > 0 ? requestRestart : undefined}
             />
-            <p className="bg-surface-strong py-2 px-page text-body-sm text-text-secondary lg:mx-8 lg:mt-4 lg:rounded-lg lg:px-4 lg:py-2.5">
+            <p className="border-b border-hairline py-2 px-page text-body-sm text-text-secondary lg:mx-8 lg:mt-2 lg:px-0 lg:pb-3">
               {t.rich('header.disclaimer', {
                 more: (chunks) => (
                   <span className="@max-[18rem]/chat:hidden">{chunks}</span>
                 ),
               })}
             </p>
+          </div>
+          <div className="group-has-[textarea:focus]/chat:hidden">
+            <SituationPanel placement="chat" />
           </div>
           {hasEmergency && (
             <div className="pt-3 px-page lg:px-8">
@@ -330,6 +408,7 @@ export function AiChat() {
                   : t('ended.placeholder')
               }
               onSend={handleSend}
+              draft={draft}
               onMic={voice.engine ? handleMic : undefined}
             />
           )}

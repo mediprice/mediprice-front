@@ -13,6 +13,7 @@ import { signOut } from '@/features/auth/session';
 import { showToast } from '@/features/feedback/toast-store';
 
 import { AccountInfoCard } from './account-info-card';
+import { DirectionsAppSection } from './directions-app-section';
 import { LocationConsentSection } from './location-consent-section';
 import { MyDataSection } from './my-data-section';
 import { WithdrawSection } from './withdraw-section';
@@ -51,6 +52,7 @@ export function AccountView() {
                 }
               />
               <LocationConsentSection />
+              <DirectionsAppSection />
               <MyDataSection />
               <WithdrawSection />
             </div>

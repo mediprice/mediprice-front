@@ -21,7 +21,7 @@ export function ListSkeleton({
           <div className="flex min-h-6 items-center pt-2">
             <Skeleton className="h-4 w-40" />
           </div>
-          <ul className="divide-y divide-hairline rounded-xl bg-bg px-4 lg:px-6 lg:shadow-card">
+          <ul className="divide-y divide-hairline bg-bg lg:rounded-xl lg:px-6 lg:shadow-card">
             {Array.from({ length: rows }, (_, index) => (
               <li key={index} className="space-y-1 py-4 lg:py-5">
                 <Skeleton className="h-6 w-1/2" />

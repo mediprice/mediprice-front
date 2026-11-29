@@ -16,6 +16,12 @@ type AiApiOptions = {
 
 type RequestOptions = { signal?: AbortSignal };
 
+/** 턴에 함께 보낼 "내 상황". 백엔드 AiTurnContext와 같은 모양이다. */
+type TurnContext = {
+  location?: { lat: number; lng: number; label: string };
+  profile?: string;
+};
+
 /** AI 경로가 아직 schema.d.ts에 없어 zod로 검증한다. 백엔드 배포 후 `pnpm api:generate`를 돌리면 apiClient + unwrap으로 바꾼다. */
 export function createAiApi(options: AiApiOptions) {
   const request = createUntypedRequest(options);
@@ -24,12 +30,12 @@ export function createAiApi(options: AiApiOptions) {
     sendTurn: (
       input: string,
       state: TurnState | null,
-      { signal }: RequestOptions = {},
+      { signal, context }: RequestOptions & { context?: TurnContext } = {},
     ): Promise<TurnResponse> =>
       request.json('/api/ai/chat/turn', turnResponseSchema, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input, state }),
+        body: JSON.stringify({ input, state, ...(context && { context }) }),
         signal,
       }),
 

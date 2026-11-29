@@ -28,7 +28,11 @@ export type NearbySearch = {
   band?: PriceBand | null;
   /** 한 번에 받을 병원 수. 기본은 지도에 올리는 50곳이다. */
   size?: number;
+  /** 가까운 순(기본) 또는 가격 낮은 순. 가격순은 항목 코드가 있을 때만 보낸다. */
+  sort?: NearbySort;
 };
+
+export type NearbySort = 'distance' | 'price';
 
 /** 지도에 한꺼번에 올려도 느려지지 않는 크기. 더 보려면 목록에서 다음 페이지를 받는다. */
 const NEARBY_PAGE_SIZE = 50;
@@ -41,6 +45,7 @@ export function toNearbyCondition(search: NearbySearch): NearbyCondition {
     lng: center.lng,
     radius: clampRadius(search.radius),
     ...(search.npayCode && { npayCode: search.npayCode, ...search.band }),
+    ...(search.npayCode && search.sort === 'price' && { sort: 'price' }),
   };
 }
 

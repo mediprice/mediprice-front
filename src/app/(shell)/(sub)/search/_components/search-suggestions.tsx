@@ -23,14 +23,14 @@ export function SearchSuggestions({
   const t = useTranslations('search.suggestions');
   return (
     <aside aria-label={title} className="space-y-4 lg:sticky lg:top-24">
-      <section className="space-y-1 rounded-xl bg-bg p-4 lg:space-y-2.5 lg:bg-surface lg:p-6">
+      <section className="space-y-1 rounded-2xl bg-bg p-4 shadow-card lg:p-6">
         <h2 className="text-label-bold lg:text-subheading">{title}</h2>
-        <ul className="divide-y divide-hairline lg:space-y-2.5 lg:divide-y-0">
+        <ul className="divide-y divide-hairline">
           {links.map((id) => (
             <li key={id}>
               <Link
                 href={suggestionHref(id, keyword, region)}
-                className="flex min-h-11 items-center gap-2 py-3 hover:text-primary-text lg:rounded-lg lg:bg-bg lg:py-3.5 lg:pr-3.5 lg:pl-4"
+                className="flex min-h-11 items-center gap-2 py-3 hover:text-primary-text lg:py-3.5"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-label">{t(`${id}.title`)}</span>
@@ -51,7 +51,7 @@ export function SearchSuggestions({
 
       <Link
         href="/ai"
-        className="flex items-center gap-3 rounded-xl bg-primary-tint p-4 hover:bg-primary-tint-hover lg:px-6 lg:py-5.5"
+        className="flex items-center gap-3 rounded-2xl bg-primary-tint p-4 hover:bg-primary-tint-hover lg:px-6 lg:py-5.5"
       >
         <Sparkles
           aria-hidden="true"

@@ -408,7 +408,7 @@ export function CompareView({
 
 function Notice({ children }: { children: string }) {
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-primary-tint px-4 py-3 text-body-sm text-primary-text">
+    <p className="flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
       <Info
         aria-hidden="true"
         className="mt-0.5 size-4 shrink-0"

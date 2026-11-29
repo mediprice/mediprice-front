@@ -11,7 +11,9 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { hospitalHref } from '@/features/hospitals/hospital-href';
 import { NearbyHospitalCard } from '@/features/map/components/nearby-hospital-card';
+import type { LatLng } from '@/features/map/map-geo';
 import { RADIUS_OPTIONS, type RadiusOption } from '@/features/map/map-geo';
 import type { NearbyHospital } from '@/features/map/queries';
 import { DEFAULT_REGION } from '@/features/regions/service-region';
@@ -24,11 +26,6 @@ type NearbyPage = { content: NearbyHospital[]; totalElements: number };
 
 export const hospitalCardId = (ykiho: string) => `map-hospital-${ykiho}`;
 
-export function hospitalHref(ykiho: string, item: string | null) {
-  const path = `/hospitals/${encodeURIComponent(ykiho)}` as const;
-  return item ? (`${path}?item=${encodeURIComponent(item)}` as const) : path;
-}
-
 /** 지도에 있는 병원을 가까운 순으로 모두 보여 준다. 위치가 없는 병원도 여기에는 나온다. */
 export function NearbyList({
   query,
@@ -40,6 +37,7 @@ export function NearbyList({
   onShowOnMap,
   onRadiusChange,
   listHref,
+  origin,
   className,
 }: {
   query: UseInfiniteQueryResult<InfiniteData<NearbyPage>>;
@@ -53,6 +51,8 @@ export function NearbyList({
   onRadiusChange: (radius: RadiusOption) => void;
   /** 항목으로 들어왔으면 그 항목의 지역 가격 목록. 주변에 없을 때 다른 지역 병원을 보러 간다. */
   listHref: ReturnType<typeof itemListHref> | null;
+  /** 기기에서 잡은 내 위치. 카드의 길찾기 출발지로 넘긴다. */
+  origin: LatLng | null;
   className?: string;
 }) {
   const t = useTranslations('map.list');
@@ -70,7 +70,7 @@ export function NearbyList({
     <section
       aria-labelledby="map-list-title"
       className={cn(
-        'bg-surface md:w-88 md:shrink-0 md:overflow-y-auto md:border-r md:border-hairline lg:w-100 xl:w-115',
+        'bg-bg md:w-88 md:shrink-0 md:overflow-y-auto md:border-r md:border-hairline lg:w-100 xl:w-115',
         className,
       )}
     >
@@ -185,6 +185,7 @@ export function NearbyList({
                     hasItem={item !== null}
                     isSelected={hospital.ykiho === selectedId}
                     onShowOnMap={() => onShowOnMap(hospital.ykiho)}
+                    origin={origin}
                   />
                 </li>
               ))}

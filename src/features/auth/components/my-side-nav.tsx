@@ -20,7 +20,7 @@ export function MySideNav() {
   return (
     <nav
       aria-label={t('label')}
-      className="hidden rounded-xl bg-surface p-2 lg:block"
+      className="hidden rounded-xl bg-bg p-2 shadow-card lg:block"
     >
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => (
@@ -31,7 +31,7 @@ export function MySideNav() {
                 aria-current={pathname === item.href ? 'page' : undefined}
                 className={cn(
                   itemClass,
-                  'text-text-secondary hover:bg-surface-strong hover:text-text-primary aria-[current=page]:bg-bg aria-[current=page]:text-label-bold aria-[current=page]:text-primary-text',
+                  'text-text-secondary hover:bg-surface hover:text-text-primary aria-[current=page]:bg-primary-tint aria-[current=page]:text-label-bold aria-[current=page]:text-primary-text',
                 )}
               >
                 {item.icon}

@@ -8,7 +8,9 @@ import type { ComponentProps } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
+import { DirectionsButton } from '@/features/hospitals/components/directions-button';
 import { HospitalIdentity } from '@/features/hospitals/components/hospital-identity';
+import type { LatLng } from '@/features/map/map-geo';
 import type { NearbyHospital } from '@/features/map/queries';
 import { useDistanceLabel } from '@/features/map/use-distance-label';
 import { cn } from '@/lib/utils';
@@ -24,6 +26,7 @@ export function NearbyHospitalCard<T extends string>({
   isSelected,
   onShowOnMap,
   isCompact = false,
+  origin,
   className,
   ...props
 }: Omit<ComponentProps<'article'>, 'children'> & {
@@ -36,6 +39,8 @@ export function NearbyHospitalCard<T extends string>({
   onShowOnMap?: () => void;
   /** 지도 아래 "선택한 병원"처럼 좁은 곳: 주소와 선택 표시 줄을 뺀다. */
   isCompact?: boolean;
+  /** 넘기면 길찾기 버튼을 둔다. null이면 지도 앱의 현재 위치에서 시작한다. */
+  origin?: LatLng | null;
 }) {
   const t = useTranslations('map.card');
   const tPrice = useTranslations('common.price');
@@ -123,6 +128,20 @@ export function NearbyHospitalCard<T extends string>({
             />
             {t('noPosition')}
           </span>
+        )}
+        {origin !== undefined && (
+          <DirectionsButton
+            name={hospital.name}
+            query={hospital.address ?? hospital.name}
+            position={
+              hasPosition &&
+              hospital.latitude !== null &&
+              hospital.longitude !== null
+                ? { lat: hospital.latitude, lng: hospital.longitude }
+                : null
+            }
+            origin={origin}
+          />
         )}
         <ChevronRight
           aria-hidden="true"

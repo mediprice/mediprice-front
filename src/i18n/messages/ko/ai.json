@@ -86,8 +86,11 @@
       "classAndDistance": "{className} · 직선 {distance}",
       "price": "{item} {amount, number}원부터",
       "call": "전화",
-      "map": "지도에서 더 넓게 보기"
-    }
+      "map": "지도에서 더 넓게 보기",
+      "moreNearby": "근처 병원 더 보기"
+    },
+    "path": "증상 › 분야 {field} › 항목 {item}",
+    "pathUnknownField": "분류 없음"
   },
   "noMatch": {
     "category": "분류에서 찾기",
@@ -226,5 +229,41 @@
     "newTab": "(새 탭에서 열림)",
     "confirm": "확인했어요",
     "confirmVoice": "확인하고 말하기"
+  },
+  "situation": {
+    "title": "내 상황",
+    "description": "알려 주면 더 맞는 항목과 가까운 병원을 찾아요. 모두 비워 둬도 돼요.",
+    "empty": "위치·나이대·알레르기 알려 주기",
+    "myLocation": "내 위치 근처",
+    "clear": "지우기",
+    "location": {
+      "title": "위치",
+      "useDevice": "현재 위치 쓰기",
+      "needed": "가까운 병원을 보려면 위치가 필요해요.",
+      "anonymous": "로그인하지 않았으면 동네 이름을 대화에 적어 주세요.",
+      "denied": "브라우저 설정에서 위치 권한을 허용하면 쓸 수 있어요."
+    },
+    "age": {
+      "title": "나이대",
+      "unset": "선택 안 함",
+      "bands": {
+        "10s": "10대 이하",
+        "20s": "20대",
+        "30s": "30대",
+        "40s": "40대",
+        "50s": "50대",
+        "60s": "60대",
+        "70plus": "70대 이상",
+        "none": "말하지 않음"
+      }
+    },
+    "allergy": {
+      "title": "알레르기",
+      "placeholder": "예: 페니실린, 조영제",
+      "loadProfile": "내 프로필에서 불러오기",
+      "reconsent": "다시 동의하고 불러오기",
+      "has": "알레르기 있음"
+    },
+    "healthNotice": "나이대와 알레르기는 이 대화의 분석에만 쓰고 저장하지 않아요."
   }
 }

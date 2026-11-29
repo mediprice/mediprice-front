@@ -28,6 +28,7 @@ import { ApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/utils';
 
 import { DetailSkeleton } from './detail-skeleton';
+import { HospitalActionBar } from './hospital-action-bar';
 import { HospitalHeader } from './hospital-header';
 import { LocationSection } from './location-section';
 import { OperatingSection } from './operating-section';
@@ -276,13 +277,19 @@ export function HospitalDetail({
    * 패널은 창 스크롤을 그대로 써서 구역 탭(SectionNav)이 그대로 동작한다.
    */
   return (
-    <div className="flex min-h-dvh flex-col lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
-      <div className="min-w-0">
+    <div className="flex min-h-dvh flex-col pb-24 lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:pb-0 xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+      {/** 모바일은 지도 위로 끌어 올린 시트처럼 보이게 둥근 윗변과 그림자를 둔다. 창 스크롤을 그대로 써서 구역 탭이 동작하도록 overflow-clip(스크롤 영역을 만들지 않음)을 쓴다. */}
+      <div className="relative min-w-0 max-lg:-mt-5 max-lg:overflow-clip max-lg:rounded-t-3xl max-lg:bg-bg max-lg:shadow-sheet">
+        <span
+          aria-hidden="true"
+          className="absolute top-2 left-1/2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-border-strong/50 lg:hidden"
+        />
         <HospitalHeader hospital={hospital} itemCrumb={itemCrumb} />
         <div className="flex min-w-0 flex-col gap-8 pt-6 px-page pb-section lg:gap-10 lg:pt-8">
           {sections}
         </div>
       </div>
+      <HospitalActionBar hospital={hospital} position={position} />
       <div
         className={cn(
           'border-b border-hairline max-lg:order-first lg:sticky lg:top-top-nav lg:h-[calc(100dvh-var(--spacing-top-nav))] lg:border-b-0 lg:border-l',

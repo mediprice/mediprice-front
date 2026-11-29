@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 /** 변형 이름은 Figma M/Button 변형을 따른다. 긴 문구는 줄바꿈되고, 모바일 전체 폭은 className="w-full"로 준다. */
 const buttonVariants = cva(
   [
-    'relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-lg text-center text-label-bold text-balance',
+    'relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center text-label-bold text-balance',
     'transition-[color,background-color,border-color,box-shadow] duration-150 ease-standard motion-reduce:transition-none',
     'data-loading:pointer-events-none inactive:pointer-events-none inactive:text-text-disabled inactive:shadow-none',
     '[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:[stroke-width:1.75]',

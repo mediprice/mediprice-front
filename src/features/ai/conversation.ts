@@ -1,4 +1,5 @@
 import type { TurnFailure } from './ai-errors';
+import { EMPTY_SITUATION, type SituationContext } from './context';
 import type {
   TurnArea,
   TurnItem,
@@ -44,6 +45,10 @@ export type Conversation = {
   /** 마지막 응답이 알려 준 오늘 남은 횟수와, 그 값이 누구 기준인지. */
   remainingTurns: number | null;
   dailyScope: DailyScope | null;
+  /** "내 상황" 판의 위치·나이대·알레르기. 이 대화에만 쓴다. */
+  context: SituationContext;
+  /** 마지막 답이 위치를 더 필요로 하는지. 판의 위치 줄을 강조한다. */
+  needsLocation: boolean;
 };
 
 export type ConversationAction =
@@ -62,6 +67,8 @@ export type ConversationAction =
       response: TurnResponse;
     }
   | { type: 'fail'; requestId: string; failure: TurnFailure }
+  | { type: 'setContext'; context: SituationContext }
+  | { type: 'discard' }
   | { type: 'restart' };
 
 export const INITIAL_CONVERSATION: Conversation = {
@@ -74,6 +81,8 @@ export const INITIAL_CONVERSATION: Conversation = {
   hasEmergency: false,
   remainingTurns: null,
   dailyScope: null,
+  context: EMPTY_SITUATION,
+  needsLocation: false,
 };
 
 export function canSend(conversation: Conversation) {
@@ -217,6 +226,7 @@ export function conversationReducer(
         failure: null,
         hasEmergency,
         remainingTurns: response.remainingTurns,
+        needsLocation: response.needs.includes('location'),
       };
     }
     case 'fail': {
@@ -228,6 +238,11 @@ export function conversationReducer(
       }
       return { ...conversation, status: 'failed', failure: action.failure };
     }
+    case 'setContext':
+      return { ...conversation, context: action.context };
+    /** 다른 사람(로그아웃한 뒤의 비회원)이 보면 안 되는 대화를 남김없이 지운다. */
+    case 'discard':
+      return INITIAL_CONVERSATION;
     /** 오늘 남은 횟수는 대화가 아니라 하루 기준이라 새 대화에도 남긴다. */
     case 'restart':
       return {
@@ -243,4 +258,12 @@ export function conversationReducer(
 export function resumeConversation(saved: Conversation): Conversation {
   if (saved.status !== 'sending') return saved;
   return { ...saved, status: 'failed', failure: 'interrupted' };
+}
+
+/** 회원이 쓰던 대화를 로그아웃한 뒤(비회원으로) 열었는지. 그러면 대화와 내 상황(위치·건강 정보)을 모두 버린다. */
+export function shouldDiscardFor(
+  conversation: Conversation,
+  session: 'anonymous' | 'member',
+): boolean {
+  return session === 'anonymous' && conversation.dailyScope === 'member';
 }

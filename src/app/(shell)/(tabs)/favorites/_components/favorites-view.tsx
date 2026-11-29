@@ -26,7 +26,7 @@ export function FavoritesView() {
         }
       />
       {/** 흰 카드가 잘 보이도록 목록 영역을 회색 띠에 올린다. 로그인 안내처럼 카드가 없는 상태는 흰 판에 둔다. */}
-      <div className="flex-1 bg-surface">
+      <div className="flex-1 bg-bg">
         <PageContainer className="pt-4 pb-section md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[14rem_1fr] lg:items-start lg:gap-8 lg:pt-0">
           <MySideNav />
           <div className={cn(!isListVisible && 'rounded-xl bg-bg')}>

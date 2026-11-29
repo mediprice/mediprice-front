@@ -426,13 +426,26 @@ export const hospitalQueries = {
 - `components/primitives/`의 shadcn 생성물은 직접 고치지 않는다. 바꾸고 싶으면 `components/ui/`에 감싸는 컴포넌트를 만든다.
 - 인라인 `style`은 런타임 값을 CSS 변수로 넘길 때만 쓴다(``style={{ '--progress': `${pct}%` }}``).
 
-### 8.2 디자인 토큰 (MUST)
+### 8.2 면 규칙 (MUST)
+
+2026-11-29 운영자가 고른 시안 C "부드러운 파랑"이다. 당근·직방처럼 편한 인상을 목표로 한다.
+
+1. 페이지 바탕은 흰색(`bg-bg`)이다. 넓은 회색 바탕을 깔지 않는다. 구역 사이는 10px 띠(`border-t-[10px] border-surface`)로 나눈다.
+2. 목록은 상자 없이 평평하게 두고 `divide-hairline` 구분선으로 나눈다. 꼭 상자가 필요하면 `rounded-xl` + `shadow-card`(그림자가 아니라 1px 테두리)로 쓴다. 상자 안에 상자를 넣지 않는다.
+3. 버튼은 알약 모양(`rounded-full`)이다. 칩도 알약이다. 입력칸은 `rounded-2xl bg-surface`처럼 채운 면을 쓸 수 있다.
+4. 파랑(`primary`, `primary-tint`)은 누를 수 있는 것과 선택 상태에만 쓴다. 분야 아이콘은 `cat-*` 색 타일로 구분하고 이름을 함께 쓴다.
+5. 그림자는 떠 있는 것(시트, 토스트, 다이얼로그, 지도 위 버튼)에만 쓴다.
+6. '선택'·'필수' 같은 상태 표시는 `<Tag tone="outline">` 하나로 쓴다.
+7. 아이콘은 lucide-react만 쓰고 이모지는 쓰지 않는다.
+8. 데스크톱(lg 이상)은 모바일 한 열을 늘리지 않고 따로 짠다(2열, 옆 칸, 넓은 머리).
+
+### 8.3 디자인 토큰 (MUST)
 
 토큰은 `src/app/globals.css`에 있다. Figma(Mediprice) 변수·텍스트 스타일·이펙트 스타일에서 시작했고, 대비와 가독성 QA에서 바꾼 값은 파일에 이유를 적어 두었다. Figma는 하나의 안이므로 QA 결과가 우선한다. 우리 코드는 이 이름만 쓴다.
 
 | 종류     | 클래스 예                                                                                                                                                                                                                          |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 색       | `bg-primary` `hover:bg-primary-hover` `active:bg-primary-pressed` `text-primary-text` `bg-primary-tint`(`-hover`, `-pressed`, 페이지 머리 띠) `bg-surface` `bg-surface-strong` `border-hairline`                                   |
+| 색       | `bg-primary` `hover:bg-primary-hover` `active:bg-primary-pressed` `text-primary-text` `bg-primary-tint`(`-hover`, `-pressed`, 선택 상태·칩에만) `bg-surface` `bg-surface-strong` `border-hairline`                                 |
 | 글자색   | `text-text-primary` `text-text-secondary` `text-text-tertiary` `text-text-disabled` `text-on-primary`                                                                                                                              |
 | 상태     | `text-positive` `bg-positive-tint` `text-warning` `bg-warning-tint` `text-danger` `bg-danger`(`-hover`, `-pressed`) `bg-danger-tint` `bg-overlay`                                                                                  |
 | 선       | `border-border` `border-border-strong` `outline-focus-ring`, 파란 면 위는 `focus-inverse`                                                                                                                                          |
@@ -457,24 +470,23 @@ export const hospitalQueries = {
 - 토큰 이름이 shadcn 별칭과 겹치지 않게 한다(예: 입력창 타이포가 `text-input`이면 `--color-input`과 겹쳐 색까지 바뀐다).
 - 다크 모드는 없다.
 
-### 8.3 움직임과 공용 조각
+### 8.4 움직임과 공용 조각
 
 | 조각                                                                   | 쓰임                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RangeBar`(`components/ui/range-bar.tsx`)                              | `min` `max` `average?` `value`(이 병원 점, 필수) `valueLabel`(점 라벨, 필수. ui는 도메인 문구를 모르므로 호출부가 넘긴다) `comparison?`(`below`·`above`·`same`, 호출부가 `compareToAverage`로 계산) `size`(`md` 라벨 붙은 막대, `sm` 목록 행의 작은 막대) `showAverageTick?`(sm 평균 눈금 라벨). 평균이 가운데인 구간별 눈금(최저→평균 0–50%, 평균→최고 50–100%), 끝 라벨은 실제 최저·최고. 범위가 없거나 최저=최고면 그리지 않는다. 막대는 `aria-hidden`, 뜻은 sr-only 문장. 값 점이 있는 곳(항목 행, 병원 선택 항목)에서만 쓴다(14장) |
 | `RollingNumber`(`components/ui/rolling-number.tsx`)                    | `value` `format?`(가격은 `(n) => t('won', { amount: n })`). 처음 보일 때와 값이 바뀔 때 0부터 굴린다. 접근성 이름은 최종값                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `Reveal`(`components/ui/reveal.tsx`)                                   | 스크롤 등장(12px 아래에서 떠오름). `asChild` `delayMs`. 서버 렌더·이미 보이는 것·reduced-motion은 그대로 보인다                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `PriceOverview`·`PriceSpread`·`AverageTag`(`features/npay/components`) | `PriceOverview`는 목록·카드의 평균 + "최저 N원 ~ 최고 N원 (세부 항목별 가격)" + 병원 수. `PriceSpread`는 그 범위 한 줄(15–16px, 머리·카드에서도 쓴다). `AverageTag`는 "평균보다 N% 저렴" 꼬리표로, 평균의 1/3~3배 밖이면 "구성이 달라 비교 어려움"을 쓴다                                                                                                                                                                                                                                                                               |
 
 - 움직임은 `lib/motion`의 `useFirstView`(처음 보일 때 한 번)와 `prefersReducedMotion`으로 만든다. JS로 그리는 애니메이션(지도 SDK 이동 등)은 `useReducedMotion`으로 설정 변화를 구독한다. 서버 렌더와 JS가 없을 때는 항상 최종 모습이다.
 - 움직이는 숫자·막대는 장식이다. 같은 뜻을 글자로 함께 둔다.
 - 자동으로 바뀌는 것은 멈춤 수단이 있어야 한다(MUST). 멈출 수 없는 자동 슬라이드는 쓰지 않는다.
 
-### 8.4 폰트
+### 8.5 폰트
 
 Pretendard 하나만 쓴다. `app/layout.tsx`에서 `pretendard` 패키지의 dynamic subset CSS를 import한다. 화면에 필요한 글자 조각만 받으므로 `next/font/local`로 2MB 전체 파일을 받지 않는다.
 
-### 8.5 shadcn 추가
+### 8.6 shadcn 추가
 
 ```bash
 pnpm ui:add dialog sheet   # components/primitives에 생성, cn import를 @/lib/utils로 바꿈

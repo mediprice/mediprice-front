@@ -14,6 +14,7 @@ import { PageContainer } from '@/components/layout/page-container';
 import { Tag } from '@/components/ui/tag';
 import { CompareToggle } from '@/features/comparison/components/compare-toggle';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
+import { OpenStatusLine } from '@/features/hospitals/components/open-status-line';
 import {
   parseItemParam,
   toHomepageUrl,
@@ -53,7 +54,7 @@ export function HospitalHeader<T extends string>({
   const homepage = toHomepageUrl(hospital.homepage);
 
   return (
-    <div className="@container bg-primary-tint">
+    <div className="@container bg-bg">
       <PageContainer className="flex flex-col gap-2.5 pt-6 pb-5 lg:pt-4 lg:pb-7 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_auto] @5xl:gap-x-8">
         <div className="hidden lg:block @5xl:col-span-2">
           <Breadcrumb>
@@ -87,6 +88,10 @@ export function HospitalHeader<T extends string>({
             <span className="min-w-0 wrap-break-word">{hospital.address}</span>
           </p>
         )}
+        <OpenStatusLine
+          info={hospital.operatingInfo}
+          className="@5xl:col-start-1"
+        />
         {(tel || homepage || hospital.doctorCount != null) && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 @5xl:col-start-1">
             {tel && hospital.phone && (

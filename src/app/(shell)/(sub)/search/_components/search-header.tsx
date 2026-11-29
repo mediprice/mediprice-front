@@ -28,9 +28,7 @@ export function SearchHeader({
 }) {
   const t = useTranslations('search.breadcrumb');
   return (
-    <div
-      className={cn('rounded-b-4xl bg-primary-tint lg:rounded-none', className)}
-    >
+    <div className={cn('border-b border-hairline bg-bg', className)}>
       <PageContainer className="py-3.5 md:max-w-2xl md:py-6 lg:max-w-page lg:pt-2 lg:pb-9">
         {current && (
           <Breadcrumb>

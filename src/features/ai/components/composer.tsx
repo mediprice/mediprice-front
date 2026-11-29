@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mic, SendHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type KeyboardEvent, type RefObject, useId } from 'react';
+import { type KeyboardEvent, type RefObject, useEffect, useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -21,6 +21,7 @@ export function Composer({
   disabledPlaceholder,
   onSend,
   onMic,
+  draft = null,
 }: {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   isSending: boolean;
@@ -32,6 +33,8 @@ export function Composer({
   onSend: (text: string) => boolean;
   /** 음성 입력을 쓸 수 없는 브라우저면 넘기지 않는다. */
   onMic?: () => void;
+  /** 다른 화면에서 넘겨받아 입력창에 채워 둘 글. 바뀔 때마다 채우고 입력창에 포커스한다. */
+  draft?: string | null;
 }) {
   const t = useTranslations('ai.composer');
   const inputId = useId();
@@ -43,6 +46,12 @@ export function Composer({
   const value = useWatch({ control, name: 'input' });
   const canSubmit = !isDisabled && value.trim().length > 0;
   const { ref, ...field } = register('input');
+
+  useEffect(() => {
+    if (!draft) return;
+    reset({ input: draft });
+    textareaRef.current?.focus();
+  }, [draft, reset, textareaRef]);
 
   const submit = handleSubmit(({ input }) => {
     if (onSend(input)) reset();
@@ -58,7 +67,7 @@ export function Composer({
   return (
     <form
       onSubmit={(event) => void submit(event)}
-      className="flex flex-wrap items-end gap-2 border-t border-border bg-bg py-2.5 px-page lg:mx-8 lg:mb-7 lg:rounded-lg lg:border-t-0 lg:p-2.5 lg:px-2.5"
+      className="flex flex-wrap items-end gap-2 border-t border-border bg-bg py-2.5 px-page lg:mx-8 lg:mb-7 lg:rounded-2xl lg:border lg:border-border-strong/40 lg:p-2.5 lg:px-2.5 lg:focus-within:border-primary"
     >
       <label htmlFor={inputId} className="sr-only">
         {t('label')}

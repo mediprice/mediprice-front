@@ -17,7 +17,7 @@ describe('markerContentOf', () => {
     expect(content.className).not.toContain('before:content-');
   });
 
-  it.each(['label', 'hover', 'selected'] as const)(
+  it.each(['label', 'hover'] as const)(
     '%s 상태의 알약은 점 요소 위에 띄워 포인터 아래의 점을 지우지 않는다',
     (display) => {
       const content = markerContentOf({
@@ -60,10 +60,15 @@ describe('markerContentOf', () => {
     );
   });
 
-  it('고른 마커는 더 큰 알약과 고리로 구분한다', () => {
-    expect(
-      classesOf({ kind: 'price', label: 'x', display: 'selected' }),
-    ).toEqual(expect.arrayContaining(['before:min-h-9', 'before:ring-2']));
+  it('고른 병원은 이름 없이 일반 지도 핀(물방울)으로 찍는다(이름은 옆 패널에 있다)', () => {
+    const content = markerContentOf({
+      kind: 'price',
+      label: '6만',
+      display: 'selected',
+    });
+    expect(content.className.split(' ')).toContain('marker-pin');
+    expect(content.label).toBeUndefined();
+    expect(content.text).toBeUndefined();
   });
 
   it('항목 없는 지도(plain)는 평소 점, 마우스를 올리면 이름 알약이다', () => {
@@ -75,7 +80,7 @@ describe('markerContentOf', () => {
     ).toBe('병원');
   });
 
-  it('순번 배지는 숫자를 요소 안 글자로 넣고, 고르면 이름 알약이 된다', () => {
+  it('순번 배지는 숫자를 요소 안 글자로 넣고, 고르면 지도 핀이 된다', () => {
     expect(
       markerContentOf({
         kind: 'plain',
@@ -90,8 +95,8 @@ describe('markerContentOf', () => {
         label: '병원',
         badge: '2',
         display: 'selected',
-      }),
-    ).toMatchObject({ label: '병원' });
+      }).className.split(' '),
+    ).toContain('marker-pin');
   });
 
   it('기준 장소는 늘 알약이고 고를 수 없게 보인다', () => {

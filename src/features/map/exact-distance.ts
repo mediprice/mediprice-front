@@ -13,20 +13,23 @@ type Located = {
 export function withExactDistances<T extends Located>(
   hospitals: readonly T[],
   center: LatLng,
+  { keepOrder = false }: { keepOrder?: boolean } = {},
 ): T[] {
-  return hospitals
-    .map((hospital) =>
-      hospital.latitude === null || hospital.longitude === null
-        ? hospital
-        : {
-            ...hospital,
-            distanceMeters: Math.round(
-              distanceBetween(center, {
-                lat: hospital.latitude,
-                lng: hospital.longitude,
-              }),
-            ),
-          },
-    )
-    .sort((a, b) => a.distanceMeters - b.distanceMeters);
+  const measured = hospitals.map((hospital) =>
+    hospital.latitude === null || hospital.longitude === null
+      ? hospital
+      : {
+          ...hospital,
+          distanceMeters: Math.round(
+            distanceBetween(center, {
+              lat: hospital.latitude,
+              lng: hospital.longitude,
+            }),
+          ),
+        },
+  );
+  /** 가격순처럼 서버가 정한 순서가 있으면 거리만 고치고 순서는 그대로 둔다. */
+  return keepOrder
+    ? measured
+    : measured.sort((a, b) => a.distanceMeters - b.distanceMeters);
 }

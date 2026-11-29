@@ -1,21 +1,24 @@
 import { HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 
 import { openGraphFor } from '@/app/_components/open-graph';
+import { PageContainer } from '@/components/layout/page-container';
+import { HomeTour } from '@/features/onboarding/components/home-tour';
 import { ClientMessages } from '@/i18n/client-messages';
 import { fetchPopularItems, fetchSiteStats } from '@/server/api/home-data';
 
-import { CategoryGrid } from './_components/category-grid';
 import { FaqSection } from './_components/faq-section';
-import { HomeHero } from './_components/home-hero';
-import { HowItWorks } from './_components/how-it-works';
+import { FieldList } from './_components/field-list';
+import { HomeAsk } from './_components/home-ask';
 import { PopularItems } from './_components/popular-items';
 import {
   POPULAR_ROW_COUNT,
   popularCodesOf,
   prefetchPopularPrices,
 } from './_components/popular-prices';
+import { RecentItemChips } from './_components/recent-item-chips';
 import { TrustSection } from './_components/trust-section';
 
 /** 홈은 제목 틀(%s | Mediprice) 없이 서비스 이름과 하는 일을 함께 쓴다. */
@@ -50,13 +53,34 @@ export default async function HomePage() {
     ranked.then((rows) => prefetchPopularPrices(popularCodesOf(rows))),
   ]);
   return (
-    <ClientMessages namespaces={['home.popular', 'home.recent']}>
-      <HomeHero />
-      <CategoryGrid />
+    <ClientMessages
+      namespaces={[
+        'home.popular',
+        'home.recent',
+        'home.ask',
+        'home.location',
+        'home.search',
+        'home.tour',
+      ]}
+    >
+      {/** 모바일은 상자 없이 흰 바탕에 구역을 띠로 나누고, 데스크톱은 왼쪽 묻는 칸과 오른쪽 분야 목록을 선으로 나눈다. */}
+      <div className="bg-bg">
+        <PageContainer className="flex flex-col py-5 md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12 lg:py-14">
+          <div className="flex min-w-0 flex-col gap-4 pb-6 lg:gap-5 lg:pb-0">
+            <HomeAsk />
+            <RecentItemChips />
+          </div>
+          <div className="-mx-page border-t-[10px] border-surface pt-5 px-page lg:mx-0 lg:border-t-0 lg:border-l lg:border-hairline lg:pt-0 lg:pl-12">
+            <FieldList />
+          </div>
+        </PageContainer>
+      </div>
+      <Suspense>
+        <HomeTour />
+      </Suspense>
       <HydrationBoundary state={prices}>
         <PopularItems ranked={popular} />
       </HydrationBoundary>
-      <HowItWorks />
       <TrustSection stats={stats} />
       <FaqSection />
     </ClientMessages>

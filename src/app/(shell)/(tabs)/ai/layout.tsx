@@ -11,6 +11,7 @@ export default function AiLayout({ children }: { children: ReactNode }) {
     <ClientMessages
       namespaces={[
         'ai',
+        'map.locationConsent',
         'legal.countries',
         'legal.document',
         'map.card',

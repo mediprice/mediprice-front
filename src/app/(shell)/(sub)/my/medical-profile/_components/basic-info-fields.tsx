@@ -32,7 +32,7 @@ export function BasicInfoFields({
   return (
     <section
       aria-labelledby={`${id}-basic`}
-      className="flex flex-col gap-4 rounded-xl bg-surface p-4 lg:p-6"
+      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-6"
     >
       <h2 id={`${id}-basic`} className="text-subheading">
         {t('basicTitle')}

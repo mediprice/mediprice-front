@@ -15,42 +15,58 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  --color-primary: #016cbf;
-  --color-primary-hover: #0161ac;
-  --color-primary-pressed: #015699;
-  --color-primary-text: #0061ae;
-  --color-primary-tint: #e6f2ff;
-  --color-primary-tint-hover: #d6eaff;
-  --color-primary-tint-pressed: #c9e2ff;
+  /* 2026-11-29 시안 C "부드러운 파랑": 흰 바탕, 넓은 여백, 얇은 구분선 목록, 알약 버튼. 파랑은 누를 수 있는 것과 선택에만 쓴다. 흰 글자 4.5:1. */
+  --color-primary: #2f6bff;
+  --color-primary-hover: #2a5fe6;
+  --color-primary-pressed: #2453cc;
+  /* tint 위 5.5:1, tint-pressed 위 4.7:1. */
+  --color-primary-text: #2457d6;
+  --color-primary-tint: #edf2ff;
+  --color-primary-tint-hover: #e1eaff;
+  --color-primary-tint-pressed: #d4e1ff;
   --color-on-primary: #ffffff;
 
   --color-bg: #ffffff;
-  --color-surface: #f4f7fa;
-  --color-surface-strong: #e9eef4;
-  --color-hairline: #e9eef4;
+  /* 구역 사이 띠·입력 바탕·보조 버튼. 넓은 페이지 바탕으로 쓰지 않는다. */
+  --color-surface: #f5f6f8;
+  --color-surface-strong: #eceef1;
+  --color-hairline: #e9ebee;
 
-  --color-text-primary: #0f2d5b;
-  --color-text-secondary: #4a5b6c;
-  /* Figma #5F7083은 surface-strong 위에서 4.36:1이라 AA를 넘도록 어둡게 했다. */
-  --color-text-tertiary: #56677a;
-  /* 비활성이어도 읽을 수 있게 surface-strong 위 2.9:1을 맞췄다. */
-  --color-text-disabled: #7f8e9e;
+  --color-text-primary: #1b1d21;
+  --color-text-secondary: #555b66;
+  /* 흰 바탕 4.9:1, surface 위 4.5:1. */
+  --color-text-tertiary: #6b717c;
+  --color-text-disabled: #8a909a;
 
-  --color-border: #dce3ea;
-  --color-border-strong: #8090a0;
+  --color-border: #e3e5e9;
+  /* 입력창처럼 테두리로만 구분되는 컨트롤. 흰 바탕 3.2:1. */
+  --color-border-strong: #8b919b;
 
-  --color-positive: #0f7a55;
-  --color-positive-tint: #e2f4ec;
-  --color-warning: #8a6410;
-  --color-warning-tint: #fbf5e4;
-  /* 초록(positive)과 색상만이 아니라 명도로도 구분되도록 어둡게 했다(대비 1.43:1). */
-  --color-danger: #9b2a25;
-  --color-danger-hover: #8b2621;
-  --color-danger-pressed: #7a221d;
-  --color-danger-tint: #fcebea;
+  --color-positive: #0b7a52;
+  --color-positive-tint: #e6f4ee;
+  --color-warning: #9a5b00;
+  --color-warning-tint: #fdf3e3;
+  --color-danger: #a82424;
+  --color-danger-hover: #931f1f;
+  --color-danger-pressed: #7e1b1b;
+  --color-danger-tint: #fcecec;
 
-  --color-overlay: rgb(10 31 64 / 0.55);
-  --color-focus-ring: #016cbf;
+  /* 분야 아이콘 타일. 아이콘(글자 아님)이라 3:1 이상이면 된다. */
+  --color-cat-orange: #d9480f;
+  --color-cat-orange-tint: #fff0e6;
+  --color-cat-blue: #2f6bff;
+  --color-cat-blue-tint: #edf2ff;
+  --color-cat-violet: #7048e8;
+  --color-cat-violet-tint: #f3f0ff;
+  --color-cat-green: #2b8a3e;
+  --color-cat-green-tint: #ebfbee;
+  --color-cat-teal: #0c8599;
+  --color-cat-teal-tint: #e3fafc;
+  --color-cat-gray: #495057;
+  --color-cat-gray-tint: #f1f3f5;
+
+  --color-overlay: rgb(27 29 33 / 0.5);
+  --color-focus-ring: #2f6bff;
   /* 파란 면 위에서는 기본 링이 보이지 않으므로 focus-inverse로 바꿔 쓴다. */
   --color-focus-ring-inverse: #ffffff;
 
@@ -136,12 +152,12 @@
   --radius-3xl: 1.5rem;
   --radius-4xl: 1.75rem;
 
-  --shadow-card:
-    0 1px 2px rgb(15 46 92 / 0.04), 0 8px 24px rgb(15 46 92 / 0.06);
-  --shadow-cta-glow: 0 8px 20px rgb(1 108 191 / 0.28);
-  --shadow-float: 0 8px 20px rgb(15 46 92 / 0.18);
-  --shadow-sheet: 0 -8px 28px rgb(15 46 92 / 0.14);
-  --shadow-bar: 0 -3px 12px rgb(15 45 91 / 0.08);
+  /* 시안 C: 카드는 그림자 대신 얇은 테두리로 나눈다. 떠 있는 것(시트·토스트·다이얼로그)만 그림자를 쓴다. */
+  --shadow-card: 0 0 0 1px var(--color-border);
+  --shadow-cta-glow: 0 8px 20px rgb(47 107 255 / 0.24);
+  --shadow-float: 0 8px 20px rgb(27 29 33 / 0.18);
+  --shadow-sheet: 0 -8px 28px rgb(27 29 33 / 0.14);
+  --shadow-bar: 0 -3px 12px rgb(27 29 33 / 0.08);
 
   /* 1200px 본문 + 좌우 32px 여백. 1440px 화면에서 좌우 120px이 된다. */
   --container-page: 79rem;
@@ -432,4 +448,18 @@
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
+}
+
+/* 지도에서 고른 병원(marker-icon.ts): 카카오·네이버 지도처럼 이름 없는 물방울 핀. 요소의 기준점(0,0)이 핀 끝이 되도록 위로 올린다. */
+.marker-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  height: 2.25rem;
+  cursor: pointer;
+  transform: translate(-50%, -100%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 46'%3E%3Cpath d='M18 1.5C9 1.5 1.5 8.7 1.5 17.6c0 11.6 14.2 25 15.4 26.1a1.6 1.6 0 0 0 2.2 0c1.2-1.1 15.4-14.5 15.4-26.1C34.5 8.7 27 1.5 18 1.5z' fill='%232f6bff' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='18' cy='17.5' r='6.5' fill='white'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  filter: drop-shadow(0 4px 6px rgb(27 29 33 / 0.28));
 }
