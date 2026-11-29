@@ -19,7 +19,10 @@ import {
   type SituationContext,
   summarizeProfile,
 } from '@/features/ai/context';
-import { useConversation } from '@/features/ai/conversation-store';
+import {
+  conversationStore as useConversationStore,
+  useConversation,
+} from '@/features/ai/conversation-store';
 import { useSession } from '@/features/auth/use-session';
 import { LocationConsentDialog } from '@/features/map/components/location-consent-dialog';
 import { useDeviceLocation } from '@/features/map/use-device-location';
@@ -36,7 +39,15 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
   const context = useConversation((state) => state.context);
   const setContext = useConversation((state) => state.setContext);
   const { status: sessionStatus } = useSession();
-  const location = useDeviceLocation({ autoLocate: false });
+  /** 위치는 사용자가 "현재 위치 쓰기"로 잡았을 때만 판에 넣는다(탭을 오갈 때 다시 넣지 않는다). */
+  const location = useDeviceLocation({
+    autoLocate: false,
+    onLocated: (position) =>
+      setContext({
+        ...useConversationStore.getState().context,
+        location: { ...position, label: t('myLocation'), source: 'device' },
+      }),
+  });
   const profile = useQuery({
     ...medicalProfileQueries.mine(),
     enabled: sessionStatus === 'authenticated',
@@ -50,18 +61,6 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
   const locationRow = useRef<HTMLDivElement>(null);
   const update = (next: Partial<SituationContext>) =>
     setContext({ ...context, ...next });
-
-  /** 기기 위치를 잡으면 판에 넣는다. 위치를 실은 턴마다 이용 기록은 대화 쪽에서 남긴다. */
-  const position = location.position;
-  useEffect(() => {
-    if (!position) return;
-    setContext({
-      ...context,
-      location: { ...position, label: t('myLocation'), source: 'device' },
-    });
-    // 위치가 바뀔 때만 넣는다(context를 넣으면 다른 칸을 바꿀 때마다 덮어쓴다).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [position]);
 
   useEffect(() => {
     if (isLocationNeeded) locationRow.current?.focus();

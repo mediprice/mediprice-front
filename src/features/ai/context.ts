@@ -107,3 +107,24 @@ export function profileLoadState(
   const hasAllergies = Boolean(profile.allergies?.trim());
   return profile.birthYear === null && !hasAllergies ? 'empty' : 'ready';
 }
+
+/** 이번 턴에 실을 내 상황. 위치는 지금 쓸 수 있을 때(로그인·위치 동의가 확인됨)만 싣고, 아니면 빼고 나머지는 그대로 둔다. */
+export function contextForTurn(
+  context: SituationContext,
+  isLocationAllowed: boolean,
+): SituationContext {
+  return isLocationAllowed ? context : { ...context, location: null };
+}
+
+/**
+ * AI 결과의 주변 병원을 잴 중심. 지역이 기기 위치에서 왔으면(장소 이름이 내 위치 표시와 같음) 서버가 흐린 중심 대신
+ * 기기에만 있는 정확한 위치를 쓴다. 말한 장소면 AI가 준 중심을 쓴다.
+ */
+export function nearbyCenter(
+  near: { center: LatLng; place: string | null },
+  device: (LatLng & { label: string }) | null,
+): LatLng {
+  return device && near.place === device.label
+    ? { lat: device.lat, lng: device.lng }
+    : near.center;
+}

@@ -14,6 +14,7 @@ import {
   useCompareStore,
 } from '@/features/comparison/compare-store';
 import { isTrayHiddenOn } from '@/features/comparison/tray-visibility';
+import { useMediaQuery } from '@/lib/use-media-query';
 
 import { ClearCompareDialog } from './clear-compare-dialog';
 import { CompareAnnouncer } from './compare-announcer';
@@ -39,7 +40,9 @@ export function CompareTray() {
   const countRef = useRef<HTMLParagraphElement>(null);
   const [dismissedNotice, setDismissedNotice] = useState(0);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const isVisible = hospitals.length > 0 && !isTrayHiddenOn(pathname);
+  const isMobile = useMediaQuery('(max-width: 63.99rem)');
+  const isVisible =
+    hospitals.length > 0 && !isTrayHiddenOn(pathname, { isMobile });
   const coveredHeight = useCoveredHeight(barRef, isVisible);
   /** CSSProperties 타입이 CSS 변수(--x)를 몰라 단언한다. */
   const trayHeight = { '--tray-h': `${coveredHeight}px` } as CSSProperties;

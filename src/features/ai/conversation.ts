@@ -68,6 +68,7 @@ export type ConversationAction =
     }
   | { type: 'fail'; requestId: string; failure: TurnFailure }
   | { type: 'setContext'; context: SituationContext }
+  | { type: 'discard' }
   | { type: 'restart' };
 
 export const INITIAL_CONVERSATION: Conversation = {
@@ -239,6 +240,9 @@ export function conversationReducer(
     }
     case 'setContext':
       return { ...conversation, context: action.context };
+    /** 다른 사람(로그아웃한 뒤의 비회원)이 보면 안 되는 대화를 남김없이 지운다. */
+    case 'discard':
+      return INITIAL_CONVERSATION;
     /** 오늘 남은 횟수는 대화가 아니라 하루 기준이라 새 대화에도 남긴다. */
     case 'restart':
       return {
@@ -254,4 +258,12 @@ export function conversationReducer(
 export function resumeConversation(saved: Conversation): Conversation {
   if (saved.status !== 'sending') return saved;
   return { ...saved, status: 'failed', failure: 'interrupted' };
+}
+
+/** 회원이 쓰던 대화를 로그아웃한 뒤(비회원으로) 열었는지. 그러면 대화와 내 상황(위치·건강 정보)을 모두 버린다. */
+export function shouldDiscardFor(
+  conversation: Conversation,
+  session: 'anonymous' | 'member',
+): boolean {
+  return session === 'anonymous' && conversation.dailyScope === 'member';
 }

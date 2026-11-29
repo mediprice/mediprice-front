@@ -7,6 +7,7 @@ import { classifyTurnError } from './ai-errors';
 import { type AiApi, aiApi } from './api';
 import {
   AGE_BANDS,
+  contextForTurn,
   EMPTY_SITUATION,
   type SituationContext,
   toTurnContext,
@@ -44,6 +45,11 @@ type ConversationStore = Conversation & {
   restart: () => void;
   /** "내 상황" 판의 값을 바꾼다. 다음 턴부터 요청에 싣는다. */
   setContext: (context: SituationContext) => void;
+  /** 지금 기기 위치를 보내도 되는지(로그인·위치 동의 확인됨). 저장하지 않고, 아니면 위치를 빼고 보낸다. */
+  isLocationAllowed: boolean;
+  setLocationAllowed: (isAllowed: boolean) => void;
+  /** 다른 사람이 보면 안 되는 대화를 모두 지운다(로그아웃 뒤). */
+  discard: () => void;
 };
 
 const storedSchema = z.object({
@@ -161,7 +167,8 @@ export function createConversationStore({
         }
 
         async function request(requestId: string) {
-          const { pendingInput, serverState, context } = get();
+          const { pendingInput, serverState, context, isLocationAllowed } =
+            get();
           if (pendingInput === null) return;
           abortPending();
           controller = new AbortController();
@@ -170,7 +177,9 @@ export function createConversationStore({
           try {
             const response = await api.sendTurn(pendingInput, serverState, {
               signal: controller.signal,
-              context: toTurnContext(context),
+              context: toTurnContext(
+                contextForTurn(context, isLocationAllowed),
+              ),
             });
             dispatch({
               type: 'receive',
@@ -218,6 +227,13 @@ export function createConversationStore({
             dispatch({ type: 'restart' });
           },
           setContext: (context) => dispatch({ type: 'setContext', context }),
+          isLocationAllowed: false,
+          setLocationAllowed: (isAllowed) =>
+            set({ isLocationAllowed: isAllowed }),
+          discard: () => {
+            abortPending();
+            dispatch({ type: 'discard' });
+          },
         };
       },
       {

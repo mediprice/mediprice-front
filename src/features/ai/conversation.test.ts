@@ -13,6 +13,7 @@ import {
   isOverDailyLimit,
   resumeConversation,
   shouldConfirmRestart,
+  shouldDiscardFor,
 } from './conversation';
 import type { TurnResponse } from './schemas';
 
@@ -324,5 +325,24 @@ describe('내 상황(context)과 위치 요청', () => {
       receive(response(), 2),
     );
     expect(next.needsLocation).toBe(false);
+  });
+});
+
+describe('discard', () => {
+  it('로그인한 사람의 대화를 로그아웃한 뒤 열면 내 상황까지 모두 비운다', () => {
+    const member = run(send('어깨', 1, 'member'), receive(response()), {
+      type: 'setContext',
+      context: { location: null, ageBand: '40s', allergies: '페니실린' },
+    });
+    expect(shouldDiscardFor(member, 'anonymous')).toBe(true);
+    expect(conversationReducer(member, { type: 'discard' })).toEqual(
+      INITIAL_CONVERSATION,
+    );
+  });
+
+  it('같은 사람이거나 아직 아무것도 없으면 버리지 않는다', () => {
+    expect(shouldDiscardFor(INITIAL_CONVERSATION, 'anonymous')).toBe(false);
+    const member = run(send('어깨', 1, 'member'));
+    expect(shouldDiscardFor(member, 'member')).toBe(false);
   });
 });

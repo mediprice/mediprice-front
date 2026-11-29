@@ -10,7 +10,7 @@ import type { LatLng } from './map-geo';
 import { savePendingLocation, takePendingLocation } from './pending-location';
 import { locationUsageMutations } from './queries';
 import { useGeolocation } from './use-geolocation';
-import { useLocationAccess } from './use-location-access';
+import { useStableLocationAccess } from './use-location-access';
 import { useLocationConsent } from './use-location-consent';
 
 const currentPath = () => window.location.pathname + window.location.search;
@@ -19,12 +19,19 @@ const currentPath = () => window.location.pathname + window.location.search;
  * 지도 밖 화면(항목 가격·AI 찾기)에서 기기 위치를 쓰는 흐름. 로그인 → 위치 동의 → 브라우저 권한 순서는 지도와 같다.
  * 권한이 이미 있고 동의도 있으면 들어올 때 한 번 위치를 잡는다. 잡을 때마다 이용 사실을 한 번 기록한다.
  */
-export function useDeviceLocation({ autoLocate }: { autoLocate: boolean }) {
+export function useDeviceLocation({
+  autoLocate,
+  onLocated,
+}: {
+  autoLocate: boolean;
+  /** 사용자가 위치를 잡았을 때(자동 포함) 한 번 부른다. */
+  onLocated?: (position: LatLng) => void;
+}) {
   const queryClient = useQueryClient();
   const { mutate: recordUsage } = useMutation(
     locationUsageMutations.record(queryClient),
   );
-  const access = useLocationAccess();
+  const access = useStableLocationAccess();
   const geo = useGeolocation();
   const consent = useLocationConsent({
     onAgreed: () => void locate(),
@@ -35,7 +42,10 @@ export function useDeviceLocation({ autoLocate }: { autoLocate: boolean }) {
 
   async function locate() {
     const result = await geo.locate();
-    if (result?.status === 'located') recordUsage();
+    if (result?.status === 'located') {
+      recordUsage();
+      onLocated?.(result.position);
+    }
   }
 
   /** 로그인하지 않았으면 로그인 창, 동의가 없으면 동의 창, 둘 다 있으면 위치를 찾는다. */

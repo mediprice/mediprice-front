@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { NearPlace } from '@/features/ai/area-filters';
+import { nearbyCenter } from '@/features/ai/context';
 import { useConversation } from '@/features/ai/conversation-store';
 import { DirectionsButton } from '@/features/hospitals/components/directions-button';
 import { toTelHref } from '@/features/hospitals/detail-links';
@@ -53,6 +54,13 @@ export function NearbyMapPanel({
   const origin = deviceLocation
     ? { lat: deviceLocation.lat, lng: deviceLocation.lng }
     : null;
+  /** 지역이 기기 위치에서 왔으면 정확한 내 위치에서 거리를 잰다. 주소창(지도 링크)에는 흐린 중심만 쓴다. */
+  const centerLat = nearbyCenter(near, deviceLocation).lat;
+  const centerLng = nearbyCenter(near, deviceLocation).lng;
+  const center = useMemo(
+    () => ({ lat: centerLat, lng: centerLng }),
+    [centerLat, centerLng],
+  );
   const radius = defaultRadius(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const query = useInfiniteQuery(
@@ -68,22 +76,22 @@ export function NearbyMapPanel({
   const hospitals = useMemo(
     () =>
       firstPage
-        ? withExactDistances(firstPage.content, near.center).slice(0, SHOWN)
+        ? withExactDistances(firstPage.content, center).slice(0, SHOWN)
         : [],
-    [firstPage, near.center],
+    [firstPage, center],
   );
   const view = useMemo(() => {
     const farthest = hospitals.at(-1)?.distanceMeters ?? 0;
     return {
-      center: near.center,
+      center,
       radius: Math.min(radius, Math.max(MIN_VIEW_RADIUS, farthest * 1.2)),
     };
-  }, [hospitals, near.center, radius]);
+  }, [hospitals, center, radius]);
   const markers = useMemo<MapMarker[]>(
     () => [
       {
         id: PLACE_MARKER_ID,
-        position: near.center,
+        position: center,
         kind: 'place',
         label: near.place,
       },
@@ -101,7 +109,7 @@ export function NearbyMapPanel({
             ],
       ),
     ],
-    [hospitals, near],
+    [hospitals, near, center],
   );
   const mapHref = `/map?${buildMapQuery({
     item: code,

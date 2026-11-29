@@ -4,6 +4,8 @@ import { coarsenLatLng } from '@/features/map/map-geo';
 
 import {
   ageBandFromBirthYear,
+  contextForTurn,
+  nearbyCenter,
   profileLoadState,
   summarizeProfile,
   toTurnContext,
@@ -110,5 +112,49 @@ describe('profileLoadState', () => {
     expect(profileLoadState({ ...profile, consentVersion: 'v2' }, 'v2')).toBe(
       'ready',
     );
+  });
+});
+
+describe('contextForTurn', () => {
+  const located = {
+    location: {
+      lat: 37.6,
+      lng: 126.92,
+      label: '내 위치',
+      source: 'device' as const,
+    },
+    ageBand: '40s' as const,
+    allergies: '',
+  };
+
+  it('위치를 지금 쓸 수 있을 때만 위치를 싣는다', () => {
+    expect(contextForTurn(located, true).location).not.toBeNull();
+  });
+
+  it('동의·로그인을 확인하는 중이거나 없으면 위치를 빼고 나머지는 그대로 둔다', () => {
+    expect(contextForTurn(located, false)).toEqual({
+      ...located,
+      location: null,
+    });
+  });
+});
+
+describe('nearbyCenter', () => {
+  const near = { center: { lat: 37.6, lng: 126.92 }, place: '내 위치' };
+
+  it('지역이 기기 위치에서 왔으면 흐린 중심 대신 정확한 내 위치를 쓴다', () => {
+    expect(
+      nearbyCenter(near, { lat: 37.59876, lng: 126.91543, label: '내 위치' }),
+    ).toEqual({ lat: 37.59876, lng: 126.91543 });
+  });
+
+  it('말한 장소이거나 기기 위치가 없으면 AI가 준 중심을 쓴다', () => {
+    expect(
+      nearbyCenter(
+        { ...near, place: '응암역' },
+        { lat: 37.59876, lng: 126.91543, label: '내 위치' },
+      ),
+    ).toEqual(near.center);
+    expect(nearbyCenter(near, null)).toEqual(near.center);
   });
 });

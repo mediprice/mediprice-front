@@ -24,7 +24,9 @@ import {
   SESSION_TURN_LIMIT,
   shouldConfirmRestart,
 } from '@/features/ai/conversation';
+import { shouldDiscardFor } from '@/features/ai/conversation';
 import {
+  conversationStore,
   restoreConversation,
   restoredState,
   useConversation,
@@ -35,6 +37,7 @@ import { useAiNotice } from '@/features/ai/use-ai-notice';
 import { useVoiceInput } from '@/features/ai/use-voice-input';
 import { useSession } from '@/features/auth/use-session';
 import { locationUsageMutations } from '@/features/map/queries';
+import { useStableLocationAccess } from '@/features/map/use-location-access';
 import { cn } from '@/lib/utils';
 
 import { AiNoticeDialog } from './ai-notice-dialog';
@@ -76,14 +79,32 @@ export function AiChat() {
   const { mutate: recordLocationUsage } = useMutation(
     locationUsageMutations.record(queryClient),
   );
-  /** 기기 위치를 실은 턴은 보낼 때마다 위치 이용 사실을 기록한다(지도와 같은 규칙). */
+  const locationAccess = useStableLocationAccess();
+  const isLocationAllowed = locationAccess === 'ready';
+  /** 기기 위치를 실은 턴은 보낼 때마다 위치 이용 사실을 기록한다(지도와 같은 규칙). 위치를 지금 쓸 수 없으면 빼고 보낸다. */
   const send = (text: string, sendScope: DailyScope) => {
     const isSent = sendTurn(text, sendScope);
-    if (isSent && conversation.context.location?.source === 'device') {
+    if (isSent && isLocationAllowed && conversation.context.location) {
       recordLocationUsage();
     }
     return isSent;
   };
+
+  useEffect(() => {
+    conversationStore.getState().setLocationAllowed(isLocationAllowed);
+  }, [isLocationAllowed]);
+
+  /** 위치 동의를 철회했거나 로그아웃했으면 판에 남은 위치를 지운다. */
+  useEffect(() => {
+    if (locationAccess !== 'needsConsent' && locationAccess !== 'signedOut') {
+      return;
+    }
+    const state = conversationStore.getState();
+    if (state.context.location) {
+      state.setContext({ ...state.context, location: null });
+    }
+  }, [locationAccess]);
+
   const isRestored = useSyncExternalStore(
     restoredState.subscribe,
     restoredState.get,
@@ -92,6 +113,26 @@ export function AiChat() {
   const { status: sessionStatus } = useSession();
   const isMember = sessionStatus === 'authenticated';
   const scope: DailyScope = isMember ? 'member' : 'anonymous';
+
+  /** 회원이 쓰던 대화를 로그아웃한 뒤 열면 대화와 내 상황(건강 정보·위치)을 모두 버린다. */
+  useEffect(() => {
+    if (
+      !isRestored ||
+      sessionStatus === 'pending' ||
+      sessionStatus === 'error'
+    ) {
+      return;
+    }
+    const state = conversationStore.getState();
+    if (
+      shouldDiscardFor(
+        state,
+        sessionStatus === 'authenticated' ? 'member' : 'anonymous',
+      )
+    ) {
+      state.discard();
+    }
+  }, [isRestored, sessionStatus]);
   const voice = useVoiceInput();
   const notice = useAiNotice();
   const logRef = useRef<HTMLDivElement>(null);
