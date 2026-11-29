@@ -1,7 +1,8 @@
-import { ChevronDown, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import {
   DEFAULT_REGION,
   SERVICE_REGIONS,
@@ -74,24 +75,17 @@ export function HomeSearchForm() {
           <span className="text-caption-strong text-text-tertiary md:sr-only">
             {t('region')}
           </span>
-          <span className="relative flex items-center">
-            <select
-              name="region"
-              defaultValue={DEFAULT_REGION}
-              className="min-h-11 w-full appearance-none rounded-md bg-transparent pr-8 text-field text-text-primary -outline-offset-2"
-            >
-              {SERVICE_REGIONS.map((value) => (
-                <option key={value} value={value}>
-                  {tRegion(value)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              aria-hidden="true"
-              className="pointer-events-none absolute right-0 size-5 text-text-tertiary"
-              strokeWidth={1.75}
-            />
-          </span>
+          <Select
+            name="region"
+            aria-label={t('region')}
+            defaultValue={DEFAULT_REGION}
+            variant="bare"
+            className="min-h-11"
+            options={SERVICE_REGIONS.map((value) => ({
+              value,
+              label: tRegion(value),
+            }))}
+          />
         </label>
       </div>
 

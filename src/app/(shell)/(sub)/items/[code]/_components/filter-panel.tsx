@@ -1,11 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type ComponentProps, type ReactNode, useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Select, type SelectOption } from '@/components/ui/select';
 import { isPricedInstitution } from '@/features/institutions/price-institutions';
 import { institutionQueries } from '@/features/institutions/queries';
 import {
@@ -15,7 +15,6 @@ import {
 } from '@/features/npay/price-filters';
 import { regionQueries } from '@/features/regions/queries';
 import { SERVICE_REGIONS } from '@/features/regions/service-region';
-import { cn } from '@/lib/utils';
 
 /** 지역·시군구·종별 입력. 값은 부모가 쥔다(데스크톱 열은 바로 적용, 모바일 시트는 임시 선택). */
 export function FilterPanel({
@@ -77,17 +76,17 @@ export function FilterPanel({
         }
         disabled={!sggu.data}
         value={value.sggu ?? ''}
-        onChange={(event) =>
-          onChange({ ...value, sggu: event.target.value || undefined })
+        onValueChange={(next) =>
+          onChange({ ...value, sggu: next || undefined })
         }
-      >
-        <option value="">{t('filters.sgguAll')}</option>
-        {sggu.data?.map((item) => (
-          <option key={item.code} value={item.code}>
-            {item.name}
-          </option>
-        ))}
-      </FilterSelect>
+        options={[
+          { value: '', label: t('filters.sgguAll') },
+          ...(sggu.data?.map((item) => ({
+            value: item.code,
+            label: item.name,
+          })) ?? []),
+        ]}
+      />
 
       <FilterSelect
         label={t('filters.institution')}
@@ -100,19 +99,16 @@ export function FilterPanel({
         }
         disabled={!institutionTypes.data}
         value={value.institution ?? ''}
-        onChange={(event) =>
-          onChange({ ...value, institution: event.target.value || undefined })
+        onValueChange={(next) =>
+          onChange({ ...value, institution: next || undefined })
         }
-      >
-        <option value="">{t('filters.institutionAll')}</option>
-        {institutionTypes.data
-          ?.filter((item) => isPricedInstitution(item.code))
-          .map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.name}
-            </option>
-          ))}
-      </FilterSelect>
+        options={[
+          { value: '', label: t('filters.institutionAll') },
+          ...(institutionTypes.data
+            ?.filter((item) => isPricedInstitution(item.code))
+            .map((item) => ({ value: item.code, label: item.name })) ?? []),
+        ]}
+      />
     </div>
   );
 }
@@ -121,12 +117,18 @@ function FilterSelect({
   label,
   hint,
   status,
-  className,
-  ...props
-}: ComponentProps<'select'> & {
+  value,
+  onValueChange,
+  options,
+  disabled,
+}: {
   label: string;
   hint?: ReactNode;
   status?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  options: readonly SelectOption[];
+  disabled?: boolean;
 }) {
   const id = useId();
   const describedBy = [hint && `${id}-hint`, status && `${id}-status`]
@@ -137,22 +139,14 @@ function FilterSelect({
       <label htmlFor={id} className="text-label-bold">
         {label}
       </label>
-      <span className="relative flex items-center">
-        <select
-          id={id}
-          aria-describedby={describedBy || undefined}
-          className={cn(
-            'min-h-12 w-full appearance-none rounded-lg border border-border-strong bg-bg pr-10 pl-4 text-field text-text-primary disabled:border-border disabled:bg-surface disabled:text-text-disabled',
-            className,
-          )}
-          {...props}
-        />
-        <ChevronDown
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3 size-5 text-text-tertiary"
-          strokeWidth={1.75}
-        />
-      </span>
+      <Select
+        id={id}
+        aria-describedby={describedBy || undefined}
+        value={value}
+        onValueChange={onValueChange}
+        options={options}
+        disabled={disabled}
+      />
       {hint && (
         <p id={`${id}-hint`} className="text-body-sm text-text-tertiary">
           {hint}

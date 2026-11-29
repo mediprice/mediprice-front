@@ -1,15 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import {
-  Activity,
-  ChevronRight,
-  Eye,
-  ScanLine,
-  Smile,
-  Syringe,
-} from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
 import {
   Breadcrumb,
@@ -19,7 +11,8 @@ import {
 import { PageContainer } from '@/components/layout/page-container';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Skeleton } from '@/components/ui/skeleton';
-import { HOME_CATEGORIES, type HomeCategoryId } from '@/features/npay/catalog';
+import { HOME_CATEGORIES } from '@/features/npay/catalog';
+import { CategoryTile } from '@/features/npay/components/category-tile';
 import {
   regionQuery,
   type ServiceRegion,
@@ -32,20 +25,13 @@ import { ResultsError } from './results-error';
 
 type NpayCategory = components['schemas']['NpayCategoryResponse'];
 
-const ICONS: Record<HomeCategoryId, ReactNode> = {
-  physio: <Activity />,
-  dental: <Smile />,
-  eye: <Eye />,
-  vaccine: <Syringe />,
-  imaging: <ScanLine />,
-};
-
 const HOME_CODES = HOME_CATEGORIES.flatMap(({ categoryCodes }) => [
   ...categoryCodes,
 ]);
 
-const TILE =
-  'flex h-full min-h-18 items-center gap-3 rounded-xl bg-bg py-3 pr-3 pl-4 shadow-card transition-colors hover:bg-primary-tint lg:bg-surface lg:shadow-none lg:hover:bg-primary-tint';
+/** 그 밖의 분류는 상자 없이 구분선 목록으로 둔다(시안 C). */
+const ROW =
+  '-mx-2 flex min-h-14 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface';
 
 /** 전체 분류(category=all). 홈 분야 다섯 개를 먼저 크게, 나머지 공식 대분류는 가나다순으로 보여 준다. */
 export function CategoryRoot({
@@ -89,14 +75,9 @@ export function CategoryRoot({
                       pathname: '/search',
                       query: { category: id, ...regionQuery(region) },
                     }}
-                    className="flex h-full min-h-28 flex-col justify-between gap-3 rounded-xl bg-bg p-4 shadow-card transition-colors hover:bg-primary-tint lg:items-center lg:bg-surface lg:py-6 lg:shadow-none lg:hover:bg-primary-tint"
+                    className="flex h-full min-h-28 flex-col justify-between gap-3 rounded-2xl bg-bg p-4 shadow-card transition-colors hover:bg-surface lg:items-center lg:py-6"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex size-12 items-center justify-center rounded-xl bg-primary-tint text-primary lg:bg-bg [&_svg]:size-6 [&_svg]:[stroke-width:1.75]"
-                    >
-                      {ICONS[id]}
-                    </span>
+                    <CategoryTile kind={id} size="lg" />
                     <span className="text-label-bold">
                       <KeepPhrase text={t(`home.${id}`)} />
                     </span>
@@ -131,7 +112,7 @@ export function CategoryRoot({
                 onRetry={() => void categories.refetch()}
               />
             ) : (
-              <ul className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+              <ul className="grid md:grid-cols-2 md:gap-x-8 lg:grid-cols-3 lg:gap-x-12 [&>li]:border-b [&>li]:border-hairline">
                 {others
                   ? others.map((category) => (
                       <li key={category.code}>
@@ -144,9 +125,9 @@ export function CategoryRoot({
                               ...regionQuery(region),
                             },
                           }}
-                          className={TILE}
+                          className={ROW}
                         >
-                          <span className="min-w-0 flex-1 text-label-bold">
+                          <span className="min-w-0 flex-1 text-body">
                             {category.name}
                           </span>
                           <ChevronRight
@@ -158,7 +139,7 @@ export function CategoryRoot({
                       </li>
                     ))
                   : Array.from({ length: 8 }, (_, index) => (
-                      <li key={index} className={TILE}>
+                      <li key={index} className={ROW}>
                         <Skeleton className="h-5 w-2/3" />
                       </li>
                     ))}

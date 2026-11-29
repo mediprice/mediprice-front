@@ -5,14 +5,7 @@ import {
   useInfiniteQuery,
   useQuery,
 } from '@tanstack/react-query';
-import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Info,
-  Search,
-  SearchX,
-} from 'lucide-react';
+import { Check, ChevronRight, Info, Search, SearchX } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -20,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PriceRange } from '@/components/ui/price-range';
 import { SectionHeader } from '@/components/ui/section-header';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { VariantSelection } from '@/features/hospitals/detail-links';
 import {
@@ -138,27 +132,20 @@ export function PriceList({
             className="min-h-11 w-full min-w-0 bg-transparent text-field text-text-primary outline-none placeholder:text-text-tertiary"
           />
         </label>
-        <label className="relative flex min-h-12 items-center rounded-lg bg-surface focus-within:outline-2 focus-within:outline-focus-ring sm:w-56">
-          <span className="sr-only">{t('category')}</span>
-          <select
-            value={categoryCode}
-            aria-busy={categories.isPending || undefined}
-            onChange={(event) => setCategoryCode(event.target.value)}
-            className="min-h-12 w-full min-w-0 appearance-none truncate bg-transparent pr-10 pl-4 text-field text-text-primary outline-none"
-          >
-            <option value="">{t('categoryAll')}</option>
-            {categories.data?.map((category) => (
-              <option key={category.code} value={category.code}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            aria-hidden="true"
-            className="pointer-events-none absolute right-3 size-5 text-text-tertiary"
-            strokeWidth={1.75}
-          />
-        </label>
+        <Select
+          aria-label={t('category')}
+          aria-busy={categories.isPending || undefined}
+          value={categoryCode}
+          onValueChange={setCategoryCode}
+          className="sm:w-56"
+          options={[
+            { value: '', label: t('categoryAll') },
+            ...(categories.data?.map((category) => ({
+              value: category.code,
+              label: category.name ?? category.code,
+            })) ?? []),
+          ]}
+        />
       </div>
 
       {failure.error ? (

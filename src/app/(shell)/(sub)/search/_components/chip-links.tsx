@@ -1,8 +1,15 @@
 import type { Route } from 'next';
 import Link from 'next/link';
-import { type ComponentProps, type ReactNode, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
+import {
+  type ComponentProps,
+  type ReactNode,
+  useCallback,
+  useState,
+} from 'react';
 
 import { Chip } from '@/components/ui/chip';
+import { cn } from '@/lib/utils';
 
 type ChipLink = {
   key: string;
@@ -17,6 +24,7 @@ export function ChipLinks({
   chips,
   extra,
   note,
+  collapseAfter,
 }: {
   label: string;
   chips: ChipLink[];
@@ -24,7 +32,15 @@ export function ChipLinks({
   extra?: ReactNode;
   /** 줄 아래 한 줄 안내(예: 고른 칩의 설명). */
   note?: ReactNode;
+  /** 데스크톱에서 칩이 여러 줄로 쌓이지 않게 이 개수까지만 보이고 "더 보기"로 펼친다(고른 칩은 늘 보인다). 모바일은 가로로 밀어 본다. */
+  collapseAfter?: number;
 }) {
+  const t = useTranslations('search.category');
+  const [isExpanded, setIsExpanded] = useState(false);
+  const hiddenCount =
+    collapseAfter !== undefined && !isExpanded
+      ? Math.max(0, chips.length - collapseAfter)
+      : 0;
   const selectedKey = chips.find((chip) => chip.isSelected)?.key;
   /** 모바일 가로 줄에서 고른 칩이 화면 밖에 있으면 줄만 밀어 보이게 한다(페이지는 움직이지 않는다). */
   const revealSelected = useCallback(
@@ -48,8 +64,18 @@ export function ChipLinks({
         ref={revealSelected}
         className="-mx-page flex [scrollbar-width:none] gap-2 overflow-x-auto mask-r-from-[calc(100%-2rem)] py-1 px-page pr-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:mask-none lg:px-0"
       >
-        {chips.map((chip) => (
-          <li key={chip.key} className="shrink-0">
+        {chips.map((chip, index) => (
+          <li
+            key={chip.key}
+            className={cn(
+              'shrink-0',
+              hiddenCount > 0 &&
+                collapseAfter !== undefined &&
+                index >= collapseAfter &&
+                !chip.isSelected &&
+                'lg:hidden',
+            )}
+          >
             <Chip asChild selected={chip.isSelected ?? false}>
               <Link
                 href={chip.href}
@@ -60,6 +86,13 @@ export function ChipLinks({
             </Chip>
           </li>
         ))}
+        {hiddenCount > 0 && (
+          <li className="hidden shrink-0 lg:block">
+            <Chip type="button" onClick={() => setIsExpanded(true)}>
+              {t('showMore', { count: hiddenCount })}
+            </Chip>
+          </li>
+        )}
         {extra && <li className="shrink-0">{extra}</li>}
       </ul>
       {note}

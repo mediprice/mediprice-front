@@ -67,7 +67,7 @@ export function Composer({
   return (
     <form
       onSubmit={(event) => void submit(event)}
-      className="flex flex-wrap items-end gap-2 border-t border-border bg-bg py-2.5 px-page lg:mx-8 lg:mb-7 lg:rounded-lg lg:border-t-0 lg:p-2.5 lg:px-2.5"
+      className="flex flex-wrap items-end gap-2 border-t border-border bg-bg py-2.5 px-page lg:mx-8 lg:mb-7 lg:rounded-2xl lg:border lg:border-border-strong/40 lg:p-2.5 lg:px-2.5 lg:focus-within:border-primary"
     >
       <label htmlFor={inputId} className="sr-only">
         {t('label')}

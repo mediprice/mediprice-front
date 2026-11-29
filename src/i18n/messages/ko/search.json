@@ -134,7 +134,8 @@
     },
     "unsure": "잘 모르겠어요",
     "unsureDraft": "{name} 쪽이 궁금해요. ",
-    "selectedHint": "{name}: {hint}"
+    "selectedHint": "{name}: {hint}",
+    "showMore": "{count}개 더 보기"
   },
   "breadcrumb": {
     "home": "홈",

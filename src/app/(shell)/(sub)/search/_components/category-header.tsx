@@ -175,6 +175,7 @@ export function CategoryHeader({
         view.chips.length > 0 && (
           <ChipLinks
             label={t('category.subCategories')}
+            collapseAfter={8}
             extra={
               homeId && (
                 <UnsureChip

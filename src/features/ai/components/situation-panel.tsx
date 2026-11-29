@@ -7,13 +7,13 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
 } from '@/components/ui/responsive-dialog';
 import {
   AGE_BANDS,
-  type AgeBand,
   ageBandFromBirthYear,
   profileLoadState,
   type SituationContext,
@@ -127,31 +127,32 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
       </div>
 
       <div className="flex flex-col gap-2 py-3">
-        <label
-          htmlFor={ageId}
-          className="flex items-center gap-2 text-label-bold"
-        >
+        <p id={ageId} className="flex items-center gap-2 text-label-bold">
           <UserRound aria-hidden="true" className="size-4" strokeWidth={1.75} />
           {t('age.title')}
-        </label>
-        <select
-          id={ageId}
-          value={context.ageBand ?? ''}
-          onChange={(event) =>
-            update({
-              ageBand: (AGE_BANDS.find((band) => band === event.target.value) ??
-                null) satisfies AgeBand | null,
-            })
-          }
-          className="h-11 rounded-lg border border-border-strong bg-bg px-3 text-field"
+        </p>
+        {/** 나이대는 몇 개 안 돼 목록을 여는 대신 알약 칩으로 바로 고른다. 다시 누르면 선택이 풀린다. */}
+        <div
+          role="radiogroup"
+          aria-labelledby={ageId}
+          className="flex flex-wrap gap-2"
         >
-          <option value="">{t('age.unset')}</option>
-          {AGE_BANDS.map((band) => (
-            <option key={band} value={band}>
-              {t(`age.bands.${band}`)}
-            </option>
-          ))}
-        </select>
+          {AGE_BANDS.map((band) => {
+            const isChecked = context.ageBand === band;
+            return (
+              <Chip
+                key={band}
+                type="button"
+                role="radio"
+                aria-checked={isChecked}
+                selected={isChecked}
+                onClick={() => update({ ageBand: isChecked ? null : band })}
+              >
+                {t(`age.bands.${band}`)}
+              </Chip>
+            );
+          })}
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 py-3">
@@ -236,7 +237,7 @@ export function SituationPanel({
     return (
       <section
         aria-labelledby="ai-situation-title"
-        className="flex flex-col rounded-xl bg-bg px-6 pt-5 pb-2 shadow-card"
+        className="flex flex-col rounded-2xl bg-bg px-6 pt-5 pb-2 shadow-card"
       >
         <h2 id="ai-situation-title" className="text-label-bold">
           {t('title')}

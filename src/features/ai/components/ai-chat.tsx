@@ -296,7 +296,7 @@ export function AiChat() {
               dailyRemaining={usage.remaining}
               onRestart={messages.length > 0 ? requestRestart : undefined}
             />
-            <p className="bg-surface-strong py-2 px-page text-body-sm text-text-secondary lg:mx-8 lg:mt-4 lg:rounded-lg lg:px-4 lg:py-2.5">
+            <p className="border-b border-hairline py-2 px-page text-body-sm text-text-secondary lg:mx-8 lg:mt-2 lg:px-0 lg:pb-3">
               {t.rich('header.disclaimer', {
                 more: (chunks) => (
                   <span className="@max-[18rem]/chat:hidden">{chunks}</span>
