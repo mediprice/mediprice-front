@@ -9,6 +9,7 @@ import { PendingFavoriteRunner } from '@/features/favorites/components/pending-f
 import { ConnectionBanner } from '@/features/feedback/connection-banner';
 import { Toaster } from '@/features/feedback/toaster';
 
+import { IntentPrefetch } from './_components/intent-prefetch';
 import { useNavItems } from './_components/use-nav-items';
 
 /** 셸 아래 라우트 그룹의 레이아웃이나 페이지는 본문을 <main id="main">으로 감싼다(SkipLink 대상). */
@@ -24,6 +25,7 @@ export default function ShellLayout({ children }: { children: ReactNode }) {
       <ConsentGate />
       <Toaster />
       <PendingFavoriteRunner />
+      <IntentPrefetch />
     </>
   );
 }
