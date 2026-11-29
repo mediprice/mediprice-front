@@ -49,9 +49,6 @@ const DOT_KIND: Record<MapMarkerKind, string> = {
 };
 
 /** 고른 핀은 색과 함께 크기·테두리 고리로도 구분한다(색만으로 구분하지 않음). */
-/** 고른 병원은 병원 아이콘(marker-hospital-pin, globals.css)이 들어간 말풍선 핀으로 이름을 보여 주고, 꼬리가 위치를 가리킨다. */
-const SELECTED =
-  'marker-hospital-pin text-label-bold text-on-primary before:bottom-[calc(100%+0.625rem)] before:min-h-10 before:rounded-2xl before:border-primary before:bg-primary before:pr-4 before:shadow-float before:ring-2 before:ring-primary before:ring-offset-2 before:ring-offset-bg after:bottom-[calc(100%+0.1875rem)] after:size-3.5 after:border-primary after:bg-primary';
 const HOVER =
   'text-primary-text before:border-primary before:shadow-float after:border-primary';
 
@@ -72,6 +69,10 @@ export function markerContentOf({
   badge,
   display,
 }: MarkerContentInput): { className: string; label?: string; text?: string } {
+  /** 고른 병원은 이름이 옆 패널·목록에 있어 지도에는 이름 없이 일반 지도 핀(물방울, globals.css marker-pin)만 찍는다. 핀 끝이 위치다. */
+  if (display === 'selected' && kind !== 'place') {
+    return { className: 'marker-pin' };
+  }
   if (badge && kind === 'plain' && display !== 'selected') {
     return {
       className: cn(BADGE, display === 'hover' && 'ring-2 ring-primary'),
@@ -91,7 +92,6 @@ export function markerContentOf({
       PIN,
       PIN_KIND[kind],
       kind !== 'place' && display === 'hover' && HOVER,
-      kind !== 'place' && display === 'selected' && SELECTED,
     ),
     label,
   };

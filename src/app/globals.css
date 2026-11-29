@@ -450,11 +450,16 @@
   }
 }
 
-/* 지도에서 고른 병원 핀(marker-icon.ts SELECTED): 말풍선 왼쪽에 흰 원 안 파란 십자(병원) 아이콘을 둔다. 아이콘은 장식이라 글자로 읽지 않는다. */
-.marker-hospital-pin::before {
-  padding-left: 2.375rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='white'/%3E%3Cpath d='M12 7v10M7 12h10' stroke='%232f6bff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: 0.5rem center;
-  background-size: 1.375rem;
+/* 지도에서 고른 병원(marker-icon.ts): 카카오·네이버 지도처럼 이름 없는 물방울 핀. 요소의 기준점(0,0)이 핀 끝이 되도록 위로 올린다. */
+.marker-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.25rem;
+  height: 2.875rem;
+  cursor: pointer;
+  transform: translate(-50%, -100%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 46'%3E%3Cpath d='M18 1.5C9 1.5 1.5 8.7 1.5 17.6c0 11.6 14.2 25 15.4 26.1a1.6 1.6 0 0 0 2.2 0c1.2-1.1 15.4-14.5 15.4-26.1C34.5 8.7 27 1.5 18 1.5z' fill='%232f6bff' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='18' cy='17.5' r='6.5' fill='white'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  filter: drop-shadow(0 4px 6px rgb(27 29 33 / 0.28));
 }
