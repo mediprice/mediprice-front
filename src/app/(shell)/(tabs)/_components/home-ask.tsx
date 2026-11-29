@@ -36,14 +36,16 @@ export function HomeAsk() {
     <section
       aria-labelledby="home-title"
       data-tour="ask"
-      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-8"
+      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:gap-5 lg:p-10"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 id="home-title" className="text-title lg:text-hero">
             {t('title')}
           </h1>
-          <p className="text-body-sm text-text-secondary">{t('subtitle')}</p>
+          <p className="text-body-sm text-text-secondary lg:text-body-lg">
+            {t('subtitle')}
+          </p>
         </div>
         <LocationChip className="-mr-1" />
       </div>
@@ -78,7 +80,7 @@ export function HomeAsk() {
             onChange={(event) => setText(event.target.value)}
             placeholder={t('placeholder')}
             rows={3}
-            className="w-full resize-none rounded-lg border border-border-strong bg-bg px-4 py-3 text-field placeholder:text-text-tertiary focus-visible:outline-2 focus-visible:outline-focus-ring"
+            className="w-full resize-none rounded-lg border border-border-strong bg-bg px-4 py-3 text-field placeholder:text-text-tertiary focus-visible:outline-2 focus-visible:outline-focus-ring lg:min-h-36"
           />
           <ul className="flex flex-wrap gap-2" aria-label={t('examplesLabel')}>
             {EXAMPLES.map((key) => (

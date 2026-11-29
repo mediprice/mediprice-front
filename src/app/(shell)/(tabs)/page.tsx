@@ -61,9 +61,12 @@ export default async function HomePage() {
       ]}
     >
       <div className="bg-surface">
-        <PageContainer className="flex flex-col gap-4 py-4 md:max-w-2xl lg:max-w-3xl lg:gap-5 lg:py-10">
-          <HomeAsk />
-          <RecentItemChips />
+        {/** 데스크톱은 왼쪽에 묻는 상자와 최근 항목, 오른쪽에 분야 목록을 나란히 둔다. 모바일은 한 열이다. */}
+        <PageContainer className="flex flex-col gap-4 py-4 md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8 lg:py-12">
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+            <HomeAsk />
+            <RecentItemChips />
+          </div>
           <FieldList />
         </PageContainer>
       </div>
