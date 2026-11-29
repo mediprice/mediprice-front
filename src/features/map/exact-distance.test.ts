@@ -59,3 +59,16 @@ describe('withExactDistances', () => {
     expect(list.map((h) => h.distanceMeters)).toEqual([1, 2]);
   });
 });
+
+describe('withExactDistances 순서 유지', () => {
+  it('keepOrder면 거리만 다시 재고 받은 순서(가격순)를 지킨다', () => {
+    const center = { lat: 37.6, lng: 126.92 };
+    const far = { latitude: 37.65, longitude: 126.92, distanceMeters: 0 };
+    const near = { latitude: 37.601, longitude: 126.92, distanceMeters: 0 };
+    const result = withExactDistances([far, near], center, { keepOrder: true });
+    expect(result.map((h) => h.latitude)).toEqual([37.65, 37.601]);
+    expect(result[0]!.distanceMeters).toBeGreaterThan(
+      result[1]!.distanceMeters,
+    );
+  });
+});

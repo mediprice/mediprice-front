@@ -1036,6 +1036,8 @@ export interface components {
             radius?: number;
             institutionCode?: string;
             npayCode?: string;
+            /** distance(기본) 또는 price. price는 npayCode가 있어야 한다. */
+            sort?: string;
         };
         NearbyHospitalResponse: {
             ykiho: string;

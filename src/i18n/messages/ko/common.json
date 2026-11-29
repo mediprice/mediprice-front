@@ -78,12 +78,19 @@
     "sheetTitle": "{name}까지 길찾기",
     "fromMyLocation": "내 위치에서 대중교통으로 열어요.",
     "fromAppLocation": "지도 앱의 현재 위치에서 대중교통으로 열어요.",
-    "apps": { "naver": "네이버 지도", "kakao": "카카오맵" },
+    "apps": {
+      "naver": "네이버 지도",
+      "kakao": "카카오맵"
+    },
     "open": "열기",
     "myLocation": "내 위치",
     "remember": "다음부터 고른 앱으로 바로 열기"
   },
   "connection": {
     "offline": "인터넷 연결이 끊겼어요. 다시 연결되면 이어서 불러와요."
+  },
+  "sheet": {
+    "expand": "목록 더 보기",
+    "collapse": "지도 더 보기"
   }
 }

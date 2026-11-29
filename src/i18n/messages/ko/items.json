@@ -96,5 +96,26 @@
     "reason": "평균의 1/3보다 낮거나 3배보다 높은 가격은 시간·횟수 같은 구성이 다른 세부 항목일 수 있어요.",
     "showAll": "모두 보기",
     "showComparable": "견줄 수 있는 가격만 보기"
+  },
+  "nearby": {
+    "title": "내 주변 병원",
+    "titleWithCount": "내 주변 병원 {count}곳",
+    "showRegional": "지역 가격 목록 보기",
+    "sortLabel": "정렬",
+    "sortDistance": "가까운 순",
+    "sortPrice": "가격 낮은 순",
+    "radiusLabel": "반경",
+    "radius": "{km}km",
+    "classAndDistance": "{className} · {distance}",
+    "call": "전화",
+    "detail": "상세",
+    "noPricePin": "가격 없음",
+    "empty": "이 반경 안에는 이 항목 가격이 있는 병원이 없어요.",
+    "widen": "반경 넓히기",
+    "more": "더 보기",
+    "bannerTitle": "내 위치로 가까운 병원 보기",
+    "bannerDescription": "가까운 순으로 가격과 함께 보여 드려요.",
+    "bannerDenied": "브라우저 설정에서 위치 권한을 허용하면 볼 수 있어요.",
+    "bannerButton": "내 위치 사용"
   }
 }

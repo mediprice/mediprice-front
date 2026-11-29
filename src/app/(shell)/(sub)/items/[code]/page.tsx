@@ -17,6 +17,7 @@ import {
 import { ItemGate } from './_components/item-gate';
 import { ItemHeader } from './_components/item-header';
 import { buildItemMetadata } from './_components/item-metadata';
+import { ItemViewSwitch } from './_components/item-view-switch';
 import { MobileToolbar } from './_components/mobile-toolbar';
 import { PriceResults } from './_components/price-results';
 import { PriceSummary } from './_components/price-summary';
@@ -56,38 +57,59 @@ export default async function ItemPricePage({
   ]);
 
   return (
-    <ClientMessages namespaces={['items', 'map.entry']}>
+    <ClientMessages
+      namespaces={[
+        'items',
+        'map.entry',
+        'map.card',
+        'map.locationConsent',
+        'map.mapControls',
+        'legal.document',
+        'common.sheet',
+      ]}
+    >
       <SubTopBar title={t('topBar.title')} backHref="/" />
       <HydrationBoundary state={state}>
         <ItemGate code={code}>
-          <div className="bg-surface">
-            <PageContainer className="flex flex-col gap-5 py-6 md:max-w-2xl lg:max-w-page lg:py-10">
+          <ItemViewSwitch
+            code={code}
+            header={
               <ItemHeader
                 code={code}
                 region={filters.region}
                 dataDate={stats?.dataDate ?? null}
               />
-              <PriceSummary
-                code={code}
-                filters={filters}
-                className="flex lg:hidden"
-              />
-            </PageContainer>
-          </div>
-          <MobileToolbar code={code} filters={filters} />
-          <div className="flex-1 bg-surface">
-            <PageContainer className="flex flex-col gap-4 pt-4 pb-section md:max-w-2xl lg:max-w-page lg:flex-row lg:items-start lg:gap-8 lg:pt-8">
-              <FilterColumn code={code} filters={filters} />
-              <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-6">
+            }
+          >
+            <div className="bg-surface">
+              <PageContainer className="flex flex-col gap-5 py-6 md:max-w-2xl lg:max-w-page lg:py-10">
+                <ItemHeader
+                  code={code}
+                  region={filters.region}
+                  dataDate={stats?.dataDate ?? null}
+                />
                 <PriceSummary
                   code={code}
                   filters={filters}
-                  className="hidden lg:flex"
+                  className="flex lg:hidden"
                 />
-                <PriceResults code={code} filters={filters} />
-              </div>
-            </PageContainer>
-          </div>
+              </PageContainer>
+            </div>
+            <MobileToolbar code={code} filters={filters} />
+            <div className="flex-1 bg-surface">
+              <PageContainer className="flex flex-col gap-4 pt-4 pb-section md:max-w-2xl lg:max-w-page lg:flex-row lg:items-start lg:gap-8 lg:pt-8">
+                <FilterColumn code={code} filters={filters} />
+                <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-6">
+                  <PriceSummary
+                    code={code}
+                    filters={filters}
+                    className="hidden lg:flex"
+                  />
+                  <PriceResults code={code} filters={filters} />
+                </div>
+              </PageContainer>
+            </div>
+          </ItemViewSwitch>
         </ItemGate>
       </HydrationBoundary>
     </ClientMessages>
