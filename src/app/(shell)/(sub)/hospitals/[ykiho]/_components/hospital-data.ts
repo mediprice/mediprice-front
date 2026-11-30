@@ -1,7 +1,9 @@
 import 'server-only';
 
 import { dehydrate } from '@tanstack/react-query';
+import { notFound } from 'next/navigation';
 
+import { parseYkiho } from '@/features/hospitals/detail-links';
 import { hospitalQueries } from '@/features/hospitals/queries';
 import { npayQueries } from '@/features/npay/queries';
 import {
@@ -11,8 +13,9 @@ import {
 import { getRequestQueryClient, loadOrNotFound } from '@/server/api/prefetch';
 import { publicApi } from '@/server/api/public-client';
 
-/** 없는 병원이면 404다. 백엔드가 늦거나 실패하면 null이라 브라우저가 다시 읽는다. */
+/** 형식이 맞지 않거나 없는 병원이면 404다. 백엔드가 늦거나 실패하면 null이라 브라우저가 다시 읽는다. */
 export function loadHospital(ykiho: string) {
+  if (!parseYkiho(ykiho)) notFound();
   return loadOrNotFound(() =>
     getRequestQueryClient().fetchQuery(
       hospitalQueries.detail(ykiho, publicApi),
