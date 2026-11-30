@@ -111,7 +111,7 @@ src/
     <route>/_components/  그 라우트에서만 쓰는 조각 (Next의 private 폴더)
   features/<도메인>/      도메인 하나의 모든 것
     queries.ts            쿼리 키 + queryOptions (+ 뮤테이션 옵션)
-    api.ts                생성 타입에 아직 없는 엔드포인트 호출 (7.2.1, 필요할 때)
+    api.ts                엔드포인트 호출을 묶을 때 (7.2.1, 필요할 때)
     schemas.ts            폼·입력 zod 스키마 (필요할 때)
     components/           그 도메인의 UI (필요할 때)
     <역할>.ts             도메인 로직 (순수 함수, zustand 스토어, 훅)
@@ -394,9 +394,11 @@ export const hospitalQueries = {
 - 없는 코드는 서버에서 `loadOrNotFound`로 `notFound()`를 불러 HTTP 404로 끝낸다. 그 밖의 실패는 그 쿼리만 빼고 그려 브라우저가 다시 읽게 한다.
 - 백엔드가 로그인 사용자의 상세 조회에 최근 본 기록을 남기므로, 서버가 채운 상세는 `useRecordView`(`features/history`)로 로그인했을 때만 BFF로 한 번 더 읽는다.
 
-### 7.2.1 생성 타입에 아직 없는 엔드포인트
+### 7.2.1 zod로 검증하는 응답
 
-백엔드 브랜치에만 있고 배포·`pnpm api:generate`가 되지 않은 엔드포인트는 `features/<도메인>/api.ts`에서 `createUntypedRequest`(`lib/api/untyped-request.ts`)로 `/bff/api/...`를 부르고, 응답을 zod로 검증한다(예: `features/ai/api.ts`, `features/live-fee/api.ts`, `features/auth/consent-api.ts`, `features/medical-profile/api.ts`). 재발급은 `apiClient`와 같은 공유 refresher를 쓴다. 실패는 같은 `ApiError`/`NetworkError`로 던져 `errorMessageKey`가 그대로 동작하게 한다. 파일에 "배포 후 생성 클라이언트로 바꾼다"는 한 줄 TSDoc을 남기고, 배포되면 `apiClient` + `unwrap`으로 옮긴다.
+백엔드 응답은 생성 타입을 믿고 `apiClient`(서버는 `publicApi`) + `unwrap`으로 부른다. 백엔드에 새 엔드포인트가 생기면 `pnpm api:generate`로 `schema.d.ts`를 다시 만든다. 손으로 고치지 않는다.
+
+예외는 모델이 만든 값인 AI 답(`features/ai/api.ts`)이다. `createUntypedRequest`(`lib/api/untyped-request.ts`)로 `/bff/api/...`를 부르고 zod로 검증한다. 실패는 같은 `ApiError`/`NetworkError`로 던져 `errorMessageKey`가 그대로 동작한다.
 
 ### 7.3 변경과 캐시
 

@@ -49,7 +49,7 @@ src/
   server/bff/         서버 전용: 쿠키, 업스트림 호출, 재발급, 응답 헬퍼
   server/api/         서버 컴포넌트의 익명 공개 조회(publicApi), 요청마다 QueryClient, 404 판정
   lib/api/            타입(schema.d.ts, 생성물), 클라이언트, 에러, 에러 코드 → 문구 키, 쿼리 직렬화, 세션 만료·필수 동의 누락 이벤트
-  features/<도메인>/  쿼리 옵션(queryOptions)과 쿼리 키, 생성 타입에 아직 없는 호출(api.ts). auth는 로그인 창·콜백·세션 훅(`useSession`)
+  features/<도메인>/  쿼리 옵션(queryOptions)과 쿼리 키, 엔드포인트 호출 묶음(api.ts). auth는 로그인 창·콜백·세션 훅(`useSession`)
 ```
 
 ### 호출하는 법

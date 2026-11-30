@@ -8,7 +8,7 @@ type Options = {
   onSessionExpired?: () => void;
 };
 
-/** 생성 타입(schema.d.ts)에 아직 없는 엔드포인트를 부른다(docs 7.2.1). 실패는 apiClient와 같은 ApiError·NetworkError이고, 응답은 zod로 검증한다. */
+/** 응답을 zod로 검증해야 하는 엔드포인트(AI 답)를 부른다(docs 7.2.1). 실패는 apiClient와 같은 ApiError·NetworkError다. */
 export function createUntypedRequest({ baseUrl, onSessionExpired }: Options) {
   const apiFetch = createApiFetch({ baseUrl, onSessionExpired });
 

@@ -22,7 +22,7 @@ type TurnContext = {
   profile?: string;
 };
 
-/** AI 경로가 아직 schema.d.ts에 없어 zod로 검증한다. 백엔드 배포 후 `pnpm api:generate`를 돌리면 apiClient + unwrap으로 바꾼다. */
+/** 답은 모델이 만든 값이라 생성 타입을 믿지 않고 zod로 검증한다(docs 7.2.1). */
 export function createAiApi(options: AiApiOptions) {
   const request = createUntypedRequest(options);
 
