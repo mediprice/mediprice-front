@@ -36,10 +36,10 @@ const { sessionKeys } = await import('./queries');
 const { completeOAuthCallback, signOut } = await import('./session');
 
 const BASE = 'http://app.test/bff';
-const hash = '#accessToken=a1&refreshToken=r1&expiresIn=3600&loginState=s1';
+const hash = '#code=c1&loginState=s1';
 
 describe('completeOAuthCallback', () => {
-  it('토큰을 BFF에 한 번 넘기고 주소창의 fragment를 지운다', async () => {
+  it('로그인 코드를 BFF에 한 번 넘기고 주소창의 fragment를 지운다', async () => {
     let received: unknown;
     server.use(
       http.post(`${BASE}/session`, async ({ request }) => {
@@ -56,9 +56,7 @@ describe('completeOAuthCallback', () => {
 
     expect(result).toEqual({ ok: true, returnTo: null });
     expect(received).toEqual({
-      accessToken: 'a1',
-      refreshToken: 'r1',
-      expiresIn: 3600,
+      code: 'c1',
       loginState: 's1',
     });
     expect(clearFragment).toHaveBeenCalledOnce();

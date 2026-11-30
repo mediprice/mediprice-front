@@ -64,7 +64,7 @@ describe('errorMessageKey', () => {
   });
 
   it('OAuth 콜백 에러 코드 문자열도 바꾼다', () => {
-    expect(errorMessageKey('MISSING_TOKENS')).toBe('loginFailed');
+    expect(errorMessageKey('MISSING_CODE')).toBe('loginFailed');
   });
 
   it.each([

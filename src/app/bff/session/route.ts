@@ -5,7 +5,6 @@ import {
   clearSessionCookies,
   readTokens,
   setSessionCookies,
-  type Tokens,
 } from '@/server/bff/cookies';
 import { exchangeLoginCode } from '@/server/bff/exchange-login-code';
 import {
@@ -24,16 +23,10 @@ import { isSameOrigin } from '@/server/bff/upstream';
 
 const loginStateSchema = z.string().min(1).max(256);
 
-const signInSchema = z.union([
-  z.object({ code: z.string().min(1).max(256), loginState: loginStateSchema }),
-  /** 백엔드 #40 배포 후 토큰 fragment 처리 제거. */
-  z.object({
-    accessToken: z.string().min(1),
-    refreshToken: z.string().min(1),
-    expiresIn: z.number().int().positive(),
-    loginState: loginStateSchema,
-  }),
-]);
+const signInSchema = z.object({
+  code: z.string().min(1).max(256),
+  loginState: loginStateSchema,
+});
 
 /** 로그인 직후 콜백 페이지가 넘긴 일회용 코드를 토큰으로 바꿔 httpOnly 쿠키로 저장한다. 로그인 요청 확인 값 쿠키는 결과와 관계없이 지운다. */
 export async function POST(request: NextRequest) {
@@ -50,7 +43,7 @@ async function signIn(request: NextRequest) {
   if (!parsed.success) {
     return errorResponse(400, 'INVALID_INPUT', '잘못된 요청입니다.');
   }
-  const { loginState, ...credential } = parsed.data;
+  const { code, loginState } = parsed.data;
   if (!matchesLoginState(request, loginState)) {
     return errorResponse(
       403,
@@ -59,27 +52,18 @@ async function signIn(request: NextRequest) {
     );
   }
 
-  let tokens: Tokens;
-  if ('code' in credential) {
-    const result = await exchangeLoginCode(
-      { code: credential.code, loginState },
-      request.headers,
+  const result = await exchangeLoginCode({ code, loginState }, request.headers);
+  if (result.status === 'rejected') {
+    return errorResponse(
+      401,
+      'LOGIN_CODE_INVALID',
+      '로그인을 완료할 수 없습니다. 다시 로그인해 주세요.',
     );
-    if (result.status === 'rejected') {
-      return errorResponse(
-        401,
-        'LOGIN_CODE_INVALID',
-        '로그인을 완료할 수 없습니다. 다시 로그인해 주세요.',
-      );
-    }
-    if (result.status === 'unavailable') return unavailable();
-    tokens = result.tokens;
-  } else {
-    tokens = credential;
   }
+  if (result.status === 'unavailable') return unavailable();
 
   const response = jsonNoStore({ authenticated: true });
-  setSessionCookies(response, tokens);
+  setSessionCookies(response, result.tokens);
   return response;
 }
 
