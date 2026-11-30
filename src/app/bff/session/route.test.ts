@@ -14,7 +14,7 @@ const { access: ACCESS_COOKIE, refresh: REFRESH_COOKIE } = sessionCookieNames();
 const tokens = { accessToken: 'a1', refreshToken: 'r1', expiresIn: 3600 };
 const LOGIN_STATE = 'mp_login_state';
 const state = 'Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZmdoaWpr';
-const signIn = { ...tokens, loginState: state };
+const codeSignIn = { code: 'c1', loginState: state };
 
 function setCookies(response: Response) {
   return response.headers.getSetCookie();
@@ -41,8 +41,6 @@ function postSession(
 }
 
 describe('POST /bff/session (일회용 로그인 코드)', () => {
-  const codeSignIn = { code: 'c1', loginState: state };
-
   function exchangeReturns(resolver: Parameters<typeof http.post>[1]) {
     const backend = vi.fn(resolver);
     server.use(http.post(`${API}/api/auth/exchange`, backend));
@@ -142,19 +140,11 @@ describe('POST /bff/session (일회용 로그인 코드)', () => {
 });
 
 describe('POST /bff/session', () => {
-  it('예전 형식: 로그인 요청 확인 값이 쿠키와 같으면 두 토큰을 httpOnly 쿠키로 설정한다', async () => {
-    const response = await postSession(signIn);
+  it('예전 형식의 토큰을 보내면 400이고 세션을 만들지 않는다', async () => {
+    const response = await postSession({ ...tokens, loginState: state });
 
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ authenticated: true });
-    const cookies = setCookies(response);
-    expect(cookies.find((c) => c.startsWith(`${ACCESS_COOKIE}=a1`))).toMatch(
-      /HttpOnly/i,
-    );
-    expect(cookies.find((c) => c.startsWith(`${REFRESH_COOKIE}=r1`))).toMatch(
-      /Path=\/bff\/session/,
-    );
-    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.status).toBe(400);
+    expect(sessionCookiesOf(response)).toEqual([]);
     expectLoginStateCleared(response);
   });
 
@@ -164,7 +154,7 @@ describe('POST /bff/session', () => {
   ])(
     '로그인 요청 확인 값이 쿠키와 다르면(%s) 403이고 세션을 만들지 않는다',
     async (_name, cookies) => {
-      const response = await postSession(signIn, cookies);
+      const response = await postSession(codeSignIn, cookies);
 
       expect(response.status).toBe(403);
       expect(await response.json()).toMatchObject({
@@ -177,12 +167,10 @@ describe('POST /bff/session', () => {
 
   it.each([
     ['빈 본문', undefined],
-    ['토큰 누락', { accessToken: 'a1', loginState: state }],
-    ['빈 토큰', { ...signIn, refreshToken: '' }],
-    ['음수 수명', { ...signIn, expiresIn: -1 }],
-    ['문자열 수명', { ...signIn, expiresIn: '3600' }],
-    ['확인 값 누락', tokens],
-    ['빈 확인 값', { ...tokens, loginState: '' }],
+    ['빈 코드', { ...codeSignIn, code: '' }],
+    ['너무 긴 코드', { ...codeSignIn, code: 'c'.repeat(257) }],
+    ['확인 값 누락', { code: 'c1' }],
+    ['빈 확인 값', { ...codeSignIn, loginState: '' }],
   ])('%s이면 400이고 세션 쿠키를 설정하지 않는다', async (_name, body) => {
     const response = await postSession(body);
 
@@ -196,7 +184,7 @@ describe('POST /bff/session', () => {
     const response = await POST(
       bffRequest('/bff/session', {
         method: 'POST',
-        body: signIn,
+        body: codeSignIn,
         cookies: { [LOGIN_STATE]: state },
         origin: 'https://evil.example',
       }),

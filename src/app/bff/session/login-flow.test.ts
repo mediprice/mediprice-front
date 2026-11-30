@@ -1,11 +1,11 @@
 import { QueryClient } from '@tanstack/react-query';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { NextRequest } from 'next/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { completeOAuthCallback } from '@/features/auth/session';
 import { bffRequest } from '@/test/request';
-import { server } from '@/test/server';
+import { API, server } from '@/test/server';
 
 import { GET as startLogin } from './login/route';
 import { POST as createSession } from './route';
@@ -38,9 +38,7 @@ function cookieJar() {
 function backendCallbackHash(loginLocation: string) {
   const state = new URL(loginLocation).searchParams.get('login_state') ?? '';
   return `#${new URLSearchParams({
-    accessToken: 'access-1',
-    refreshToken: 'refresh-1',
-    expiresIn: '3600',
+    code: 'code-1',
     loginState: state,
     returnTo: '/my',
   })}`;
@@ -48,6 +46,13 @@ function backendCallbackHash(loginLocation: string) {
 
 function routeSessionTo(jar: ReturnType<typeof cookieJar>) {
   server.use(
+    http.post(`${API}/api/auth/exchange`, () =>
+      HttpResponse.json({
+        accessToken: 'access-1',
+        refreshToken: 'refresh-1',
+        expiresIn: 3600,
+      }),
+    ),
     http.post(`${APP}/bff/session`, async ({ request }) => {
       const response = await createSession(
         new NextRequest(request.url, {

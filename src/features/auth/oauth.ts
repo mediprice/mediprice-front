@@ -34,20 +34,12 @@ export function loginUrl({
   return url.href;
 }
 
-type CallbackTokens = {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-};
-
-/** BFF가 백엔드에서 토큰으로 바꿀 일회용 로그인 코드, 또는 예전 형식의 토큰. */
-type CallbackCredential = { code: string } | CallbackTokens;
-
 /** returnTo는 백엔드가 fragment로 돌려준 경로를 다시 검증한 값이다. 없거나 안전하지 않으면 null이다. */
 export type CallbackResult =
   | {
       ok: true;
-      credential: CallbackCredential;
+      /** BFF가 백엔드에서 토큰으로 바꿀 일회용 로그인 코드. */
+      credential: { code: string };
       loginState: string;
       returnTo: string | null;
     }
@@ -62,27 +54,10 @@ export function parseOAuthCallbackHash(hash: string): CallbackResult {
   if (error) return { ok: false, code: error, returnTo };
 
   const code = params.get('code');
-  const credential = code ? { code } : parseLegacyTokens(params);
-  if ('error' in credential)
-    return { ok: false, code: credential.error, returnTo };
+  if (!code) return { ok: false, code: 'MISSING_CODE', returnTo };
 
   const loginState = params.get('loginState');
   if (!loginState) return { ok: false, code: 'MISSING_LOGIN_STATE', returnTo };
 
-  return { ok: true, credential, loginState, returnTo };
-}
-
-/** 백엔드 #40 배포 후 토큰 fragment 처리 제거. */
-function parseLegacyTokens(
-  params: URLSearchParams,
-): CallbackTokens | { error: string } {
-  const accessToken = params.get('accessToken');
-  const refreshToken = params.get('refreshToken');
-  if (!accessToken || !refreshToken) return { error: 'MISSING_TOKENS' };
-
-  const expiresIn = Number(params.get('expiresIn'));
-  if (!Number.isInteger(expiresIn) || expiresIn <= 0) {
-    return { error: 'INVALID_EXPIRES_IN' };
-  }
-  return { accessToken, refreshToken, expiresIn };
+  return { ok: true, credential: { code }, loginState, returnTo };
 }

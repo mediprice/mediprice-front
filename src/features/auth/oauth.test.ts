@@ -72,14 +72,6 @@ describe('parseOAuthCallbackHash', () => {
     });
   });
 
-  it('코드와 토큰이 함께 오면 코드만 쓴다', () => {
-    expect(
-      parseOAuthCallbackHash(
-        '#code=c-1&accessToken=a&refreshToken=r&expiresIn=60&loginState=s',
-      ),
-    ).toMatchObject({ ok: true, credential: { code: 'c-1' } });
-  });
-
   it('코드에 로그인 요청 확인 값이 없으면 MISSING_LOGIN_STATE다', () => {
     expect(parseOAuthCallbackHash('#code=c-1')).toEqual({
       ok: false,
@@ -88,29 +80,10 @@ describe('parseOAuthCallbackHash', () => {
     });
   });
 
-  it('예전 형식의 토큰을 읽는다', () => {
-    expect(
-      parseOAuthCallbackHash(
-        '#accessToken=a.b.c&refreshToken=r%2B1&expiresIn=3600&loginState=s-1',
-      ),
-    ).toEqual({
-      ok: true,
-      credential: {
-        accessToken: 'a.b.c',
-        refreshToken: 'r+1',
-        expiresIn: 3600,
-      },
-      loginState: 's-1',
-      returnTo: null,
-    });
-  });
-
   it('# 없이도 읽는다', () => {
-    expect(
-      parseOAuthCallbackHash(
-        'accessToken=a&refreshToken=r&expiresIn=60&loginState=s',
-      ),
-    ).toMatchObject({ ok: true });
+    expect(parseOAuthCallbackHash('code=c-1&loginState=s')).toMatchObject({
+      ok: true,
+    });
   });
 
   it('백엔드가 보낸 에러 코드를 돌려준다', () => {
@@ -124,41 +97,24 @@ describe('parseOAuthCallbackHash', () => {
   it.each([
     ['빈 값', ''],
     ['# 만', '#'],
-    ['Access 누락', '#refreshToken=r&expiresIn=60'],
-    ['Refresh 누락', '#accessToken=a&expiresIn=60'],
-    ['빈 토큰', '#accessToken=&refreshToken=r&expiresIn=60'],
-  ])('%s이면 MISSING_TOKENS다', (_name, hash) => {
+    ['빈 코드', '#code=&loginState=s'],
+    [
+      '예전 형식의 토큰',
+      '#accessToken=a&refreshToken=r&expiresIn=60&loginState=s',
+    ],
+  ])('%s이면 MISSING_CODE다', (_name, hash) => {
     expect(parseOAuthCallbackHash(hash)).toEqual({
       ok: false,
-      code: 'MISSING_TOKENS',
+      code: 'MISSING_CODE',
       returnTo: null,
     });
   });
-
-  it('로그인 요청 확인 값이 없으면 MISSING_LOGIN_STATE다', () => {
-    expect(
-      parseOAuthCallbackHash('#accessToken=a&refreshToken=r&expiresIn=60'),
-    ).toEqual({ ok: false, code: 'MISSING_LOGIN_STATE', returnTo: null });
-  });
-
-  it.each(['', 'abc', '-1', '0', '1.5'])(
-    '수명이 "%s"이면 INVALID_EXPIRES_IN이다',
-    (expiresIn) => {
-      expect(
-        parseOAuthCallbackHash(
-          `#accessToken=a&refreshToken=r&expiresIn=${expiresIn}`,
-        ),
-      ).toEqual({ ok: false, code: 'INVALID_EXPIRES_IN', returnTo: null });
-    },
-  );
 
   it('성공과 실패 모두 돌아올 경로를 읽는다', () => {
     const returnTo = encodeURIComponent('/items/A?region=seoul');
 
     expect(
-      parseOAuthCallbackHash(
-        `#accessToken=a&refreshToken=r&expiresIn=60&loginState=s&returnTo=${returnTo}`,
-      ),
+      parseOAuthCallbackHash(`#code=c&loginState=s&returnTo=${returnTo}`),
     ).toMatchObject({ ok: true, returnTo: '/items/A?region=seoul' });
     expect(
       parseOAuthCallbackHash(`#error=access_denied&returnTo=${returnTo}`),
@@ -176,9 +132,7 @@ describe('parseOAuthCallbackHash', () => {
     '%2Foauth%2Fcallback',
   ])('안전하지 않은 돌아올 경로(%s)는 버린다', (returnTo) => {
     expect(
-      parseOAuthCallbackHash(
-        `#accessToken=a&refreshToken=r&expiresIn=60&loginState=s&returnTo=${returnTo}`,
-      ),
+      parseOAuthCallbackHash(`#code=c&loginState=s&returnTo=${returnTo}`),
     ).toMatchObject({ ok: true, returnTo: null });
   });
 });

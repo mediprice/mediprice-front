@@ -144,7 +144,7 @@ describe('describeCallbackError', () => {
     ['OAUTH2_EMAIL_NOT_VERIFIED', 'oauthEmailNotVerified'],
     ['OAUTH2_EMAIL_ALREADY_REGISTERED', 'oauthEmailAlreadyRegistered'],
     ['OAUTH2_LOGIN_FAILED', 'loginFailed'],
-    ['MISSING_TOKENS', 'loginFailed'],
+    ['MISSING_CODE', 'loginFailed'],
     ['MISSING_LOGIN_STATE', 'loginFailed'],
     ['LOGIN_STATE_MISMATCH', 'loginFailed'],
     ['NETWORK_ERROR', 'network'],
