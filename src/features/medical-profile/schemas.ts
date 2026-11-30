@@ -76,14 +76,9 @@ function toGender(value: string | null): Gender {
   return value === 'MALE' || value === 'FEMALE' ? value : '';
 }
 
-/**
- * 지금 문서 버전에 동의해 저장한 프로필인지. 동의 기록 없이 저장된 예전 프로필(null)이나 이전 버전이면 다시 묻는다.
- * 동의 값을 모르는 예전 백엔드(undefined)는 저장한 프로필이 있으면 동의한 것으로 본다(저장 화면에서 동의를 받았다).
- */
+/** 지금 문서 버전에 동의해 저장한 프로필인지. 동의 기록 없이 저장된 예전 프로필(null)이나 이전 버전이면 다시 묻는다. */
 export function hasCurrentConsent(profile: MedicalProfile | null) {
-  if (!profile) return false;
-  if (profile.consentVersion === undefined) return true;
-  return profile.consentVersion === MEDICAL_CONSENT_VERSION;
+  return profile?.consentVersion === MEDICAL_CONSENT_VERSION;
 }
 
 /** 지금 버전에 동의해 저장한 프로필이면 동의 칸을 채워 둔다. */

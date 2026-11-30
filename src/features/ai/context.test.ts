@@ -87,6 +87,8 @@ describe('profileLoadState', () => {
     allergies: '페니실린',
     note: null,
     updatedAt: '2026-11-01T00:00:00Z',
+    consentVersion: null,
+    consentedAt: null,
   };
 
   it('프로필이 없으면 none이다', () => {

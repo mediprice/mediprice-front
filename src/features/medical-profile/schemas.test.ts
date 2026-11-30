@@ -87,6 +87,7 @@ describe('toMedicalProfileForm', () => {
   });
 
   it('이전 버전에 동의했거나 동의 기록이 없는 프로필은 다시 동의를 받는다', () => {
+    expect(hasCurrentConsent(null)).toBe(false);
     const base: MedicalProfile = {
       birthYear: null,
       gender: null,
@@ -95,6 +96,8 @@ describe('toMedicalProfileForm', () => {
       allergies: null,
       note: null,
       updatedAt: '2026-10-12T01:00:00Z',
+      consentVersion: null,
+      consentedAt: null,
     };
 
     expect(
@@ -113,21 +116,6 @@ describe('toMedicalProfileForm', () => {
     ).toBe(true);
   });
 
-  it('동의 값을 모르는 예전 백엔드의 프로필은 저장돼 있으면 동의한 것으로 본다', () => {
-    expect(hasCurrentConsent(null)).toBe(false);
-    expect(
-      hasCurrentConsent({
-        birthYear: null,
-        gender: null,
-        chronicConditions: null,
-        medications: null,
-        allergies: null,
-        note: null,
-        updatedAt: '2026-10-12T01:00:00Z',
-      }),
-    ).toBe(true);
-  });
-
   it('저장한 프로필은 동의한 상태로 채우고 모르는 성별 값은 비운다', () => {
     const profile: MedicalProfile = {
       birthYear: 1990,
@@ -137,6 +125,8 @@ describe('toMedicalProfileForm', () => {
       allergies: null,
       note: null,
       updatedAt: '2026-10-12T01:00:00Z',
+      consentVersion: MEDICAL_CONSENT_VERSION,
+      consentedAt: '2026-11-19T01:00:00Z',
     };
 
     expect(toMedicalProfileForm(profile)).toMatchObject({

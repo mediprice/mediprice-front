@@ -46,6 +46,8 @@ const profile: MedicalProfile = {
   allergies: '페니실린',
   note: null,
   updatedAt: '2026-10-12T01:00:00Z',
+  consentVersion: '2026-11-29',
+  consentedAt: '2026-11-29T01:00:00Z',
 };
 
 const error = (status: number, code: string) =>
