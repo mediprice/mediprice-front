@@ -31,6 +31,7 @@ import { useLocationAccess } from '@/features/map/use-location-access';
 import { useLocationConsent } from '@/features/map/use-location-consent';
 
 import type { CenterSource } from './base-caption';
+import { searchAfterLocationLoss, visiblePosition } from './location-loss';
 
 /** deferred: 현재 위치를 쓰지 않고 지역 중심(서울시청 등)을 보고 있다. "내 위치 사용"으로 이어 간다. */
 export type LocationNotice = 'denied' | 'unavailable' | 'outside' | 'deferred';
@@ -58,6 +59,9 @@ export function useMapSearch(initial: MapParams) {
     locationUsageMutations.record(queryClient),
   );
   const access = useLocationAccess();
+  /** 동의 현황을 다시 받는 동안(null)에도 마지막으로 안 값. 그동안 내 위치가 깜빡이지 않게 한다. */
+  const [knownAccess, setKnownAccess] = useState(access);
+  if (access !== null && access !== knownAccess) setKnownAccess(access);
   const geo = useGeolocation();
   const consent = useLocationConsent({
     onAgreed: () => void locate(),
@@ -83,6 +87,17 @@ export function useMapSearch(initial: MapParams) {
         setNotice(step === 'denied' ? 'denied' : 'deferred');
       }
     }
+  }
+
+  const afterLoss = searchAfterLocationLoss({
+    access: knownAccess,
+    source,
+    search,
+    fallback: regionCenter(initial.region),
+  });
+  if (afterLoss) {
+    setSearch(afterLoss.search);
+    setSource(afterLoss.source);
   }
 
   function moveTo(center: LatLng, nextSource: CenterSource) {
@@ -169,8 +184,10 @@ export function useMapSearch(initial: MapParams) {
     radius,
     notice,
     dismissNotice: () => setNotice(null),
-    userPosition:
+    userPosition: visiblePosition(
+      knownAccess,
       geo.location.status === 'located' ? geo.location.position : null,
+    ),
     isLocating: geo.location.status === 'locating',
     /** 로그인·동의 상태를 확인하는 동안은 "내 위치 사용"을 눌러도 할 일을 정할 수 없어 불러오는 중으로 보인다. */
     isCheckingAccess: access === null,
