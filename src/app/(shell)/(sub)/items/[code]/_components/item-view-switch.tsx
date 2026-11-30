@@ -38,7 +38,6 @@ export function ItemViewSwitch({
         : location.status === 'locating'
           ? 'pending'
           : location.status,
-    consentRevoked: false,
   });
 
   if (view === 'nearby' && location.position && !prefersRegional) {

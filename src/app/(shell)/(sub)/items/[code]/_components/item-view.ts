@@ -6,12 +6,9 @@ export type ItemView = 'nearby' | 'regional' | 'waiting';
 export function resolveItemView(input: {
   access: LocationAccess | null;
   geo: 'located' | 'denied' | 'unavailable' | 'outside' | 'pending' | 'idle';
-  consentRevoked: boolean;
 }): ItemView {
-  const { access, geo, consentRevoked } = input;
-  if (consentRevoked || access === 'signedOut' || access === 'needsConsent') {
-    return 'regional';
-  }
+  const { access, geo } = input;
+  if (access === 'signedOut' || access === 'needsConsent') return 'regional';
   if (geo === 'located') return access === 'ready' ? 'nearby' : 'waiting';
   if (geo === 'pending' || access === null) return 'waiting';
   return 'regional';
