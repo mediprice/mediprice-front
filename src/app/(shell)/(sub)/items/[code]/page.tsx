@@ -4,7 +4,10 @@ import { getTranslations } from 'next-intl/server';
 
 import { PageContainer } from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
+import { env } from '@/env';
+import { formatItemPath } from '@/features/npay/item-name';
 import { parsePriceFilters } from '@/features/npay/price-filters';
+import { breadcrumbJsonLd, JsonLd } from '@/features/seo/json-ld';
 import { ClientMessages } from '@/i18n/client-messages';
 import { fetchSiteStats } from '@/server/api/home-data';
 
@@ -50,10 +53,12 @@ export default async function ItemPricePage({
 }: PageProps<'/items/[code]'>) {
   const { code } = await params;
   const filters = parsePriceFilters(await searchParams);
-  const [state, t, stats] = await Promise.all([
+  const [state, t, stats, item, tMeta] = await Promise.all([
     prefetchItemPage(code, filters),
     getTranslations('items'),
     fetchSiteStats(),
+    loadItem(code),
+    getTranslations('metadata'),
   ]);
 
   return (
@@ -68,6 +73,19 @@ export default async function ItemPricePage({
         'common.sheet',
       ]}
     >
+      {item && (
+        <JsonLd
+          graph={[
+            breadcrumbJsonLd([
+              { name: tMeta('title'), url: env.NEXT_PUBLIC_SITE_URL },
+              {
+                name: formatItemPath(item.name, item.mdivName),
+                url: `${env.NEXT_PUBLIC_SITE_URL}/items/${encodeURIComponent(code)}`,
+              },
+            ]),
+          ]}
+        />
+      )}
       <SubTopBar title={t('topBar.title')} backHref="/" />
       <HydrationBoundary state={state}>
         <ItemGate code={code}>
