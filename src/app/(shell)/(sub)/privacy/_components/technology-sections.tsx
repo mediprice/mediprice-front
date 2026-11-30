@@ -41,7 +41,6 @@ export function TechnologySections() {
             t(`cookies.${cookie.key}Period`),
           ])}
         />
-        {t.rich('cookies.analytics', legalRichTags)}
         {t.rich('cookies.storage', legalRichTags)}
       </LegalSection>
       <LegalSection id="location" title={t('location.title')}>

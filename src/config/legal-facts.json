@@ -72,13 +72,6 @@
       "contact": null,
       "countries": null,
       "retention": null
-    },
-    {
-      "task": "webAnalytics",
-      "company": "Cloudflare, Inc.",
-      "contact": "dpo@cloudflare.com",
-      "countries": null,
-      "retention": null
     }
   ],
   "thirdParties": []

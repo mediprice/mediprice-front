@@ -40,7 +40,6 @@ const PROCESSOR_TASKS = [
   'apiHosting',
   'llmGateway',
   'llmModel',
-  'webAnalytics',
 ] as const;
 
 const text = z.string().check(z.trim(), z.minLength(1));
