@@ -1,7 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { SESSION_PROBE_HEADER, SESSION_PROBE_VERSION } from '@/lib/api/paths';
 import {
   clearSessionCookies,
   readTokens,
@@ -11,8 +10,6 @@ import {
   clearLoginStateCookie,
   matchesLoginState,
 } from '@/server/bff/login-state';
-import { refreshSessionOnce } from '@/server/bff/refresh-coalescer';
-import { refreshResponse } from '@/server/bff/refresh-session';
 import { errorResponse, forbidden, jsonNoStore } from '@/server/bff/responses';
 import { revokeSession } from '@/server/bff/revoke-session';
 import { readSessionUser } from '@/server/bff/session-user';
@@ -67,13 +64,7 @@ export async function GET(request: NextRequest) {
     );
   }
   if (!refreshToken) return jsonNoStore({ authenticated: false });
-  if (request.headers.get(SESSION_PROBE_HEADER) === SESSION_PROBE_VERSION) {
-    return jsonNoStore({ authenticated: false, refreshable: true });
-  }
-
-  /** 배포 전 JS를 띄워 둔 탭 호환. 이 PR이 운영에 나간 다음 릴리스에서 이 분기와 표시 헤더 검사를 지운다. */
-  const result = await refreshSessionOnce(refreshToken, request.headers);
-  return refreshResponse(result, () => jsonNoStore({ authenticated: false }));
+  return jsonNoStore({ authenticated: false, refreshable: true });
 }
 
 /** 백엔드 폐기에 실패해도 이 브라우저의 쿠키는 지운다. */
