@@ -29,6 +29,7 @@ import { comparableBand } from '@/features/npay/average-verdict';
 import { formatItemPath } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
 import { DEFAULT_REGION, sidoCodesOf } from '@/features/regions/service-region';
+import { ShareButton } from '@/features/share/share-button';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
 import { timeoutSignal } from '@/lib/timeout-signal';
@@ -37,7 +38,6 @@ import { cn } from '@/lib/utils';
 import { BasketSyncNotice } from './basket-sync-notice';
 import { CompareEmpty } from './compare-empty';
 import { CompareHeader } from './compare-header';
-import { CompareShare } from './compare-share';
 import { CompareSkeleton } from './compare-skeleton';
 import { CompareTable } from './compare-table';
 import { MixedItemsNotice } from './mixed-items-notice';
@@ -299,7 +299,7 @@ export function CompareView({
           id={headingId}
           title={t('page.sectionTitle')}
           description={t('page.notice')}
-          action={<CompareShare title={documentTitle} />}
+          action={<ShareButton dropParams={['dropped']} />}
         />
         <BasketSyncNotice
           hospitals={hospitals.map((hospital) => ({

@@ -21,6 +21,7 @@ import {
   toTelHref,
 } from '@/features/hospitals/detail-links';
 import { formatLocation } from '@/features/regions/format-location';
+import { ShareButton } from '@/features/share/share-button';
 import type { components } from '@/lib/api/schema';
 import { cn } from '@/lib/utils';
 
@@ -93,7 +94,7 @@ export function HospitalHeader<T extends string>({
         <h1
           className={cn(
             'min-w-0 text-hero text-balance wrap-break-word break-keep @5xl:col-start-1',
-            titleInSheet && 'max-lg:hidden',
+            titleInSheet && 'max-lg:sr-only',
           )}
         >
           {hospital.name}
@@ -163,6 +164,7 @@ export function HospitalHeader<T extends string>({
             name={hospital.name}
             itemCode={itemCode}
           />
+          <ShareButton />
         </div>
       </PageContainer>
     </div>
@@ -180,9 +182,13 @@ export function HospitalSheetTitle({ hospital }: { hospital: Hospital }) {
           {region && <span>{region}</span>}
         </p>
       )}
-      <h1 className="min-w-0 text-title text-balance wrap-break-word break-keep">
+      {/** 이름의 제목(h1)은 HospitalHeader가 가진다. 여기는 보이는 사본이라 낭독기에는 숨긴다. */}
+      <p
+        aria-hidden="true"
+        className="min-w-0 text-title text-balance wrap-break-word break-keep"
+      >
         {hospital.name}
-      </h1>
+      </p>
     </div>
   );
 }

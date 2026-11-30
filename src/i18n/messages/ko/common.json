@@ -92,5 +92,10 @@
   "sheet": {
     "expand": "위로 펼치기",
     "collapse": "접고 지도 보기"
+  },
+  "share": {
+    "label": "링크 공유",
+    "copied": "링크 복사됨",
+    "copiedAnnounce": "링크를 복사했어요"
   }
 }
