@@ -20,7 +20,11 @@ export async function listItemCodes(
     unwrap(
       client.GET('/api/npay-items', {
         params: {
-          query: { condition: {}, pageQuery: { page, size: PAGE_SIZE } },
+          query: {
+            condition: {},
+            priceCondition: {},
+            pageQuery: { page, size: PAGE_SIZE },
+          },
         },
       }),
     );

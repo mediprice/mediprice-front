@@ -38,6 +38,7 @@ function review(overrides: Partial<Review> = {}): Review {
     status: 'ACTIVE',
     createdAt: '2026-10-02T01:00:00Z',
     updatedAt: '2026-10-02T01:00:00Z',
+    temporaryMeasure: null,
     ...overrides,
   };
 }

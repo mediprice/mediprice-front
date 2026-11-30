@@ -21,7 +21,7 @@ describe('createPublicApi', () => {
       api.GET('/api/npay-items/{npayCode}/price-summary', {
         params: {
           path: { npayCode: 'MX1220000' },
-          query: { condition: { sidoCode: '110000' } },
+          query: { condition: { sidoCode: ['110000'] } },
         },
       }),
     );

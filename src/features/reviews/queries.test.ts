@@ -92,6 +92,7 @@ describe('findCachedHospitalReview', () => {
     status: 'ACTIVE',
     createdAt: '2026-11-01T01:00:00Z',
     updatedAt: '2026-11-01T01:00:00Z',
+    temporaryMeasure: null,
   });
   const pages = (...ids: number[]) => ({
     pages: [{ ...emptyPage(0, 1), content: ids.map(review) }],

@@ -69,7 +69,7 @@ export const npayQueries = {
       queryKey: npayKeys.summaryIn(code, sidoCodes),
       queryFn: async () => {
         const conditions = sidoCodes.length
-          ? sidoCodes.map((sidoCode) => ({ sidoCode }))
+          ? sidoCodes.map((sidoCode) => ({ sidoCode: [sidoCode] }))
           : [{}];
         const summaries = await Promise.all(
           conditions.map((condition) =>

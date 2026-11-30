@@ -97,7 +97,7 @@ export function toPriceConditions(
   if (sidoCodes.length === 0) {
     return Object.keys(extra).length > 0 ? [extra] : [];
   }
-  return sidoCodes.map((sidoCode) => ({ sidoCode, ...extra }));
+  return sidoCodes.map((sidoCode) => ({ sidoCode: [sidoCode], ...extra }));
 }
 
 /** 정렬을 뺀 조건(지역·시군구·종별) 수. 필터 버튼의 숫자에 쓴다. */

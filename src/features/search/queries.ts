@@ -46,7 +46,9 @@ export type ItemSearchParams = {
 };
 
 /** hasPrice는 그 지역에 공개 가격이 있는지다. */
-export type ItemResult = Schemas['NpayItemResponse'] & { hasPrice: boolean };
+export type ItemResult = Omit<Schemas['NpayItemResponse'], 'priceSummary'> & {
+  hasPrice: boolean;
+};
 
 export type HospitalSearchParams = {
   keyword: string;
@@ -195,7 +197,7 @@ export const searchQueries = {
                   query: {
                     condition: {
                       keyword: params.keyword,
-                      sidoCode: params.sidoCodes[stream],
+                      sidoCode: params.sidoCodes.slice(stream, stream + 1),
                     },
                     pageQuery: { page, size: HOSPITAL_PAGE_SIZE },
                   },
