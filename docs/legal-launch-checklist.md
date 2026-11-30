@@ -32,3 +32,18 @@
   - 변경 이력 표(`closing-sections.tsx`)에 줄을 더할 시행일.
   - 나이대·알레르기가 외부 언어 모델 제공자에게 가는 것이 기존 국외 이전 고지(AI 찾기 입력)로 충분한지. AI 찾기 안내 문구에 이 항목을 더하면 `AI_NOTICE_VERSION`을 올린다.
   - 위치를 AI 찾기에도 쓰는 것을 기존 위치 동의 범위로 볼지(설계에서는 같은 목적으로 보고 위치 약관 버전을 올리지 않았다).
+
+## 2026-11-30 Cloudflare 웹 분석 고지 (운영자 확인 필요)
+
+도메인 앞단의 Cloudflare가 웹 분석 스크립트를 넣으므로(`src/config/security-headers.ts`) 처리방침 1·6·7·13항에 더했다. `processors`의 `webAnalytics`가 위탁·국외 이전 표에 나온다. 문구는 Cloudflare 공식 문서에 적힌 사실만 썼다.
+
+- 출처
+  - 수집하지 않는 것·목적: <https://developers.cloudflare.com/web-analytics/about/>, <https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/>
+  - 항목(국가·경로·referrer·기기·브라우저·OS): <https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/>
+  - 쿼리 문자열 미기록, 전송 시점, 원본 7일 보관: <https://developers.cloudflare.com/web-analytics/faq/>
+  - 쿠키·localStorage·핑거프린팅을 쓰지 않음: <https://blog.cloudflare.com/free-privacy-first-analytics-for-a-better-web/>
+  - 회사·연락처, 고객 사이트 이용자의 IP 주소 처리: <https://www.cloudflare.com/privacypolicy/> (End Users, 19. Contact)
+- **결정할 것**
+  - `countries`: Cloudflare 문서는 웹 분석 데이터를 어느 나라에 두는지 밝히지 않는다. 본사는 미국이다. 운영자가 정한다.
+  - `retention`: 문서에는 "샘플링하지 않은 원본은 7일 보관, 그 뒤 약 10%로 집계"와 "최근 6개월 조회 가능"만 있고 삭제 시점이 없다. 운영자가 정한다.
+  - `PRIVACY` 버전을 올릴지와 변경 이력 표의 시행일. 지금은 올리지 않았다(11-29 변경과 같은 판단).

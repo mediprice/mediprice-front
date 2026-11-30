@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { messages } from '@/i18n/messages/ko';
+
 import { aiProfileSent, LEGAL_DOCUMENT_VERSIONS, LEGAL_FACTS } from './legal';
 
 describe('의료 프로필 동의 버전', () => {
@@ -19,6 +21,21 @@ describe('aiProfileSent', () => {
   it('지금 사실 값은 불러오기를 누른 대화에만 보낸다(onLoad)', () => {
     expect(aiProfileSent(LEGAL_FACTS.ai.medicalProfileSentToProvider)).toBe(
       'onLoad',
+    );
+  });
+});
+
+describe('Cloudflare 웹 분석 고지', () => {
+  it('처리 위탁·국외 이전 업체로 Cloudflare, Inc.를 둔다', () => {
+    expect(
+      LEGAL_FACTS.processors.find(({ task }) => task === 'webAnalytics'),
+    ).toMatchObject({ company: 'Cloudflare, Inc.' });
+  });
+
+  it('쿠키 항목이 외부 분석 도구를 쓰지 않는다고 말하지 않는다', () => {
+    expect(messages.legal.privacy.cookies.body).not.toContain('분석');
+    expect(messages.legal.privacy.cookies.analytics).toContain(
+      'Cloudflare 웹 분석',
     );
   });
 });
