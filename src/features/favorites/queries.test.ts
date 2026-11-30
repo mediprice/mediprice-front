@@ -268,6 +268,35 @@ describe('favoriteMutations.toggle', () => {
     expect(client.getQueryState(favoriteKeys.list())?.isInvalidated).toBe(true);
   });
 
+  it('해제 뒤 바로 되돌리면 해제 요청이 끝난 다음에 찜 요청을 보낸다', async () => {
+    const client = newClient();
+    client.setQueryData(favoriteKeys.list(), [favorite('A')]);
+    const events: string[] = [];
+    server.use(
+      http.delete(`${BASE}/api/users/me/favorites/A`, async () => {
+        events.push('delete:start');
+        await delay(30);
+        events.push('delete:end');
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.post(`${BASE}/api/users/me/favorites/A`, () => {
+        events.push('post');
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get(`${BASE}/api/users/me/favorites`, () =>
+        HttpResponse.json(page([favorite('A')], 0, 1)),
+      ),
+    );
+    const remove = new MutationObserver(client, favoriteMutations.toggle());
+    const undo = new MutationObserver(client, favoriteMutations.toggle());
+
+    const removed = remove.mutate({ ykiho: 'A', isFavorite: false });
+    const undone = undo.mutate({ ykiho: 'A', isFavorite: true });
+    await Promise.all([removed, undone]);
+
+    expect(events).toEqual(['delete:start', 'delete:end', 'post']);
+  });
+
   it('목록을 아직 불러오지 않았으면 캐시를 만들지 않고 요청만 보낸다', async () => {
     const client = newClient();
     const post = vi.fn(() => new HttpResponse(null, { status: 204 }));
