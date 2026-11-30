@@ -7,7 +7,6 @@ import type * as ClientModule from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { server } from '@/test/server';
 
-import type * as ApiModule from './api';
 import { searchKeys, searchQueries, totalCount } from './queries';
 
 vi.mock('@/lib/api/client', async (importOriginal) => {
@@ -19,17 +18,6 @@ vi.mock('@/lib/api/client', async (importOriginal) => {
 });
 
 const BASE = 'http://app.test/bff';
-
-vi.mock('./api', async (importOriginal) => {
-  const actual = await importOriginal<typeof ApiModule>();
-  const { createUntypedRequest } = await import('@/lib/api/untyped-request');
-  return {
-    ...actual,
-    searchApi: actual.createSearchApi(
-      createUntypedRequest({ baseUrl: 'http://app.test/bff' }),
-    ),
-  };
-});
 
 /** 백엔드는 withPriceSummary=true면 항목마다 요약을 넣는다(가격이 없으면 빈 요약). */
 function item(

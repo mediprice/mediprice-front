@@ -5,8 +5,6 @@ import { apiClient } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import { unwrap } from '@/lib/api/unwrap';
 
-import { type ItemListPage, searchApi } from './api';
-
 const ITEM_PAGE_SIZE = 10;
 const HOSPITAL_PAGE_SIZE = 20;
 
@@ -35,7 +33,7 @@ type MergedPage<T> = {
   order?: number[];
 };
 
-type ListedItem = ItemListPage['content'][number];
+type ListedItem = Schemas['NpayItemResponse'];
 
 export type ItemSearchParams = {
   keyword?: string;
@@ -142,7 +140,8 @@ export function totalCount(pages: readonly { totals: number[] }[]) {
   return pages[0]?.totals.reduce((sum, total) => sum + total, 0);
 }
 
-const listedPriced = (item: ListedItem) => item.priceSummary.avgPrice != null;
+/** 요약을 함께 달라고 하므로 priceSummary는 늘 온다(가격이 없으면 빈 요약). */
+const listedPriced = (item: ListedItem) => item.priceSummary?.avgPrice != null;
 
 /** 목록 한 페이지를 받고, 함께 온 요약을 상세 화면과 같은 키로 캐시에 넣어 가격 유무를 붙인다. */
 async function loadPage(
@@ -152,13 +151,24 @@ async function loadPage(
 ): Promise<MergedPage<ItemResult>> {
   const page = await fetchMergedPage<ListedItem>(
     (stream, pageIndex) =>
-      searchApi.fetchItems({
-        keyword: params.keyword,
-        categoryCode: params.categoryCodes?.[stream],
-        sidoCodes: params.sidoCodes,
-        page: pageIndex,
-        size: ITEM_PAGE_SIZE,
-      }),
+      unwrap(
+        apiClient.GET('/api/npay-items', {
+          params: {
+            query: {
+              condition: {
+                keyword: params.keyword,
+                categoryCode: params.categoryCodes?.[stream],
+              },
+              priceCondition: {
+                sidoCode: [...params.sidoCodes],
+                withPriceSummary: true,
+                pricedFirst: true,
+              },
+              pageQuery: { page: pageIndex, size: ITEM_PAGE_SIZE },
+            },
+          },
+        }),
+      ),
     Math.max(1, params.categoryCodes?.length ?? 0),
     cursor,
     listedPriced,
@@ -168,9 +178,9 @@ async function loadPage(
     const { queryKey } = npayQueries.summaryIn(item.code, params.sidoCodes);
     /** 상세 화면이 그 뒤에 받은 요약이 있으면 목록의 값으로 덮지 않는다. */
     const cachedAt = client.getQueryState(queryKey)?.dataUpdatedAt ?? 0;
-    if (cachedAt <= listedAt)
+    if (priceSummary && cachedAt <= listedAt)
       client.setQueryData(queryKey, priceSummary, { updatedAt: listedAt });
-    return { ...item, hasPrice: priceSummary.avgPrice != null };
+    return { ...item, hasPrice: priceSummary?.avgPrice != null };
   });
   return { ...page, content };
 }
