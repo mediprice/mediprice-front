@@ -5,18 +5,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
-import {
-  Controller,
-  type DefaultValues,
-  useForm,
-  useWatch,
-} from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { type Review, reviewMutations } from '@/features/reviews/queries';
 import {
   clearReviewDraft,
   readReviewDraft,
+  type ReviewDraft,
   reviewDraftKey,
   writeReviewDraft,
 } from '@/features/reviews/review-draft';
@@ -62,7 +58,7 @@ export function ReviewForm({
   const [restoredDraft, setRestoredDraft] = useState(() =>
     readReviewDraft(draftKey),
   );
-  const [initialValues] = useState<DefaultValues<ReviewFormInput>>(() => ({
+  const [initialValues] = useState<ReviewDraft>(() => ({
     rating: review?.rating,
     content: review?.content ?? '',
     visitedOn: review?.visitedOn ?? '',
@@ -94,13 +90,17 @@ export function ReviewForm({
 
   const draftValues = useWatch({ control });
   useEffect(() => {
-    writeReviewDraft(draftKey, {
-      rating: draftValues.rating,
-      content: draftValues.content ?? '',
-      visitedOn: draftValues.visitedOn ?? '',
-      paidAmount: draftValues.paidAmount ?? '',
-    });
-  }, [draftKey, draftValues]);
+    writeReviewDraft(
+      draftKey,
+      {
+        rating: draftValues.rating,
+        content: draftValues.content ?? '',
+        visitedOn: draftValues.visitedOn ?? '',
+        paidAmount: draftValues.paidAmount ?? '',
+      },
+      initialValues,
+    );
+  }, [draftKey, draftValues, initialValues]);
 
   function discardDraft() {
     clearReviewDraft(draftKey);
