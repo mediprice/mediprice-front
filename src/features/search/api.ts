@@ -16,7 +16,6 @@ const priceSummarySchema = z.object({
 
 const nullableText = z.nullable(z.string());
 
-/** priceSummary 키가 없으면 이전 백엔드다. null(파라미터를 무시한 경우 등)도 요약이 없는 것으로 보고 항목마다 읽는다. */
 const itemPageSchema = z.object({
   content: z.array(
     z.object({
@@ -26,7 +25,7 @@ const itemPageSchema = z.object({
       mdivName: nullableText,
       sdivCode: nullableText,
       sdivName: nullableText,
-      priceSummary: z.optional(z.nullable(priceSummarySchema)),
+      priceSummary: priceSummarySchema,
     }),
   ),
   totalElements: z.number(),
@@ -46,7 +45,7 @@ export type ItemListQuery = {
 
 /**
  * 항목 목록에 지역 가격 요약을 함께 받고 가격 있는 항목을 먼저 받는다(백엔드 #24). 생성 타입에 아직 없어 zod로 검증한다.
- * 배포 후 `pnpm api:generate`를 돌리면 생성 클라이언트로 바꾼다. 이전 백엔드는 모르는 파라미터를 무시하고 예전 응답을 준다.
+ * 배포 후 `pnpm api:generate`를 돌리면 생성 클라이언트로 바꾼다.
  */
 export function createSearchApi(
   request = createUntypedRequest({

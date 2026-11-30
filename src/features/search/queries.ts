@@ -1,9 +1,4 @@
-import {
-  type InfiniteData,
-  infiniteQueryOptions,
-  type QueryClient,
-  queryOptions,
-} from '@tanstack/react-query';
+import { infiniteQueryOptions, type QueryClient } from '@tanstack/react-query';
 
 import { npayQueries } from '@/features/npay/queries';
 import { apiClient } from '@/lib/api/client';
@@ -12,10 +7,7 @@ import { unwrap } from '@/lib/api/unwrap';
 
 import { type ItemListPage, searchApi } from './api';
 
-/** 이전 백엔드는 페이지마다 항목별 가격 요약을 따로 받으므로 작게 나눈다. */
 const ITEM_PAGE_SIZE = 10;
-/** 가격 있는 항목이 나올 때까지 화면이 저절로 더 읽는 페이지 수(useFillPriced). 미리 읽기도 이 수를 넘지 않는다. */
-export const MAX_AUTO_PAGES = 6;
 const HOSPITAL_PAGE_SIZE = 20;
 
 type Schemas = components['schemas'];
@@ -41,8 +33,6 @@ type MergedPage<T> = {
   priced?: boolean[];
   /** 조건을 읽는 순서. priced가 있으면 가격 있는 조건을 먼저 읽는다. 첫 페이지에만 있다. */
   order?: number[];
-  /** 백엔드가 요약을 함께 주고 가격 있는 항목을 먼저 준 페이지다(#24). 이전 백엔드면 false다. */
-  pricedFirst?: boolean;
 };
 
 type ListedItem = ItemListPage['content'][number];
@@ -55,10 +45,8 @@ export type ItemSearchParams = {
   sidoCodes: readonly string[];
 };
 
-/** hasPrice는 그 지역에 공개 가격이 있는지다. 요약 조회가 실패하면 null(모름)이다. */
-export type ItemResult = Schemas['NpayItemResponse'] & {
-  hasPrice: boolean | null;
-};
+/** hasPrice는 그 지역에 공개 가격이 있는지다. */
+export type ItemResult = Schemas['NpayItemResponse'] & { hasPrice: boolean };
 
 export type HospitalSearchParams = {
   keyword: string;
@@ -83,7 +71,7 @@ async function fetchMergedPage<T>(
   fetchPage: FetchStreamPage<T>,
   streamCount: number,
   cursor: StreamCursor,
-  isPriced?: (item: T) => boolean | null,
+  isPriced?: (item: T) => boolean,
 ): Promise<MergedPage<T>> {
   if (cursor.stream !== FIRST_PAGE.stream || cursor.page !== FIRST_PAGE.page) {
     const response = await fetchPage(cursor.stream, cursor.page);
@@ -106,16 +94,13 @@ async function fetchMergedPage<T>(
   };
 }
 
-/** 모든 조건의 첫 페이지 항목마다 가격 유무를 알 때만(목록이 요약을 함께 줌) 조건별로 가격 있는 항목이 있는지 돌려준다. */
+/** 항목 목록이면(가격 유무를 알면) 조건별로 첫 페이지에 가격 있는 항목이 있는지 돌려준다. */
 function pricedStreamsOf<T>(
   responses: readonly PageResponse<T>[],
-  isPriced?: (item: T) => boolean | null,
+  isPriced?: (item: T) => boolean,
 ) {
   if (!isPriced) return undefined;
-  const heads = responses.map((response) => response.content.map(isPriced));
-  if (heads.some((head) => head.some((value) => value === null)))
-    return undefined;
-  return heads.map((head) => head.some(Boolean));
+  return responses.map((response) => response.content.some(isPriced));
 }
 
 /**
@@ -155,113 +140,37 @@ export function totalCount(pages: readonly { totals: number[] }[]) {
   return pages[0]?.totals.reduce((sum, total) => sum + total, 0);
 }
 
-/** 목록이 요약을 함께 줬으면 그 값, 아니면(이전 백엔드) null이다. */
-function listedPriced(item: ListedItem) {
-  return item.priceSummary ? item.priceSummary.avgPrice != null : null;
-}
+const listedPriced = (item: ListedItem) => item.priceSummary.avgPrice != null;
 
-/** 목록 한 페이지(요약 전). 이어 읽기에서 미리 받은 페이지를 다음 페이지 조회가 다시 쓰도록 캐시에 둔다. */
-function itemListPage(params: ItemSearchParams, cursor: StreamCursor) {
-  return queryOptions({
-    queryKey: [...searchKeys.items(params), 'list', cursor] as const,
-    /** 미리 받은 페이지를 이어 읽기가 다시 받지 않게 한다. 목록 전체의 다시 읽기 주기(기본 1분)와 같다. */
-    staleTime: 60 * 1000,
-    queryFn: async (): Promise<MergedPage<ListedItem>> => {
-      const page = await fetchMergedPage<ListedItem>(
-        (stream, pageIndex) =>
-          searchApi.fetchItems({
-            keyword: params.keyword,
-            categoryCode: params.categoryCodes?.[stream],
-            sidoCodes: params.sidoCodes,
-            page: pageIndex,
-            size: ITEM_PAGE_SIZE,
-          }),
-        Math.max(1, params.categoryCodes?.length ?? 0),
-        cursor,
-        listedPriced,
-      );
-      const pricedFirst =
-        page.content.length > 0 &&
-        page.content.every((item) => item.priceSummary != null);
-      return { ...page, pricedFirst };
-    },
-  });
-}
-
-/**
- * 가격 있는 항목을 아직 못 찾았을 때 더 읽어서 찾을 수 있는지. 목록이 가격 있는 항목을 먼저 주면(#24) 가격 있는 조건을 먼저 읽으므로
- * 아직 없다면 어디에도 없다. 이전 백엔드면 알 수 없으므로 늘 그렇다고 본다.
- */
-export function mayFindMorePriced(
-  pages: readonly Pick<MergedPage<unknown>, 'pricedFirst'>[],
-) {
-  return !pages.every((page) => page.pricedFirst);
-}
-
-/** 가격 유무를 붙인다. 목록에 요약이 있으면 상세 화면과 같은 키로 캐시에 넣고, 없으면(이전 백엔드) 항목마다 함께 요청한다. */
-async function withPrices(
-  client: QueryClient,
-  params: ItemSearchParams,
-  page: MergedPage<ListedItem>,
-  listedAt: number,
-): Promise<MergedPage<ItemResult>> {
-  const content = await Promise.all(
-    page.content.map(({ priceSummary, ...item }) => {
-      const summary = npayQueries.summaryIn(item.code, params.sidoCodes);
-      if (priceSummary) {
-        /** 상세 화면이 그 뒤에 받은 요약이 있으면 목록의 값으로 덮지 않는다. */
-        const cachedAt =
-          client.getQueryState(summary.queryKey)?.dataUpdatedAt ?? 0;
-        if (cachedAt <= listedAt)
-          client.setQueryData(summary.queryKey, priceSummary, {
-            updatedAt: listedAt,
-          });
-        return { ...item, hasPrice: priceSummary.avgPrice != null };
-      }
-      return client.ensureQueryData(summary).then(
-        (loaded) => ({ ...item, hasPrice: loaded.avgPrice != null }),
-        () => ({ ...item, hasPrice: null }),
-      );
-    }),
-  );
-  return { ...page, content };
-}
-
-/**
- * 앞 페이지에 가격 있는 항목이 없으면 화면이 다음 페이지를 저절로 읽으므로(useFillPriced),
- * 다음 페이지 목록과 요약을 지금 페이지 요약과 함께 미리 받아 페이지마다 두 번 기다리던 왕복을 한 번으로 줄인다.
- */
-function prefetchFollowing(
-  client: QueryClient,
-  params: ItemSearchParams,
-  page: MergedPage<ListedItem>,
-) {
-  const previous =
-    client.getQueryData<InfiniteData<MergedPage<ItemResult>>>(
-      searchKeys.items(params),
-    )?.pages ?? [];
-  if (previous.length === 0 || previous.length + 1 >= MAX_AUTO_PAGES) return;
-  if (previous.some((p) => p.content.some((item) => item.hasPrice === true)))
-    return;
-  if (!mayFindMorePriced([...previous, page])) return;
-  const next = nextCursor(page, [...previous, page]);
-  if (!next) return;
-  void loadPage(client, params, next).catch(() => undefined);
-}
-
-/** 목록 페이지를 받고(캐시가 있으면 그것을) 가격 유무를 붙인다. onListed는 요약을 기다리기 전에 부른다. */
+/** 목록 한 페이지를 받고, 함께 온 요약을 상세 화면과 같은 키로 캐시에 넣어 가격 유무를 붙인다. */
 async function loadPage(
   client: QueryClient,
   params: ItemSearchParams,
   cursor: StreamCursor,
-  onListed?: typeof prefetchFollowing,
-) {
-  const listOptions = itemListPage(params, cursor);
-  const listed = await client.fetchQuery(listOptions);
-  onListed?.(client, params, listed);
-  const listedAt =
-    client.getQueryState(listOptions.queryKey)?.dataUpdatedAt ?? Date.now();
-  return withPrices(client, params, listed, listedAt);
+): Promise<MergedPage<ItemResult>> {
+  const page = await fetchMergedPage<ListedItem>(
+    (stream, pageIndex) =>
+      searchApi.fetchItems({
+        keyword: params.keyword,
+        categoryCode: params.categoryCodes?.[stream],
+        sidoCodes: params.sidoCodes,
+        page: pageIndex,
+        size: ITEM_PAGE_SIZE,
+      }),
+    Math.max(1, params.categoryCodes?.length ?? 0),
+    cursor,
+    listedPriced,
+  );
+  const listedAt = Date.now();
+  const content = page.content.map(({ priceSummary, ...item }) => {
+    const { queryKey } = npayQueries.summaryIn(item.code, params.sidoCodes);
+    /** 상세 화면이 그 뒤에 받은 요약이 있으면 목록의 값으로 덮지 않는다. */
+    const cachedAt = client.getQueryState(queryKey)?.dataUpdatedAt ?? 0;
+    if (cachedAt <= listedAt)
+      client.setQueryData(queryKey, priceSummary, { updatedAt: listedAt });
+    return { ...item, hasPrice: priceSummary.avgPrice != null };
+  });
+  return { ...page, content };
 }
 
 export const searchQueries = {
@@ -269,8 +178,7 @@ export const searchQueries = {
   items: (params: ItemSearchParams) =>
     infiniteQueryOptions({
       queryKey: searchKeys.items(params),
-      queryFn: ({ pageParam, client }) =>
-        loadPage(client, params, pageParam, prefetchFollowing),
+      queryFn: ({ pageParam, client }) => loadPage(client, params, pageParam),
       initialPageParam: FIRST_PAGE,
       getNextPageParam: nextCursor,
     }),

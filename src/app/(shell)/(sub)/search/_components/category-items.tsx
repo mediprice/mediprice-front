@@ -10,18 +10,13 @@ import {
   type ServiceRegion,
   sidoCodesOf,
 } from '@/features/regions/service-region';
-import {
-  mayFindMorePriced,
-  searchQueries,
-  totalCount,
-} from '@/features/search/queries';
+import { searchQueries, totalCount } from '@/features/search/queries';
 
 import { ItemGroupList } from './item-group-list';
 import { ListSkeleton } from './list-skeleton';
 import { LoadMore } from './load-more';
 import { ResultsError } from './results-error';
 import { ResultsLayout } from './results-layout';
-import { useFillPriced } from './use-fill-priced';
 
 /**
  * 고른 분류의 항목. codes가 없으면(분류 목록을 불러오는 중) 같은 자리에 뼈대만 그린다.
@@ -47,14 +42,6 @@ export function CategoryItems({
   const total = query.data ? totalCount(query.data.pages) : undefined;
   const pages = query.data?.pages.map((page) => page.content) ?? [];
   const items = pages.flat();
-  const { isFilling } = useFillPriced({
-    pages,
-    hasNextPage: query.hasNextPage,
-    canFindMore: query.data ? mayFindMorePriced(query.data.pages) : true,
-    isFetchingNextPage: query.isFetchingNextPage,
-    isError: query.isError,
-    fetchNextPage: query.fetchNextPage,
-  });
 
   return (
     <ResultsLayout aside={query.isPending ? undefined : aside}>
@@ -94,7 +81,7 @@ export function CategoryItems({
           <>
             <ItemGroupList
               pages={pages}
-              isFilling={isFilling}
+
               region={region}
               headingAs="h3"
               omitSharedMajor
