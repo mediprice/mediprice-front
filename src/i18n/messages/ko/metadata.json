@@ -20,5 +20,10 @@
       "items": "공개한 비급여 항목",
       "itemCount": "{count, plural, other {#개}}"
     }
+  },
+  "shortcuts": {
+    "map": "지도에서 병원 찾기",
+    "ai": "AI로 찾기",
+    "search": "진료 항목 검색"
   }
 }

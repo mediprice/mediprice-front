@@ -18,6 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
     applicationName: t('title'),
+    /** iOS 홈 화면에 추가할 때 긴 화면 제목 대신 서비스 이름을 쓴다. */
+    appleWebApp: { title: t('title') },
     title: { default: t('title'), template: t('titleTemplate') },
     description: t('description'),
     openGraph: { type: 'website', siteName: t('title'), locale: 'ko_KR' },
