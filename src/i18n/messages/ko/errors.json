@@ -16,6 +16,7 @@
   "reportNotFound": "신고 내역을 찾을 수 없어요.",
   "historyNotFound": "기록을 찾을 수 없어요.",
   "reviewAlreadyReported": "이미 신고한 후기예요.",
+  "reviewAlreadyExists": "이 병원에는 이미 쓴 후기가 있어요. 쓴 후기를 고쳐 주세요.",
   "reportAlreadyResolved": "이미 처리된 신고예요.",
   "claimUnavailable": "지금은 온라인으로 권리침해 신고를 받을 수 없어요.",
   "claimNoticeOutdated": "개인정보 수집·이용 안내가 바뀌었어요. 새 안내를 확인하고 다시 동의해 주세요.",

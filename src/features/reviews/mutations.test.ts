@@ -6,6 +6,7 @@ import type * as ClientModule from '@/lib/api/client';
 import { server } from '@/test/server';
 
 import {
+  isReviewAlreadyExists,
   type Review,
   reviewKeys,
   reviewMutations,
@@ -108,6 +109,25 @@ describe('reviewMutations.create', () => {
     });
     expect(isStale(client, reviewKeys.hospital('H1', 'latest'))).toBe(true);
     expect(isStale(client, reviewKeys.myList())).toBe(true);
+  });
+
+  it('이 병원에 이미 쓴 후기가 있으면(409 REVIEW_ALREADY_EXISTS) 그 사실을 알 수 있게 실패한다', async () => {
+    server.use(
+      http.post(`${BASE}/api/hospitals/H1/reviews`, () =>
+        errorBody('REVIEW_ALREADY_EXISTS', 409),
+      ),
+    );
+    const client = seededClient();
+
+    const error = await new MutationObserver(
+      client,
+      reviewMutations.create(client, 'H1'),
+    )
+      .mutate({ rating: 4, content: '열 글자가 넘는 후기 내용', ...NO_VISIT })
+      .catch((caught: unknown) => caught);
+
+    expect(isReviewAlreadyExists(error)).toBe(true);
+    expect(isReviewAlreadyExists(new Error('x'))).toBe(false);
   });
 
   it('방문일과 결제 금액을 넣으면 함께 보낸다', async () => {
@@ -333,5 +353,32 @@ describe('reviewQueries.myReview', () => {
     expect(found?.id).toBe(11);
     expect(missing).toBeNull();
     expect(requestedPages).toEqual(['0:100', '1:100', '0:100', '1:100']);
+  });
+});
+
+describe('reviewQueries.myReviewAtHospital', () => {
+  it('내 후기 목록을 넘기며 그 병원의 후기를 찾고, 없으면 null이다', async () => {
+    server.use(
+      http.get(`${BASE}/api/users/me/reviews`, ({ request }) => {
+        const pageNumber = Number(
+          new URL(request.url).searchParams.get('page'),
+        );
+        const ykiho = pageNumber === 0 ? 'H1' : 'H2';
+        return HttpResponse.json(
+          page([review({ id: 10 + pageNumber, ykiho })], pageNumber, 2),
+        );
+      }),
+    );
+    const client = new QueryClient();
+
+    const found = await client.fetchQuery(
+      reviewQueries.myReviewAtHospital('H2'),
+    );
+    const missing = await client.fetchQuery(
+      reviewQueries.myReviewAtHospital('H3'),
+    );
+
+    expect(found?.id).toBe(11);
+    expect(missing).toBeNull();
   });
 });
