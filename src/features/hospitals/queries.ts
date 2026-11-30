@@ -23,6 +23,8 @@ export const hospitalKeys = {
     [...hospitalKeys.detail(ykiho), 'prices', condition] as const,
   itemPrices: (ykiho: string, npayCode: string, itemName: string) =>
     [...hospitalKeys.detail(ykiho), 'item-prices', npayCode, itemName] as const,
+  offerings: (ykiho: string) =>
+    [...hospitalKeys.detail(ykiho), 'offerings'] as const,
   priceHistory: (ykiho: string, condition: PriceHistoryCondition) =>
     [...hospitalKeys.detail(ykiho), 'history', condition] as const,
 };
@@ -47,6 +49,17 @@ function fetchPrices(
 }
 
 export const hospitalQueries = {
+  /** 병원에서 받을 수 있는 항목(항목별 최저·최고가). 페이지 없이 전부 온다. */
+  offerings: (ykiho: string) =>
+    queryOptions({
+      queryKey: hospitalKeys.offerings(ykiho),
+      queryFn: () =>
+        unwrap(
+          apiClient.GET('/api/hospitals/{ykiho}/offerings', {
+            params: { path: { ykiho } },
+          }),
+        ),
+    }),
   detail: (ykiho: string, client: ApiClient = apiClient) =>
     queryOptions({
       queryKey: hospitalKeys.detail(ykiho),

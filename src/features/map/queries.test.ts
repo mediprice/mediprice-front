@@ -52,6 +52,48 @@ const page = (
 });
 
 describe('toNearbyCondition', () => {
+  it('항목 없이 가격 있는 병원만·분야를 고르면 둘 다 싣는다', () => {
+    expect(
+      toNearbyCondition({
+        lat: 37.5,
+        lng: 127,
+        radius: 1000,
+        pricedOnly: true,
+        categoryCodes: ['1070Z'],
+      }),
+    ).toEqual({
+      lat: 37.5,
+      lng: 127,
+      radius: 1000,
+      pricedOnly: true,
+      categoryCodes: ['1070Z'],
+    });
+  });
+
+  it('항목 코드가 있으면 가격 있는 병원만·분야 조건은 빼고 보낸다', () => {
+    expect(
+      toNearbyCondition({
+        lat: 37.5,
+        lng: 127,
+        radius: 1000,
+        npayCode: 'MX1220000',
+        pricedOnly: true,
+        categoryCodes: ['1070Z'],
+      }),
+    ).toEqual({ lat: 37.5, lng: 127, radius: 1000, npayCode: 'MX1220000' });
+  });
+
+  it('빈 분야 목록은 보내지 않는다', () => {
+    expect(
+      toNearbyCondition({
+        lat: 37.5,
+        lng: 127,
+        radius: 1000,
+        categoryCodes: [],
+      }),
+    ).toEqual({ lat: 37.5, lng: 127, radius: 1000 });
+  });
+
   it('지도 중심이 범위 밖이면 경계로 붙이고 반경을 100m~10km로 자른다', () => {
     expect(toNearbyCondition({ lat: 40.1, lng: 133.2, radius: 20000 })).toEqual(
       { lat: 39, lng: 132, radius: 10000 },

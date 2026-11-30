@@ -1,4 +1,4 @@
-import { Heart, Sparkles, UserRound } from 'lucide-react';
+import { Heart, Map as MapIcon, Sparkles, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { NavItem } from '@/components/layout/nav-item';
@@ -20,6 +20,7 @@ export function useNavItems(): NavItem[] {
         />
       ),
     },
+    { href: '/map', label: t('map'), icon: <MapIcon {...icon} /> },
     { href: '/ai', label: t('ai'), icon: <Sparkles {...icon} /> },
     { href: '/favorites', label: t('favorites'), icon: <Heart {...icon} /> },
     { href: '/my', label: t('my'), icon: <UserRound {...icon} /> },

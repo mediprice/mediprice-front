@@ -7,7 +7,7 @@ import { CompareTray } from '@/features/comparison/components/compare-tray';
 export default function SubLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh flex-col max-lg:[&:has([data-sheet-page])>footer]:hidden">
         <main
           id="main"
           tabIndex={-1}

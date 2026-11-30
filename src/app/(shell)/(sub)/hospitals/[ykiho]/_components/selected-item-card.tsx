@@ -60,6 +60,7 @@ type ItemRow = NonNullable<ItemPrices['rows']>[number];
  * 세부 항목은 낮은 가격부터 3개만 두고 나머지는 펼쳐서 본다.
  */
 export function SelectedItemCard({
+  ykiho: ykihoProp,
   item,
   prices,
   trend,
@@ -71,6 +72,8 @@ export function SelectedItemCard({
   onClear,
   onBackToList,
 }: {
+  /** 병원 상세 밖(지도 탭)에서 쓸 때 병원. 없으면 주소의 병원이다. */
+  ykiho?: string;
   item: string;
   prices: ItemPrices;
   trend: PriceTrendState;
@@ -88,7 +91,8 @@ export function SelectedItemCard({
 }) {
   const t = useTranslations('hospitals.detail.selected');
   const tPrice = useTranslations('common.price');
-  const ykiho = decodeYkiho(useParams<{ ykiho: string }>().ykiho);
+  const params = useParams<{ ykiho?: string }>();
+  const ykiho = ykihoProp ?? decodeYkiho(params.ykiho ?? '');
   const format = useFormatter();
   const listId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -364,7 +368,7 @@ function RegionComparison({
       : DIRECTION_STYLE.incomparable;
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-surface px-4 py-4">
+    <div className="flex flex-col gap-3 border-t border-hairline pt-4">
       <p className="flex items-start gap-2 text-subheading text-balance break-keep">
         <Icon
           aria-hidden="true"
@@ -412,7 +416,7 @@ function RegionComparisonSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col gap-3 rounded-lg bg-surface px-4 py-4"
+      className="flex flex-col gap-3 border-t border-hairline pt-4"
     >
       <Skeleton className="my-0.5 h-6 w-64 max-w-full" />
       <Skeleton className="h-21 w-full" />

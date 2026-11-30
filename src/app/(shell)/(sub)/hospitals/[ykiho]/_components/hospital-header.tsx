@@ -22,6 +22,7 @@ import {
 } from '@/features/hospitals/detail-links';
 import { formatLocation } from '@/features/regions/format-location';
 import type { components } from '@/lib/api/schema';
+import { cn } from '@/lib/utils';
 
 type Hospital = components['schemas']['HospitalDetailResponse'];
 
@@ -35,10 +36,13 @@ const META_LINK =
 export function HospitalHeader<T extends string>({
   hospital,
   itemCrumb,
+  titleInSheet = false,
 }: {
   hospital: Hospital;
   /** 항목에서 들어왔을 때 경로 가운데 칸(항목 이름 → 항목 가격 화면). */
   itemCrumb: { href: Route<T>; name: string } | null;
+  /** 모바일 시트 머리(HospitalSheetTitle)가 이름을 보여 주면 lg 미만에서는 여기서 빼서 두 번 나오지 않게 한다. */
+  titleInSheet?: boolean;
 }) {
   const t = useTranslations('hospitals.detail.header');
   const tNav = useTranslations('nav');
@@ -55,7 +59,13 @@ export function HospitalHeader<T extends string>({
 
   return (
     <div className="@container bg-bg">
-      <PageContainer className="flex flex-col gap-2.5 pt-6 pb-5 lg:pt-4 lg:pb-7 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_auto] @5xl:gap-x-8">
+      <PageContainer
+        className={cn(
+          'flex flex-col gap-2.5 pb-5',
+          titleInSheet ? 'max-lg:pt-1' : 'pt-6',
+          'lg:pt-4 lg:pb-7 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_auto] @5xl:gap-x-8',
+        )}
+      >
         <div className="hidden lg:block @5xl:col-span-2">
           <Breadcrumb>
             <BreadcrumbLink href="/">{tNav('home')}</BreadcrumbLink>
@@ -68,14 +78,24 @@ export function HospitalHeader<T extends string>({
           </Breadcrumb>
         </div>
         {(hospital.className || region) && (
-          <p className="flex flex-wrap items-center gap-2 text-caption-strong text-text-secondary @5xl:col-start-1">
+          <p
+            className={cn(
+              'flex flex-wrap items-center gap-2 text-caption-strong text-text-secondary @5xl:col-start-1',
+              titleInSheet && 'max-lg:hidden',
+            )}
+          >
             {hospital.className && (
               <Tag tone="onBand">{hospital.className}</Tag>
             )}
             {region && <span>{region}</span>}
           </p>
         )}
-        <h1 className="min-w-0 text-hero text-balance wrap-break-word break-keep @5xl:col-start-1">
+        <h1
+          className={cn(
+            'min-w-0 text-hero text-balance wrap-break-word break-keep @5xl:col-start-1',
+            titleInSheet && 'max-lg:hidden',
+          )}
+        >
           {hospital.name}
         </h1>
         {hospital.address && (
@@ -145,6 +165,24 @@ export function HospitalHeader<T extends string>({
           />
         </div>
       </PageContainer>
+    </div>
+  );
+}
+
+/** 모바일 시트의 머리. 숨김 높이에서도 어느 병원인지 보이게 종별·지역과 이름만 둔다. */
+export function HospitalSheetTitle({ hospital }: { hospital: Hospital }) {
+  const region = formatLocation(hospital.sidoName, hospital.sgguName);
+  return (
+    <div className="flex flex-col gap-1 px-page pb-3">
+      {(hospital.className || region) && (
+        <p className="flex flex-wrap items-center gap-2 text-caption-strong text-text-secondary">
+          {hospital.className && <Tag tone="onBand">{hospital.className}</Tag>}
+          {region && <span>{region}</span>}
+        </p>
+      )}
+      <h1 className="min-w-0 text-title text-balance wrap-break-word break-keep">
+        {hospital.name}
+      </h1>
     </div>
   );
 }

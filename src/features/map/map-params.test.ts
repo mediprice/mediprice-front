@@ -10,7 +10,30 @@ describe('parseMapParams', () => {
       center: null,
       radius: 1000,
       back: null,
+      hospital: null,
+      field: null,
     });
+  });
+
+  it('고른 병원(h)과 분야 칩(field)을 읽고 다시 만든다', () => {
+    const params = parseMapParams({ h: 'JDQ4MTg4MSM1MSMk', field: 'physio' });
+    expect(params).toMatchObject({
+      hospital: 'JDQ4MTg4MSM1MSMk',
+      field: 'physio',
+    });
+    expect(buildMapQuery(params)).toBe('h=JDQ4MTg4MSM1MSMk&field=physio');
+  });
+
+  it('모르는 분야와 너무 긴 병원 키는 버린다', () => {
+    expect(
+      parseMapParams({ field: 'unknown', h: 'A'.repeat(201) }),
+    ).toMatchObject({ hospital: null, field: null });
+  });
+
+  it('항목이 있으면 분야 칩은 쓰지 않는다', () => {
+    expect(
+      parseMapParams({ item: 'MX1220000', field: 'physio' }),
+    ).toMatchObject({ field: null });
   });
 
   it('항목이 있으면 기본 반경은 3km다', () => {
@@ -35,6 +58,8 @@ describe('parseMapParams', () => {
       center: { lat: 37.4979, lng: 127.0276 },
       radius: 5000,
       back: null,
+      hospital: null,
+      field: null,
     });
   });
 
@@ -100,6 +125,8 @@ describe('buildMapQuery', () => {
       center: { lat: 37.2893, lng: 127.0535 },
       radius: 10000 as const,
       back: 'region=gyeonggi&sort=price_desc',
+      hospital: 'JDQ4MTg4MSM1MSMk',
+      field: null,
     };
     const search = Object.fromEntries(
       new URLSearchParams(buildMapQuery(params)),

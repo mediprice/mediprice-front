@@ -6,7 +6,11 @@ import { useMemo } from 'react';
 
 import type { MapMarker } from '@/features/map/components/marker-icon';
 import { withExactDistances } from '@/features/map/exact-distance';
-import { mapQueries, type NearbyHospital } from '@/features/map/queries';
+import {
+  mapQueries,
+  type NearbyHospital,
+  type NearbySort,
+} from '@/features/map/queries';
 import { comparableBand } from '@/features/npay/average-verdict';
 import { npayQueries } from '@/features/npay/queries';
 import { DEFAULT_REGION, sidoCodesOf } from '@/features/regions/service-region';
@@ -14,6 +18,8 @@ import { DEFAULT_REGION, sidoCodesOf } from '@/features/regions/service-region';
 import type { MapSearch } from './use-map-search';
 
 const PLACEHOLDER_SEARCH = { lat: 0, lng: 0, radius: 0 };
+/** 지도 탭은 한 번에 가까운 100곳(백엔드 최대)을 핀으로 찍고, 더 있으면 목록에서 이어 받는다. */
+const MAP_TAB_PAGE_SIZE = 100;
 
 /**
  * 주변 병원(페이지를 이어 붙여 중복 제거, 정확한 중심에서 잰 가까운 순)과 지도 마커. 항목이 있으면 마커에 병원별 최저가를 쓴다.
@@ -23,6 +29,14 @@ const PLACEHOLDER_SEARCH = { lat: 0, lng: 0, radius: 0 };
 export function useNearbyResults(
   search: MapSearch | null,
   item: string | null,
+  {
+    categoryCodes = null,
+    sort = 'distance',
+  }: {
+    /** 항목 없이 분야 칩으로 거를 중분류 코드. 없으면 가격 공개 병원 전부다. */
+    categoryCodes?: readonly string[] | null;
+    sort?: NearbySort;
+  } = {},
 ) {
   const tPrice = useTranslations('common.price');
   const regionSummary = useQuery({
@@ -34,10 +48,14 @@ export function useNearbyResults(
       ...(search
         ? { ...search.center, radius: search.radius }
         : PLACEHOLDER_SEARCH),
-      ...(item && {
-        npayCode: item,
-        band: comparableBand(regionSummary.data?.avgPrice),
-      }),
+      size: MAP_TAB_PAGE_SIZE,
+      ...(item
+        ? {
+            npayCode: item,
+            band: comparableBand(regionSummary.data?.avgPrice),
+            sort,
+          }
+        : { pricedOnly: true, ...(categoryCodes && { categoryCodes }) }),
     }),
     enabled: search !== null && (item === null || !regionSummary.isPending),
   });
@@ -51,8 +69,10 @@ export function useNearbyResults(
       seen.add(hospital.ykiho);
       list.push(hospital);
     }
-    return search ? withExactDistances(list, search.center) : list;
-  }, [query.data, search]);
+    return search
+      ? withExactDistances(list, search.center, { keepOrder: sort === 'price' })
+      : list;
+  }, [query.data, search, sort]);
 
   const markers = useMemo<MapMarker[]>(
     () =>
