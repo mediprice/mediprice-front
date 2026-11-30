@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ApiError, isUnsupportedEndpoint } from '@/lib/api/errors';
+import { ApiError } from '@/lib/api/errors';
 import { BFF_BASE } from '@/lib/api/paths';
 import { emitSessionExpired } from '@/lib/api/session-events';
 import { createUntypedRequest } from '@/lib/api/untyped-request';
@@ -64,25 +64,8 @@ function createMedicalProfileApi(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       }),
-    /** 건강 정보 동의를 철회하면 백엔드가 프로필도 함께 지운다. 동의 API가 없는 백엔드에서는 프로필 삭제가 같은 결과다. */
-    withdrawConsent: async () => {
-      try {
-        await request.empty(CONSENT_PATH, { method: 'DELETE' });
-      } catch (error) {
-        if (!isUnsupportedEndpoint(error)) throw error;
-        await request
-          .empty(PROFILE_PATH, { method: 'DELETE' })
-          .catch((fallbackError: unknown) => {
-            if (
-              fallbackError instanceof ApiError &&
-              fallbackError.code === 'MEDICAL_PROFILE_NOT_FOUND'
-            ) {
-              return;
-            }
-            throw fallbackError;
-          });
-      }
-    },
+    /** 건강 정보 동의를 철회하면 백엔드가 프로필도 함께 지운다. */
+    withdrawConsent: () => request.empty(CONSENT_PATH, { method: 'DELETE' }),
   };
 }
 

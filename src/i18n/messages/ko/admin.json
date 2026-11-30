@@ -30,7 +30,6 @@
     "claimsPending": "대기 {count, plural, other {#건}}",
     "claimsOverdue": "기한 지남 {count, plural, other {#건}}",
     "claimsNone": "대기 중인 신고가 없어요",
-    "claimsUnsupported": "아직 서버에서 지원하지 않아요",
     "openClaims": "권리침해 신고 처리하기"
   },
   "batch": {
@@ -170,8 +169,6 @@
     "overdueShow": "기한 지난 신고 보기",
     "listLabel": "권리침해 신고 목록",
     "loadError": "권리침해 신고 목록을 불러오지 못했어요",
-    "unsupportedTitle": "권리침해 신고 기능이 아직 서버에 없어요",
-    "unsupportedDescription": "백엔드에 권리침해 신고 API가 배포되면 여기에 목록이 보여요.",
     "empty": {
       "pending": "대기 중인 권리침해 신고가 없어요",
       "expired": "기한이 지난 신고가 없어요",

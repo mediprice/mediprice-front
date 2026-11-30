@@ -58,14 +58,13 @@ function PendingReportsCard() {
   );
 }
 
-/** 대기와 기한 지남을 함께 보여 준다. 서버에 기능이 없으면(null) 그 사실만 알린다. */
+/** 대기와 기한 지남을 함께 보여 준다. */
 function PendingClaimsCard() {
   const t = useTranslations('admin.overview');
   const tErrors = useTranslations('errors');
   const pending = useQuery(adminClaimQueries.count('PENDING'));
   const overdue = useQuery(adminClaimQueries.count('EXPIRED_PENDING'));
   const error = pending.error ?? overdue.error;
-  const isUnsupported = pending.data === null || overdue.data === null;
   const total = (pending.data ?? 0) + (overdue.data ?? 0);
 
   return (
@@ -87,10 +86,6 @@ function PendingClaimsCard() {
             {tErrors(errorMessageKey(error))}
           </p>
         </div>
-      ) : isUnsupported ? (
-        <p className="text-body text-text-secondary">
-          {t('claimsUnsupported')}
-        </p>
       ) : total === 0 ? (
         <p className="text-title">{t('claimsNone')}</p>
       ) : (
@@ -105,24 +100,22 @@ function PendingClaimsCard() {
           )}
         </div>
       )}
-      {!isUnsupported && (
-        <Button
-          asChild
-          variant={total > 0 ? 'primary' : 'outline'}
-          size="md"
-          className="self-start"
+      <Button
+        asChild
+        variant={total > 0 ? 'primary' : 'outline'}
+        size="md"
+        className="self-start"
+      >
+        <Link
+          href={
+            (overdue.data ?? 0) > 0
+              ? '/admin/claims?status=expired'
+              : '/admin/claims'
+          }
         >
-          <Link
-            href={
-              (overdue.data ?? 0) > 0
-                ? '/admin/claims?status=expired'
-                : '/admin/claims'
-            }
-          >
-            {t('openClaims')}
-          </Link>
-        </Button>
-      )}
+          {t('openClaims')}
+        </Link>
+      </Button>
     </article>
   );
 }

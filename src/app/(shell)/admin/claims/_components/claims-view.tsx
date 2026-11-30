@@ -1,13 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { CircleCheck, CloudOff, TriangleAlert } from 'lucide-react';
+import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useRef, useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import type { AdminClaim, ClaimAction } from '@/features/admin/claim-api';
 import {
@@ -20,7 +19,6 @@ import { AdminPageTitle } from '@/features/admin/components/admin-page-title';
 import { ClaimDetailDialog } from '@/features/admin/components/claim-detail-dialog';
 import { ClaimRow } from '@/features/admin/components/claim-row';
 import { QueueList } from '@/features/admin/components/queue-list';
-import { isUnsupportedEndpoint } from '@/lib/api/errors';
 
 const LIST_HEADING_ID = 'admin-claim-list';
 const FILTER_LABEL_ID = 'admin-claim-filter';
@@ -80,19 +78,6 @@ export function ClaimsView({ filters }: { filters: ClaimFilters }) {
     const opener = openerRef.current;
     if (!isResolvedRef.current && opener?.isConnected) opener.focus();
     else document.getElementById(LIST_HEADING_ID)?.focus();
-  }
-
-  if (isUnsupportedEndpoint(query.error)) {
-    return (
-      <>
-        <AdminPageTitle title={t('heading')} description={t('description')} />
-        <EmptyState
-          icon={<CloudOff />}
-          title={t('unsupportedTitle')}
-          description={t('unsupportedDescription')}
-        />
-      </>
-    );
   }
 
   const overdueCount = overdue.data ?? 0;

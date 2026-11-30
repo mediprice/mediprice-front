@@ -13,7 +13,7 @@ import {
   ResponsiveDialogContent,
 } from '@/components/ui/responsive-dialog';
 import { useLoginGuard } from '@/features/auth/use-session';
-import { claimNoticeState, claimQueries } from '@/features/claims/queries';
+import { claimQueries } from '@/features/claims/queries';
 import { type Review, reviewKeys } from '@/features/reviews/queries';
 import {
   reviewClaimHref,
@@ -55,9 +55,7 @@ export function ReviewMoreMenu({
     ...claimQueries.notice(),
     enabled: !review.mine,
   });
-  const canClaim =
-    notice.data !== undefined &&
-    claimNoticeState(notice.data) !== 'unsupported';
+  const canClaim = notice.data !== undefined;
   const actions: Action[] = review.mine
     ? ['edit', 'delete']
     : canClaim

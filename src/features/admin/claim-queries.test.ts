@@ -118,16 +118,7 @@ describe('adminClaimQueries.count', () => {
     expect(search).toBe('?status=EXPIRED_PENDING&page=0&size=1');
   });
 
-  it('서버에 기능이 없으면 null, 권한 오류는 그대로 던진다', async () => {
-    server.use(
-      http.get(`${BASE}/api/admin/claims`, () =>
-        error(404, 'RESOURCE_NOT_FOUND'),
-      ),
-    );
-    await expect(
-      newClient().fetchQuery(adminClaimQueries.count('PENDING')),
-    ).resolves.toBeNull();
-
+  it('권한 오류는 그대로 던진다', async () => {
     server.use(
       http.get(`${BASE}/api/admin/claims`, () => error(403, 'ACCESS_DENIED')),
     );

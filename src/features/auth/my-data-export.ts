@@ -1,6 +1,5 @@
 import { z } from 'zod/mini';
 
-import { ApiError, isUnsupportedEndpoint } from '@/lib/api/errors';
 import { BFF_BASE } from '@/lib/api/paths';
 import { emitSessionExpired } from '@/lib/api/session-events';
 import { createUntypedRequest } from '@/lib/api/untyped-request';
@@ -31,14 +30,6 @@ export function myDataFileName(now: Date) {
     .slice(0, 10)
     .replaceAll('-', '');
   return `mediprice-my-data-${day}.json`;
-}
-
-/** 내려받기 경로가 아직 없는 백엔드(배포 전). */
-export function isExportUnsupported(error: unknown) {
-  return (
-    isUnsupportedEndpoint(error) ||
-    (error instanceof ApiError && error.status === 405)
-  );
 }
 
 /** 받은 JSON을 파일로 저장하게 한다. 브라우저 전용이다. */

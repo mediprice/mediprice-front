@@ -192,28 +192,6 @@ describe('medicalProfileMutations', () => {
     );
   });
 
-  it('동의 API가 없는 백엔드(404 RESOURCE_NOT_FOUND)면 프로필 삭제로 대신한다', async () => {
-    const client = newClient();
-    client.setQueryData(medicalProfileKeys.mine(), profile);
-    const called: string[] = [];
-    server.use(
-      http.delete(CONSENT_PATH, () => error(404, 'RESOURCE_NOT_FOUND')),
-      http.delete(URL_PATH, () => {
-        called.push('profile');
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
-    const observer = new MutationObserver(
-      client,
-      medicalProfileMutations.withdraw(),
-    );
-
-    await observer.mutate();
-
-    expect(called).toEqual(['profile']);
-    expect(client.getQueryData(medicalProfileKeys.mine())).toBeNull();
-  });
-
   it('동의를 철회하면 AI 대화에 불러온 나이대·알레르기도 지우고 대화는 남긴다', async () => {
     storage.setItem(
       CONVERSATION_STORAGE_KEY,
