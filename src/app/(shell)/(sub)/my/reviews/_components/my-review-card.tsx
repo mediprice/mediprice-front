@@ -6,7 +6,6 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { StatusChip } from '@/components/ui/status-chip';
 import { TemporaryMeasureNote } from '@/features/claims/components/temporary-measure-note';
-import { readReviewModeration } from '@/features/claims/review-moderation';
 import { RatingStars } from '@/features/reviews/components/rating-stars';
 import { ReviewMoreMenu } from '@/features/reviews/components/review-more-menu';
 import type { Review } from '@/features/reviews/queries';
@@ -22,7 +21,7 @@ export function MyReviewCard({
   const tMeasure = useTranslations('claims.measure');
   const tReview = useTranslations('hospitals.detail.reviews');
   const format = useFormatter();
-  const { status, temporaryMeasure } = readReviewModeration(review);
+  const { status, temporaryMeasure } = review;
   const isPublic = status === 'ACTIVE' && !temporaryMeasure;
   const hospitalName = review.hospitalName ?? t('unknownHospital');
   const statusLabel = {

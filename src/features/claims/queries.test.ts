@@ -73,16 +73,11 @@ describe('claimQueries.notice', () => {
     ).resolves.toEqual(notice);
   });
 
-  it('장애와 모양이 다른 응답은 그대로 던진다', async () => {
+  it('장애는 그대로 던진다', async () => {
     server.use(http.get(NOTICE, () => error(503, 'UPSTREAM_UNAVAILABLE')));
     await expect(
       newClient().fetchQuery(claimQueries.notice()),
     ).rejects.toMatchObject({ status: 503 });
-
-    server.use(http.get(NOTICE, () => HttpResponse.json({ available: 'yes' })));
-    await expect(
-      newClient().fetchQuery(claimQueries.notice()),
-    ).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 });
 

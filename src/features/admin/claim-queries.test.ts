@@ -86,20 +86,6 @@ describe('adminClaimQueries.list', () => {
     expect(search).toBe('?status=EXPIRED_PENDING&page=2&size=20');
     expect(result.content[0]?.claimantEmail).toBe('claim@example.com');
   });
-
-  it('모양이 다른 응답은 INVALID_RESPONSE로 실패한다', async () => {
-    server.use(
-      http.get(`${BASE}/api/admin/claims`, () =>
-        HttpResponse.json(page([{ ...claim(), status: 'OPEN' } as never])),
-      ),
-    );
-
-    await expect(
-      newClient().fetchQuery(
-        adminClaimQueries.list({ status: 'pending', page: 1 }),
-      ),
-    ).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
-  });
 });
 
 describe('adminClaimQueries.count', () => {

@@ -1,39 +1,7 @@
-import { z } from 'zod';
+import type { components } from '@/lib/api/schema';
 
-import { CLAIM_REASONS } from './schemas';
-
-const REVIEW_STATUSES = [
-  'ACTIVE',
-  'HIDDEN',
-  'TEMPORARILY_HIDDEN',
-  'DELETED',
-] as const;
-
-const reasonsSchema = z
-  .array(z.unknown())
-  .transform((values) =>
-    CLAIM_REASONS.filter((reason) => values.includes(reason)),
-  );
-
-const temporaryMeasureSchema = z.object({
-  hiddenUntil: z.iso.datetime({ offset: true }),
-  reasons: reasonsSchema,
-  objectionAvailable: z.boolean(),
-});
-
-/** 모르는 상태는 공개로 보지 않는다. 임시조치 정보가 깨져 있으면 없는 것으로 본다. */
-const moderationSchema = z.object({
-  status: z.enum(REVIEW_STATUSES).catch('HIDDEN'),
-  temporaryMeasure: temporaryMeasureSchema.nullable().catch(null).default(null),
-});
-
-export type TemporaryMeasure = z.infer<typeof temporaryMeasureSchema>;
-export type ReviewModeration = z.infer<typeof moderationSchema>;
-
-/** 생성 타입(schema.d.ts)에 아직 없는 TEMPORARILY_HIDDEN·DELETED와 temporaryMeasure를 응답 원본에서 읽는다. 배포 후 생성 타입으로 바꾼다. */
-export function readReviewModeration(review: object): ReviewModeration {
-  return moderationSchema.parse(review);
-}
+export type TemporaryMeasure =
+  components['schemas']['TemporaryMeasureResponse'];
 
 export type MeasurePhase =
   { kind: 'hiddenUntil'; until: Date } | { kind: 'reviewing' };
