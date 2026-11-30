@@ -33,6 +33,17 @@ export function removeItem(kind: StorageKind, key: string) {
   } catch {}
 }
 
+export function removeItemsWithPrefix(kind: StorageKind, prefix: string) {
+  try {
+    const storage = safeStorage(kind);
+    if (!storage) return;
+    const keys = Array.from({ length: storage.length }, (_, i) =>
+      storage.key(i),
+    ).filter((key): key is string => key?.startsWith(prefix) ?? false);
+    for (const key of keys) storage.removeItem(key);
+  } catch {}
+}
+
 /** 저장소 값은 사용자가 고쳤거나 다른 버전일 수 있어 검증하고, 없거나 틀리면 `null`이다. */
 export function readJson<T>(
   kind: StorageKind,

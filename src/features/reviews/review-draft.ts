@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { readJson, removeItem, writeJson } from '@/lib/safe-storage';
+import {
+  readJson,
+  removeItem,
+  removeItemsWithPrefix,
+  writeJson,
+} from '@/lib/safe-storage';
 
 const PREFIX = 'mediprice:review-draft:';
 
@@ -35,4 +40,9 @@ export function writeReviewDraft(key: string, draft: ReviewDraft) {
 
 export function clearReviewDraft(key: string) {
   removeItem('session', key);
+}
+
+/** 로그아웃하면 다음 사람이 보지 않게 이 탭의 초안을 모두 지운다. */
+export function clearAllReviewDrafts() {
+  removeItemsWithPrefix('session', PREFIX);
 }

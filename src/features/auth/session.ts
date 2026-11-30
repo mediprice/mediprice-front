@@ -64,7 +64,21 @@ export async function completeOAuthCallback(
   return { ok: true, returnTo };
 }
 
-/** 서버 요청이 실패해도 쿼리 캐시는 비운다. 진행 중인 재발급이 끝난 뒤 보내고 그동안 새 재발급을 막아야, 재발급 응답이 지운 쿠키를 다시 심지 않는다. */
+/** 첫 화면에 zod classic이 실리지 않게 나중에 불러온다. 저장소 키만 지우면 메모리의 대화가 다시 써 넣으므로 스토어도 비운다. */
+async function clearTabDrafts() {
+  try {
+    const [{ conversationStore }, { clearAllReviewDrafts }] = await Promise.all(
+      [
+        import('@/features/ai/conversation-store'),
+        import('@/features/reviews/review-draft'),
+      ],
+    );
+    conversationStore.getState().discard();
+    clearAllReviewDrafts();
+  } catch {}
+}
+
+/** 서버 요청이 실패해도 쿼리 캐시와 이 탭의 AI 대화·후기 초안은 비운다. 진행 중인 재발급이 끝난 뒤 보내고 그동안 새 재발급을 막아야, 재발급 응답이 지운 쿠키를 다시 심지 않는다. */
 export async function signOut(
   baseUrl = BFF_BASE,
   queryClient = getQueryClient(),
@@ -78,4 +92,5 @@ export async function signOut(
     } catch {}
     markSignedOut(queryClient);
   });
+  await clearTabDrafts();
 }
