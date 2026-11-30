@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { API, server } from '@/test/server';
 
 import { listHospitalEntries } from './hospital-sitemap';
+import { createPublicApi } from './public-client';
 
-const plainFetch = (url: URL) => fetch(url);
+const api = createPublicApi({ revalidate: 0 });
 
 function useHospitalPages(totalPages: number, perPage = 3) {
   const requested: number[] = [];
@@ -32,7 +33,7 @@ describe('listHospitalEntries', () => {
   it('모든 페이지를 읽어 병원을 모은다', async () => {
     const requested = useHospitalPages(3);
 
-    const entries = await listHospitalEntries(40_000, plainFetch);
+    const entries = await listHospitalEntries(40_000, api);
 
     expect(requested.sort()).toEqual([0, 1, 2]);
     expect(entries).toHaveLength(9);
@@ -43,13 +44,13 @@ describe('listHospitalEntries', () => {
   it('limit을 넘는 페이지는 읽지 않는다', async () => {
     const requested = useHospitalPages(20);
 
-    const entries = await listHospitalEntries(6_000, plainFetch);
+    const entries = await listHospitalEntries(6_000, api);
 
     expect(requested.sort()).toEqual([0, 1]);
     expect(entries).toHaveLength(6);
   });
 
-  it('백엔드에 목록 API가 없으면(404) 던진다', async () => {
+  it('목록을 읽지 못하면(404) 던진다', async () => {
     server.use(
       http.get(
         `${API}/api/hospitals/sitemap`,
@@ -57,6 +58,6 @@ describe('listHospitalEntries', () => {
       ),
     );
 
-    await expect(listHospitalEntries(10, plainFetch)).rejects.toThrow();
+    await expect(listHospitalEntries(10, api)).rejects.toThrow();
   });
 });
