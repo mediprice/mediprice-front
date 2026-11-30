@@ -5,24 +5,37 @@ import {
   clearSessionCookies,
   readTokens,
   setSessionCookies,
+  type Tokens,
 } from '@/server/bff/cookies';
+import { exchangeLoginCode } from '@/server/bff/exchange-login-code';
 import {
   clearLoginStateCookie,
   matchesLoginState,
 } from '@/server/bff/login-state';
-import { errorResponse, forbidden, jsonNoStore } from '@/server/bff/responses';
+import {
+  errorResponse,
+  forbidden,
+  jsonNoStore,
+  unavailable,
+} from '@/server/bff/responses';
 import { revokeSession } from '@/server/bff/revoke-session';
 import { readSessionUser } from '@/server/bff/session-user';
 import { isSameOrigin } from '@/server/bff/upstream';
 
-const signInSchema = z.object({
-  accessToken: z.string().min(1),
-  refreshToken: z.string().min(1),
-  expiresIn: z.number().int().positive(),
-  loginState: z.string().min(1).max(256),
-});
+const loginStateSchema = z.string().min(1).max(256);
 
-/** 로그인 직후 콜백 페이지가 넘긴 토큰을 httpOnly 쿠키로 바꿔 저장한다. 로그인 요청 확인 값 쿠키는 결과와 관계없이 지운다. */
+const signInSchema = z.union([
+  z.object({ code: z.string().min(1).max(256), loginState: loginStateSchema }),
+  /** 백엔드 #40 배포 후 토큰 fragment 처리 제거. */
+  z.object({
+    accessToken: z.string().min(1),
+    refreshToken: z.string().min(1),
+    expiresIn: z.number().int().positive(),
+    loginState: loginStateSchema,
+  }),
+]);
+
+/** 로그인 직후 콜백 페이지가 넘긴 일회용 코드를 토큰으로 바꿔 httpOnly 쿠키로 저장한다. 로그인 요청 확인 값 쿠키는 결과와 관계없이 지운다. */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return forbidden();
 
@@ -37,13 +50,32 @@ async function signIn(request: NextRequest) {
   if (!parsed.success) {
     return errorResponse(400, 'INVALID_INPUT', '잘못된 요청입니다.');
   }
-  const { loginState, ...tokens } = parsed.data;
+  const { loginState, ...credential } = parsed.data;
   if (!matchesLoginState(request, loginState)) {
     return errorResponse(
       403,
       'LOGIN_STATE_MISMATCH',
       '로그인 요청을 확인할 수 없습니다.',
     );
+  }
+
+  let tokens: Tokens;
+  if ('code' in credential) {
+    const result = await exchangeLoginCode(
+      { code: credential.code, loginState },
+      request.headers,
+    );
+    if (result.status === 'rejected') {
+      return errorResponse(
+        401,
+        'LOGIN_CODE_INVALID',
+        '로그인을 완료할 수 없습니다. 다시 로그인해 주세요.',
+      );
+    }
+    if (result.status === 'unavailable') return unavailable();
+    tokens = result.tokens;
+  } else {
+    tokens = credential;
   }
 
   const response = jsonNoStore({ authenticated: true });

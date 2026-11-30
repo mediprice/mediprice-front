@@ -53,7 +53,7 @@ function requestHostOf(headers: Headers) {
 }
 
 const CLIENT_IP_HEADER = 'x-mediprice-client-ip';
-const SECRET_HEADER = 'x-mediprice-bff-secret';
+export const SECRET_HEADER = 'x-mediprice-bff-secret';
 
 /** 플랫폼(Vercel 등)이 붙인 사용자 IP. 형식이 IP가 아니면 버린다. */
 function clientIpOf(incoming: Headers) {

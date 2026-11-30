@@ -40,17 +40,20 @@ type CallbackTokens = {
   expiresIn: number;
 };
 
+/** BFF가 백엔드에서 토큰으로 바꿀 일회용 로그인 코드, 또는 예전 형식의 토큰. */
+type CallbackCredential = { code: string } | CallbackTokens;
+
 /** returnTo는 백엔드가 fragment로 돌려준 경로를 다시 검증한 값이다. 없거나 안전하지 않으면 null이다. */
 export type CallbackResult =
   | {
       ok: true;
-      tokens: CallbackTokens;
+      credential: CallbackCredential;
       loginState: string;
       returnTo: string | null;
     }
   | { ok: false; code: string; returnTo: string | null };
 
-/** 콜백 주소의 fragment(`#accessToken=…&loginState=…` 또는 `#error=…`)를 해석한다. loginState는 BFF가 로그인 시작 때 심은 쿠키와 대조한다. */
+/** 콜백 주소의 fragment(`#code=…&loginState=…` 또는 `#error=…`)를 해석한다. loginState는 BFF가 로그인 시작 때 심은 쿠키와 대조한다. */
 export function parseOAuthCallbackHash(hash: string): CallbackResult {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   const returnTo = sanitizeReturnPath(params.get('returnTo'));
@@ -58,24 +61,28 @@ export function parseOAuthCallbackHash(hash: string): CallbackResult {
   const error = params.get('error');
   if (error) return { ok: false, code: error, returnTo };
 
-  const accessToken = params.get('accessToken');
-  const refreshToken = params.get('refreshToken');
-  if (!accessToken || !refreshToken) {
-    return { ok: false, code: 'MISSING_TOKENS', returnTo };
-  }
-
-  const expiresIn = Number(params.get('expiresIn'));
-  if (!Number.isInteger(expiresIn) || expiresIn <= 0) {
-    return { ok: false, code: 'INVALID_EXPIRES_IN', returnTo };
-  }
+  const code = params.get('code');
+  const credential = code ? { code } : parseLegacyTokens(params);
+  if ('error' in credential)
+    return { ok: false, code: credential.error, returnTo };
 
   const loginState = params.get('loginState');
   if (!loginState) return { ok: false, code: 'MISSING_LOGIN_STATE', returnTo };
 
-  return {
-    ok: true,
-    tokens: { accessToken, refreshToken, expiresIn },
-    loginState,
-    returnTo,
-  };
+  return { ok: true, credential, loginState, returnTo };
+}
+
+/** 백엔드 #40 배포 후 토큰 fragment 처리 제거. */
+function parseLegacyTokens(
+  params: URLSearchParams,
+): CallbackTokens | { error: string } {
+  const accessToken = params.get('accessToken');
+  const refreshToken = params.get('refreshToken');
+  if (!accessToken || !refreshToken) return { error: 'MISSING_TOKENS' };
+
+  const expiresIn = Number(params.get('expiresIn'));
+  if (!Number.isInteger(expiresIn) || expiresIn <= 0) {
+    return { error: 'INVALID_EXPIRES_IN' };
+  }
+  return { accessToken, refreshToken, expiresIn };
 }

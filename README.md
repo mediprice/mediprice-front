@@ -69,7 +69,7 @@ const { data: hospital } = useQuery(hospitalQueries.detail(ykiho));
 
 1. 로그인이 필요한 동작은 `useLoginGuard()`로 감싸거나 `openLoginDialog({ reason })`를 부른다. 로그인 창(`LoginDialog`)은 `(shell)/layout.tsx`의 `<AuthDialogs/>`가 한 번만 렌더한다.
 2. "Google로 계속하기"는 `startGoogleLogin(returnTo)`로 백엔드 로그인 주소(`loginUrl`)로 이동한다. 이때 `redirect_uri`(이 앱의 `/oauth/callback`)와 `return_to`(돌아올 경로)를 붙이고, 같은 경로를 sessionStorage에도 저장해 둔다.
-3. 백엔드가 `/oauth/callback#accessToken=…[&returnTo=…]`로 돌려보내면 콜백 페이지가 토큰을 BFF 쿠키로 바꾸고 주소창에서 지운 뒤 `returnTo` → sessionStorage → `/` 순서로 돌아간다.
+3. 백엔드가 `/oauth/callback#code=…&loginState=…[&returnTo=…]`로 돌려보내면 콜백 페이지가 코드를 `POST /bff/session`에 넘긴다. BFF는 확인 값 쿠키를 대조한 뒤 비밀값과 함께 백엔드 `/api/auth/exchange`에서 토큰으로 바꿔 쿠키로 심는다. 콜백 페이지는 주소창에서 fragment를 지운 뒤 `returnTo` → sessionStorage → `/` 순서로 돌아간다.
 4. 화면에서는 `useSession()`(`pending | authenticated | anonymous | error`)으로 로그인 상태를 읽는다. 로그인이 필요한 영역은 `<LoginRequired reason="…">`로 감싼다. 로그아웃은 `signOut()`.
 
 > `redirect_uri`·`return_to`는 백엔드 `fix/frontend-integration` 브랜치에서 지원한다. 배포되기 전의 백엔드는 두 값을 무시하고 자기 기본 주소로 돌려보낸다.

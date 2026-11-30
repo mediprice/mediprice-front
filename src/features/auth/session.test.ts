@@ -64,6 +64,24 @@ describe('completeOAuthCallback', () => {
     expect(clearFragment).toHaveBeenCalledOnce();
   });
 
+  it('일회용 로그인 코드와 확인 값을 BFF에 넘긴다', async () => {
+    let received: unknown;
+    server.use(
+      http.post(`${BASE}/session`, async ({ request }) => {
+        received = await request.json();
+        return HttpResponse.json({ authenticated: true });
+      }),
+    );
+
+    const result = await completeOAuthCallback('#code=c1&loginState=s1', {
+      baseUrl: BASE,
+      clearFragment: vi.fn(),
+    });
+
+    expect(result).toEqual({ ok: true, returnTo: null });
+    expect(received).toEqual({ code: 'c1', loginState: 's1' });
+  });
+
   it('요청이 실패해도 fragment는 지운다', async () => {
     server.use(http.post(`${BASE}/session`, () => HttpResponse.error()));
     const clearFragment = vi.fn();
