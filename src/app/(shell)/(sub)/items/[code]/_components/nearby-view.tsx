@@ -114,7 +114,7 @@ export function NearbyView({
   const [radius, setRadius] = useState<RadiusOption>(defaultRadius(true));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const isDesktop = useMediaQuery('(min-width: 64rem)');
-  const { query, hospitals, total } = useItemNearby({
+  const { query, hospitals } = useItemNearby({
     code,
     position,
     radius,
@@ -163,7 +163,12 @@ export function NearbyView({
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-subheading">
-          {total === null ? t('title') : t('titleWithCount', { count: total })}
+          {query.data
+            ? t('titleWithCount', {
+                count: hospitals.length,
+                more: query.hasNextPage ? 'yes' : 'no',
+              })
+            : t('title')}
         </h2>
         <button
           type="button"

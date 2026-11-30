@@ -15,7 +15,7 @@ import { DirectionsButton } from '@/features/hospitals/components/directions-but
 import { toTelHref } from '@/features/hospitals/detail-links';
 import { LazyHospitalMap } from '@/features/map/components/lazy-hospital-map';
 import type { MapMarker } from '@/features/map/components/marker-icon';
-import { withExactDistances } from '@/features/map/exact-distance';
+import { nearbyWithin } from '@/features/map/exact-distance';
 import type { LatLng } from '@/features/map/map-geo';
 import { defaultRadius } from '@/features/map/map-geo';
 import { buildMapQuery } from '@/features/map/map-params';
@@ -76,9 +76,9 @@ export function NearbyMapPanel({
   const hospitals = useMemo(
     () =>
       firstPage
-        ? withExactDistances(firstPage.content, center).slice(0, SHOWN)
+        ? nearbyWithin([firstPage], center, radius).slice(0, SHOWN)
         : [],
-    [firstPage, center],
+    [firstPage, center, radius],
   );
   const view = useMemo(() => {
     const farthest = hospitals.at(-1)?.distanceMeters ?? 0;

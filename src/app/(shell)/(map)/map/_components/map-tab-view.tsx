@@ -58,7 +58,6 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   });
   const itemName = itemDetail.data ? lastSegment(itemDetail.data.name) : null;
   const selectedNearby = hospitals.find((h) => h.ykiho === selectedId);
-  const total = query.data?.pages[0]?.totalElements ?? null;
 
   function changeField(next: HomeCategoryId | null) {
     setField(next);
@@ -187,9 +186,9 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
 
   const listHead = (
     <NearbyHead
-      total={total}
-      shown={hospitals.length}
-      isLoading={state.search === null || query.isPending}
+      count={hospitals.length}
+      hasMore={query.hasNextPage}
+      isLoading={state.search === null || !query.data}
       radius={state.radius}
       onRadiusChange={state.changeRadius}
       item={item}

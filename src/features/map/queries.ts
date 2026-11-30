@@ -41,13 +41,19 @@ export type NearbySort = 'distance' | 'price';
 /** 지도에 한꺼번에 올려도 느려지지 않는 크기. 더 보려면 목록에서 다음 페이지를 받는다. */
 const NEARBY_PAGE_SIZE = 50;
 
-/** 지도 중심이 한국 밖이어도 400이 나지 않게 범위 안으로 붙이고, 약 1km 격자로 흐린 좌표만 보낸다(coarsenLatLng). */
+/** 흐린 중심은 정확한 중심에서 최대 약 710m(위도·경도 0.005°) 떨어진다. 그만큼 넓혀 받아야 반경 안 병원을 놓치지 않는다. */
+const COARSE_PADDING_METERS = 800;
+
+/**
+ * 지도 중심이 한국 밖이어도 400이 나지 않게 범위 안으로 붙이고, 약 1km 격자로 흐린 좌표만 보낸다(coarsenLatLng).
+ * 반경은 흐린 만큼 넓혀 보내므로, 받은 병원은 nearbyWithin으로 정확한 중심에서 다시 재 반경 밖을 뺀다.
+ */
 export function toNearbyCondition(search: NearbySearch): NearbyCondition {
   const center = coarsenLatLng(clampToKorea(search));
   return {
     lat: center.lat,
     lng: center.lng,
-    radius: clampRadius(search.radius),
+    radius: clampRadius(search.radius + COARSE_PADDING_METERS),
     ...(search.npayCode && { npayCode: search.npayCode, ...search.band }),
     ...(search.npayCode && search.sort === 'price' && { sort: 'price' }),
     ...(!search.npayCode && search.pricedOnly && { pricedOnly: true }),

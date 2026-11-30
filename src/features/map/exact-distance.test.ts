@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { withExactDistances } from './exact-distance';
+import { nearbyWithin, withExactDistances } from './exact-distance';
 import { coarsenLatLng, SEOUL_CITY_HALL } from './map-geo';
 
 const hospital = (
@@ -70,5 +70,46 @@ describe('withExactDistances 순서 유지', () => {
     expect(result[0]!.distanceMeters).toBeGreaterThan(
       result[1]!.distanceMeters,
     );
+  });
+});
+
+describe('nearbyWithin', () => {
+  const user = { lat: 37.5649, lng: 126.9849 };
+  /** 내 위치에서 북동쪽 약 400m, 남서쪽 약 1.6km. 흐린 중심(37.56, 126.98)에서는 각각 약 1.1km, 0.9km다. */
+  const northEast = hospital('NE', 37.567441, 126.988105, 1090);
+  const southWest = hospital('SW', 37.554736, 126.972077, 910);
+
+  it('정확한 내 위치에서 반경 안의 병원만 남긴다', () => {
+    const result = nearbyWithin(
+      [{ content: [southWest, northEast] }],
+      user,
+      1000,
+    );
+
+    expect(result.map((h) => h.ykiho)).toEqual(['NE']);
+    expect(result[0]?.distanceMeters).toBeGreaterThan(380);
+    expect(result[0]?.distanceMeters).toBeLessThan(420);
+  });
+
+  it('여러 페이지에 겹친 병원은 한 번만 둔다', () => {
+    const result = nearbyWithin(
+      [{ content: [northEast] }, { content: [northEast] }],
+      user,
+      1000,
+    );
+
+    expect(result).toHaveLength(1);
+  });
+
+  it('keepOrder면 받은 순서를 지킨다', () => {
+    const closer = hospital('closer', 37.5655, 126.9855, 0);
+    const result = nearbyWithin(
+      [{ content: [northEast, closer] }],
+      user,
+      1000,
+      { keepOrder: true },
+    );
+
+    expect(result.map((h) => h.ykiho)).toEqual(['NE', 'closer']);
   });
 });

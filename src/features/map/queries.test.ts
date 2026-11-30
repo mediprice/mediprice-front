@@ -64,7 +64,7 @@ describe('toNearbyCondition', () => {
     ).toEqual({
       lat: 37.5,
       lng: 127,
-      radius: 1000,
+      radius: 1800,
       pricedOnly: true,
       categoryCodes: ['1070Z'],
     });
@@ -80,7 +80,7 @@ describe('toNearbyCondition', () => {
         pricedOnly: true,
         categoryCodes: ['1070Z'],
       }),
-    ).toEqual({ lat: 37.5, lng: 127, radius: 1000, npayCode: 'MX1220000' });
+    ).toEqual({ lat: 37.5, lng: 127, radius: 1800, npayCode: 'MX1220000' });
   });
 
   it('빈 분야 목록은 보내지 않는다', () => {
@@ -91,7 +91,7 @@ describe('toNearbyCondition', () => {
         radius: 1000,
         categoryCodes: [],
       }),
-    ).toEqual({ lat: 37.5, lng: 127, radius: 1000 });
+    ).toEqual({ lat: 37.5, lng: 127, radius: 1800 });
   });
 
   it('지도 중심이 범위 밖이면 경계로 붙이고 반경을 100m~10km로 자른다', () => {
@@ -113,7 +113,13 @@ describe('toNearbyCondition', () => {
   it('좌표를 소수 둘째 자리(약 1km)로 흐려 보낸다', () => {
     expect(
       toNearbyCondition({ lat: 37.566535, lng: 126.977969, radius: 1000 }),
-    ).toEqual({ lat: 37.57, lng: 126.98, radius: 1000 });
+    ).toMatchObject({ lat: 37.57, lng: 126.98 });
+  });
+
+  it('흐린 중심에서도 정확한 반경 안 병원을 놓치지 않게 반경을 넉넉히 늘려 보낸다', () => {
+    expect(
+      toNearbyCondition({ lat: 37.5649, lng: 126.9849, radius: 1000 }).radius,
+    ).toBe(1800);
   });
 });
 
@@ -145,7 +151,7 @@ describe('mapQueries.nearby', () => {
     expect(Object.fromEntries(url?.searchParams ?? [])).toEqual({
       lat: '37.57',
       lng: '126.98',
-      radius: '3000',
+      radius: '3800',
       npayCode: 'MX1220000',
       page: '0',
       size: '50',
