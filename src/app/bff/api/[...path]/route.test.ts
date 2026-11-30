@@ -13,6 +13,60 @@ const ctx = (...path: string[]) => ({ params: Promise.resolve({ path }) });
 const withAccess = { [ACCESS_COOKIE]: 'a1' };
 
 describe('GET /bff/api/**', () => {
+  it.each([
+    [
+      '다른 사이트의 요청',
+      { 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'cors' },
+    ],
+    [
+      '주소창·링크 이동',
+      { 'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate' },
+    ],
+    [
+      '다른 사이트에서 연 링크',
+      { 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'navigate' },
+    ],
+  ])('%s: 백엔드를 부르지 않고 403이다', async (_name, headers) => {
+    let called = false;
+    server.use(
+      http.get(`${API}/api/users/me`, () => {
+        called = true;
+        return HttpResponse.json({});
+      }),
+    );
+
+    const response = await GET(
+      bffRequest('/bff/api/users/me', { cookies: withAccess, headers }),
+      ctx('users', 'me'),
+    );
+
+    expect(response.status).toBe(403);
+    expect(called).toBe(false);
+  });
+
+  it.each([
+    [
+      '이 앱의 fetch',
+      { 'sec-fetch-site': 'same-origin', 'sec-fetch-mode': 'cors' },
+    ],
+    [
+      '같은 사이트의 fetch',
+      { 'sec-fetch-site': 'same-site', 'sec-fetch-mode': 'cors' },
+    ],
+    ['Fetch Metadata가 없는 클라이언트', {}],
+  ])('%s: 그대로 전달한다', async (_name, headers) => {
+    server.use(
+      http.get(`${API}/api/users/me`, () => HttpResponse.json({ id: 1 })),
+    );
+
+    const response = await GET(
+      bffRequest('/bff/api/users/me', { cookies: withAccess, headers }),
+      ctx('users', 'me'),
+    );
+
+    expect(response.status).toBe(200);
+  });
+
   it('Access 쿠키를 Authorization으로 바꿔 백엔드에 전달하고 응답을 그대로 돌려준다', async () => {
     let seen: Headers | undefined;
     server.use(
