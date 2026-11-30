@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import { createApiClient } from '@/lib/api/client';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError, NetworkError } from '@/lib/api/errors';
 import { server } from '@/test/server';
@@ -33,12 +34,11 @@ const errorBody = (code: string, status: number) =>
   HttpResponse.json({ code, message: '백엔드 문구', errors: [] }, { status });
 
 function setup() {
-  const onSessionExpired = vi.fn();
-  return createLiveFeeApi({ baseUrl: BASE, onSessionExpired });
+  return createLiveFeeApi(createApiClient({ baseUrl: BASE }));
 }
 
 describe('fetchLiveFee', () => {
-  it('병원과 항목 코드를 쿼리로 보내고 검증한 응답을 돌려준다', async () => {
+  it('병원과 항목 코드를 쿼리로 보내고 받은 응답을 돌려준다', async () => {
     let url: URL | undefined;
     server.use(
       http.get(LIVE_FEE, ({ request }) => {
@@ -90,41 +90,11 @@ describe('fetchLiveFee', () => {
     expect(errorMessageKey(error)).toBe(key);
   });
 
-  it('응답 모양이 다르면 INVALID_RESPONSE로 던진다', async () => {
-    server.use(
-      http.get(LIVE_FEE, () =>
-        HttpResponse.json({ ...body, fetchedAt: '어제', items: null }),
-      ),
-    );
-
-    await expect(setup().fetchLiveFee('Y1', 'MX1220000')).rejects.toMatchObject(
-      { code: 'INVALID_RESPONSE' },
-    );
-  });
-
   it('연결에 실패하면 NetworkError로 던진다', async () => {
     server.use(http.get(LIVE_FEE, () => HttpResponse.error()));
 
     await expect(
       setup().fetchLiveFee('Y1', 'MX1220000'),
     ).rejects.toBeInstanceOf(NetworkError);
-  });
-
-  it('취소하면 NetworkError로 바꾸지 않고 그대로 던진다', async () => {
-    server.use(
-      http.get(LIVE_FEE, async () => {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        return HttpResponse.json(body);
-      }),
-    );
-    const controller = new AbortController();
-
-    const pending = setup().fetchLiveFee('Y1', 'MX1220000', {
-      signal: controller.signal,
-    });
-    controller.abort();
-
-    const error: unknown = await pending.catch((e: unknown) => e);
-    expect(error).not.toBeInstanceOf(NetworkError);
   });
 });

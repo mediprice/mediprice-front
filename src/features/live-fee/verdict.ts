@@ -1,4 +1,4 @@
-import type { LiveFeeItem } from './schemas';
+import type { LiveFeeItem } from './api';
 
 export type LiveFeeVerdict = 'same' | 'changed' | 'none';
 

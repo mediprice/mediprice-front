@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 
 import { PriceRange } from '@/components/ui/price-range';
 import { StatusChip } from '@/components/ui/status-chip';
-import type { LiveFeeItem, LiveFeeResponse } from '@/features/live-fee/schemas';
+import type { LiveFeeItem, LiveFeeResponse } from '@/features/live-fee/api';
 import {
   itemVerdict,
   parsePublishedMonth,
