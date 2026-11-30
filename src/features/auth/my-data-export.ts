@@ -1,26 +1,14 @@
-import { z } from 'zod/mini';
-
-import { BFF_BASE } from '@/lib/api/paths';
-import { emitSessionExpired } from '@/lib/api/session-events';
-import { createUntypedRequest } from '@/lib/api/untyped-request';
-
-/** 백엔드 feature/privacy-consent의 MyDataExportResponse. 파일로 그대로 내려주므로 객체인지만 확인한다. 배포 후 생성 클라이언트로 바꾼다. */
-const myDataSchema = z.record(z.string(), z.unknown());
+import { type ApiClient, apiClient } from '@/lib/api/client';
+import { unwrap } from '@/lib/api/unwrap';
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-export function createMyDataApi(
-  request = createUntypedRequest({
-    baseUrl: BFF_BASE,
-    onSessionExpired: emitSessionExpired,
-  }),
-) {
+export function createMyDataApi(client: ApiClient = apiClient) {
   return {
-    fetchExport: () => request.json('/api/users/me/export', myDataSchema),
+    fetchExport: () => unwrap(client.GET('/api/users/me/export')),
   };
 }
 
-/** 브라우저 전용이다(상대 경로 `/bff`를 쓴다). */
 export const myDataApi = createMyDataApi();
 
 /** 파일 이름의 날짜는 한국 날짜다(서머타임이 없어 +9시간이면 된다). */

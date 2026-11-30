@@ -1,14 +1,14 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import { createUntypedRequest } from '@/lib/api/untyped-request';
+import { createApiClient } from '@/lib/api/client';
 import { server } from '@/test/server';
 
 import { createLocationUsageApi } from './location-usage-api';
 
 const BASE = 'http://app.test/bff';
 const USAGES = `${BASE}/api/users/me/location-usages`;
-const api = createLocationUsageApi(createUntypedRequest({ baseUrl: BASE }));
+const api = createLocationUsageApi(createApiClient({ baseUrl: BASE }));
 
 describe('createLocationUsageApi', () => {
   it('목적을 본문에 담아 POST하고 204를 받는다', async () => {

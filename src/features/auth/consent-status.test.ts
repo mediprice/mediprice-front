@@ -52,7 +52,11 @@ describe('isLocationConsentActive', () => {
 describe('withLocationWithdrawn', () => {
   it('위치 동의만 끄고 다른 항목은 그대로 둔다', () => {
     const status = statusWith({ agreed: true, agreedVersion: '2026-11-23' });
-    const privacy = { ...status.consents[0]!, type: 'PRIVACY', required: true };
+    const privacy = {
+      ...status.consents[0]!,
+      type: 'PRIVACY' as const,
+      required: true,
+    };
     const withdrawn = withLocationWithdrawn({
       ...status,
       consents: [privacy, ...status.consents],

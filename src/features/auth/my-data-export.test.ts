@@ -1,14 +1,14 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import { createUntypedRequest } from '@/lib/api/untyped-request';
+import { createApiClient } from '@/lib/api/client';
 import { server } from '@/test/server';
 
 import { createMyDataApi, myDataFileName } from './my-data-export';
 
 const BASE = 'http://app.test/bff';
 const EXPORT = `${BASE}/api/users/me/export`;
-const api = createMyDataApi(createUntypedRequest({ baseUrl: BASE }));
+const api = createMyDataApi(createApiClient({ baseUrl: BASE }));
 
 describe('myDataFileName', () => {
   it('한국 날짜로 mediprice-my-data-YYYYMMDD.json을 만든다', () => {

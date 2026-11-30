@@ -1,7 +1,10 @@
 import { LEGAL_DOCUMENT_VERSIONS, LEGAL_FACTS } from '@/config/legal';
+import type { components } from '@/lib/api/schema';
 
 import type { ConsentDecision, ConsentStatus } from './consent-api';
 import { sanitizeReturnPath } from './return-path';
+
+type UserResponse = components['schemas']['UserResponse'];
 
 export const CONSENT_PATH = '/consent' as const;
 
@@ -20,17 +23,11 @@ const READABLE_PATHS = [
   '/policy/reviews',
 ];
 
-/**
- * /api/users/me의 requiredConsentsMissing. 아직 배포되지 않은 백엔드에는 이 값이 없으므로 그때는 막지 않는다(false).
- * 생성 타입에 없는 값이라 unknown으로 받아 좁힌다.
- */
-export function needsRequiredConsent(user: unknown) {
-  return (
-    typeof user === 'object' &&
-    user !== null &&
-    'requiredConsentsMissing' in user &&
-    user.requiredConsentsMissing === true
-  );
+/** /api/users/me의 requiredConsentsMissing. 로그인하지 않았으면 false다. */
+export function needsRequiredConsent(
+  user: Pick<UserResponse, 'requiredConsentsMissing'> | null | undefined,
+) {
+  return user?.requiredConsentsMissing === true;
 }
 
 /** 동의 화면 주소. 돌아갈 경로는 동의를 마친 뒤 이동할 곳이다. */
