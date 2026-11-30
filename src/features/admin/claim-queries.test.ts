@@ -86,20 +86,6 @@ describe('adminClaimQueries.list', () => {
     expect(search).toBe('?status=EXPIRED_PENDING&page=2&size=20');
     expect(result.content[0]?.claimantEmail).toBe('claim@example.com');
   });
-
-  it('모양이 다른 응답은 INVALID_RESPONSE로 실패한다', async () => {
-    server.use(
-      http.get(`${BASE}/api/admin/claims`, () =>
-        HttpResponse.json(page([{ ...claim(), status: 'OPEN' } as never])),
-      ),
-    );
-
-    await expect(
-      newClient().fetchQuery(
-        adminClaimQueries.list({ status: 'pending', page: 1 }),
-      ),
-    ).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
-  });
 });
 
 describe('adminClaimQueries.count', () => {
@@ -118,16 +104,7 @@ describe('adminClaimQueries.count', () => {
     expect(search).toBe('?status=EXPIRED_PENDING&page=0&size=1');
   });
 
-  it('서버에 기능이 없으면 null, 권한 오류는 그대로 던진다', async () => {
-    server.use(
-      http.get(`${BASE}/api/admin/claims`, () =>
-        error(404, 'RESOURCE_NOT_FOUND'),
-      ),
-    );
-    await expect(
-      newClient().fetchQuery(adminClaimQueries.count('PENDING')),
-    ).resolves.toBeNull();
-
+  it('권한 오류는 그대로 던진다', async () => {
     server.use(
       http.get(`${BASE}/api/admin/claims`, () => error(403, 'ACCESS_DENIED')),
     );

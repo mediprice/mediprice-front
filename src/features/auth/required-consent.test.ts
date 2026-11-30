@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LEGAL_DOCUMENT_VERSIONS } from '@/config/legal';
 
-import type { ConsentStatus } from './consent-api';
+import type { ConsentStatus, ConsentType } from './consent-api';
 import {
   checkAllConsents,
   consentHref,
@@ -16,7 +16,7 @@ import {
 } from './required-consent';
 
 const state = (
-  type: string,
+  type: ConsentType,
   overrides: Partial<ConsentStatus['consents'][number]> = {},
 ) => ({
   type,
@@ -37,19 +37,13 @@ const status = (consents: ConsentStatus['consents']): ConsentStatus => ({
 
 describe('needsRequiredConsent', () => {
   it('requiredConsentsMissing가 true일 때만 동의 화면이 필요하다', () => {
-    expect(needsRequiredConsent({ id: 1, requiredConsentsMissing: true })).toBe(
-      true,
+    expect(needsRequiredConsent({ requiredConsentsMissing: true })).toBe(true);
+    expect(needsRequiredConsent({ requiredConsentsMissing: false })).toBe(
+      false,
     );
-    expect(
-      needsRequiredConsent({ id: 1, requiredConsentsMissing: false }),
-    ).toBe(false);
   });
 
-  it('값이 없는 예전 백엔드 응답이나 이상한 값이면 막지 않는다', () => {
-    expect(needsRequiredConsent({ id: 1 })).toBe(false);
-    expect(
-      needsRequiredConsent({ id: 1, requiredConsentsMissing: 'yes' }),
-    ).toBe(false);
+  it('로그인하지 않았으면 막지 않는다', () => {
     expect(needsRequiredConsent(null)).toBe(false);
   });
 });

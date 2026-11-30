@@ -20,6 +20,10 @@ import { MyPageHeader } from '@/features/auth/components/my-page-header';
 import { MySideNav } from '@/features/auth/components/my-side-nav';
 import { useSession } from '@/features/auth/use-session';
 import { hospitalQueries } from '@/features/hospitals/queries';
+import {
+  clearReviewDraft,
+  reviewDraftKey,
+} from '@/features/reviews/review-draft';
 import { setReviewNotice } from '@/features/reviews/review-notice';
 import type { ReviewWriteFrom } from '@/features/reviews/write-href';
 import { useLeaveGuard } from '@/lib/navigation/use-leave-guard';
@@ -120,7 +124,11 @@ export function ReviewWriteView({
       </PageContainer>
       <LeaveConfirmDialog
         open={leave.pendingHref != null}
-        onLeave={leave.confirmLeave}
+        onLeave={() => {
+          /** 쓰던 글을 버리고 나가기로 했으므로 초안도 남기지 않는다. */
+          clearReviewDraft(reviewDraftKey(ykiho, editId ?? undefined));
+          leave.confirmLeave();
+        }}
         onStay={leave.cancelLeave}
       />
     </div>

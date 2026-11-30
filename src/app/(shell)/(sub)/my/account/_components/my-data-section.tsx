@@ -9,11 +9,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { LEGAL_FACTS } from '@/config/legal';
-import {
-  isExportUnsupported,
-  myDataFileName,
-  saveJsonFile,
-} from '@/features/auth/my-data-export';
+import { myDataFileName, saveJsonFile } from '@/features/auth/my-data-export';
 import { exportMyData } from '@/features/auth/queries';
 import { errorMessageKey } from '@/lib/api/error-message';
 
@@ -81,9 +77,7 @@ export function MyDataSection() {
             )}
             {download.isError && (
               <p role="alert" className="text-body-sm text-danger">
-                {isExportUnsupported(download.error)
-                  ? t('exportUnsupported')
-                  : tErrors(errorMessageKey(download.error))}
+                {tErrors(errorMessageKey(download.error))}
               </p>
             )}
           </div>

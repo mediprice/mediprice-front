@@ -1,3 +1,5 @@
+import { timeoutSignal } from '@/lib/timeout-signal';
+
 export type RefreshOutcome = 'ok' | 'unauthenticated' | 'unavailable';
 
 /** 서버가 백엔드를 기다리는 시간(35초)보다 조금 길게 잡아, BFF가 먼저 답할 기회를 준다. */
@@ -11,22 +13,20 @@ export function createRefresher(
   let inFlight: Promise<RefreshOutcome> | null = null;
   let pauses = 0;
 
-  /** AbortSignal.timeout은 Safari 15 이하에 없어 AbortController와 타이머로 끊는다. */
   async function request(): Promise<RefreshOutcome> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timeout = timeoutSignal(timeoutMs);
     try {
       const response = await fetch(`${baseUrl}/session/refresh`, {
         method: 'POST',
         credentials: 'same-origin',
-        signal: controller.signal,
+        signal: timeout.signal,
       });
       if (response.ok) return 'ok';
       return response.status === 401 ? 'unauthenticated' : 'unavailable';
     } catch {
       return 'unavailable';
     } finally {
-      clearTimeout(timer);
+      timeout.clear();
     }
   }
 

@@ -23,6 +23,11 @@ describe('sanitizeReturnPath', () => {
     ['콜백 주소', '/oauth/callback'],
     ['빈 값', ''],
     ['512자 초과', `/${'a'.repeat(512)}`],
+    ['점 세그먼트로 만든 프로토콜 상대 주소', '/.//evil.example'],
+    ['인코딩한 점 세그먼트', '/%2e//evil.example'],
+    ['상위 세그먼트', '/..//evil.example'],
+    ['중간 상위 세그먼트', '/a/..//evil.example'],
+    ['대문자 인코딩 상위 세그먼트', '/%2E%2E//evil.example'],
   ])('%s(%s)는 거부한다', (_name, value) => {
     expect(sanitizeReturnPath(value)).toBeNull();
   });

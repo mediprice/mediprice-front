@@ -21,24 +21,13 @@ function layerBoundaries() {
     message:
       'lib과 components는 도메인·화면·서버 코드를 import할 수 없습니다. 도메인을 알면 features에 두세요.',
   };
-  const noPrimitives = {
-    group: ['@/components/primitives/*'],
-    message:
-      'shadcn 생성물은 components/ui에서 감싸서 씁니다. @/components/ui를 import하세요.',
-  };
 
   return [
     restrict(
       ['src/lib/**/*.{ts,tsx}', 'src/components/layout/**/*.{ts,tsx}'],
-      [noDomain, noPrimitives],
-    ),
-    restrict(
-      [
-        'src/components/ui/**/*.{ts,tsx}',
-        'src/components/primitives/**/*.{ts,tsx}',
-      ],
       [noDomain],
     ),
+    restrict(['src/components/ui/**/*.{ts,tsx}'], [noDomain]),
     restrict(
       ['src/features/**/*.{ts,tsx}'],
       [
@@ -47,7 +36,6 @@ function layerBoundaries() {
           message:
             'features는 app과 server를 import할 수 없습니다. server는 BFF 라우트(app/bff)만 사용합니다.',
         },
-        noPrimitives,
       ],
     ),
     restrict(
@@ -58,7 +46,6 @@ function layerBoundaries() {
           message:
             '화면 코드는 server를 import할 수 없습니다. app/bff 라우트와 서버 컴포넌트의 공개 조회(server/api)만 사용할 수 있습니다.',
         },
-        noPrimitives,
       ],
       [...TESTS, 'src/app/bff/**'],
     ),
@@ -96,12 +83,7 @@ function uiTextAndTokens() {
 
   return {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [
-      ...TESTS,
-      'src/server/**',
-      'src/app/bff/**',
-      'src/components/primitives/**',
-    ],
+    ignores: [...TESTS, 'src/server/**', 'src/app/bff/**'],
     rules: {
       'react/jsx-no-literals': [
         'error',

@@ -6,7 +6,7 @@ import { API, server } from '@/test/server';
 import { fetchPopularItems, fetchSiteStats } from './home-data';
 
 describe('fetchSiteStats', () => {
-  it('통계를 검증해 돌려준다', async () => {
+  it('통계를 돌려준다', async () => {
     server.use(
       http.get(`${API}/api/stats`, () =>
         HttpResponse.json({
@@ -27,9 +27,8 @@ describe('fetchSiteStats', () => {
   });
 
   it.each([
-    ['아직 배포 전(404)', () => new HttpResponse(null, { status: 404 })],
+    ['404', () => new HttpResponse(null, { status: 404 })],
     ['장애', () => HttpResponse.error()],
-    ['형식이 다름', () => HttpResponse.json({ hospitalCount: '많음' })],
   ])('%s이면 null이다', async (_, resolver) => {
     server.use(http.get(`${API}/api/stats`, resolver));
 
@@ -56,7 +55,13 @@ describe('fetchPopularItems', () => {
     );
 
     expect(await fetchPopularItems(6)).toEqual([
-      { rank: 1, npayCode: 'MX1220000', name: '도수치료' },
+      {
+        rank: 1,
+        npayCode: 'MX1220000',
+        name: '도수치료',
+        mdivName: null,
+        sdivName: null,
+      },
     ]);
     expect(limit).toBe('6');
   });

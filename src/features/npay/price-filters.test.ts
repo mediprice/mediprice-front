@@ -100,8 +100,8 @@ describe('toPriceConditions', () => {
         sort: 'price_asc',
       }),
     ).toEqual([
-      { sidoCode: '110000', institutionCode: '21' },
-      { sidoCode: '310000', institutionCode: '21' },
+      { sidoCode: ['110000'], institutionCode: '21' },
+      { sidoCode: ['310000'], institutionCode: '21' },
     ]);
   });
 
@@ -121,8 +121,8 @@ describe('toPriceConditions', () => {
     expect(
       toPriceConditions({ region: 'metro', sort: 'price_asc' }, band),
     ).toEqual([
-      { sidoCode: '110000', ...band },
-      { sidoCode: '310000', ...band },
+      { sidoCode: ['110000'], ...band },
+      { sidoCode: ['310000'], ...band },
     ]);
     expect(
       toPriceConditions({ region: 'all', sort: 'price_asc' }, band),
@@ -139,7 +139,7 @@ describe('toPriceConditions', () => {
         sggu: '110001',
         sort: 'price_asc',
       }),
-    ).toEqual([{ sidoCode: '110000', sgguCode: '110001' }]);
+    ).toEqual([{ sidoCode: ['110000'], sgguCode: '110001' }]);
   });
 });
 

@@ -273,6 +273,13 @@ export const restoredState = {
   getServer: () => false,
 };
 
+/** 건강 정보 동의를 거두면 대화에 불러온 나이대·알레르기를 지운다. 아직 불러오지 않은 저장 대화를 빈 대화로 덮지 않게 먼저 불러온다. */
+export async function forgetMedicalContext() {
+  if (!restoredState.get()) await restoreConversation();
+  const { context, setContext } = conversationStore.getState();
+  setContext({ ...context, ageBand: null, allergies: '' });
+}
+
 export function useConversation<T>(selector: (state: ConversationStore) => T) {
   return useStore(conversationStore, selector);
 }

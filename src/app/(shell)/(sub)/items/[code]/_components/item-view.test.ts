@@ -8,7 +8,6 @@ describe('resolveItemView', () => {
       resolveItemView({
         access: 'ready',
         geo: 'located',
-        consentRevoked: false,
       }),
     ).toBe('nearby');
   });
@@ -18,21 +17,15 @@ describe('resolveItemView', () => {
       resolveItemView({
         access: 'ready',
         geo: 'denied',
-        consentRevoked: false,
       }),
     ).toBe('regional');
-    expect(
-      resolveItemView({
-        access: 'ready',
-        geo: 'located',
-        consentRevoked: true,
-      }),
-    ).toBe('regional');
+    expect(resolveItemView({ access: 'needsConsent', geo: 'located' })).toBe(
+      'regional',
+    );
     expect(
       resolveItemView({
         access: 'signedOut',
         geo: 'idle',
-        consentRevoked: false,
       }),
     ).toBe('regional');
   });
@@ -42,7 +35,6 @@ describe('resolveItemView', () => {
       resolveItemView({
         access: 'ready',
         geo: 'pending',
-        consentRevoked: false,
       }),
     ).toBe('waiting');
   });

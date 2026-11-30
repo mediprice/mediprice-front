@@ -20,6 +20,8 @@ export function sanitizeReturnPath(value: unknown): string | null {
   }
   if (url.origin !== PLACEHOLDER_ORIGIN) return null;
   if (url.pathname === CALLBACK_PATH) return null;
+  /** `/.//x`처럼 점 세그먼트를 정규화하면 `//x`(프로토콜 상대 주소)가 될 수 있다. */
+  if (url.pathname.startsWith('//')) return null;
   return url.pathname + url.search;
 }
 

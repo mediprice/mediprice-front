@@ -46,6 +46,14 @@ export function isSameOrigin(request: NextRequest) {
   }
 }
 
+/** 다른 사이트의 요청이나 페이지 이동(주소창·링크·폼)으로 연 relay는 받지 않는다. 이 앱은 relay를 fetch로만 부른다. Fetch Metadata가 없는 클라이언트는 지금처럼 통과한다. */
+export function isCrossSiteOrNavigation(headers: Headers) {
+  return (
+    headers.get('sec-fetch-site') === 'cross-site' ||
+    headers.get('sec-fetch-mode') === 'navigate'
+  );
+}
+
 /** X-Forwarded-Host는 Vercel처럼 플랫폼이 덮어쓰는 환경에서만 믿는다. 그 밖에서는 클라이언트가 지어낼 수 있다. */
 function requestHostOf(headers: Headers) {
   const forwarded = process.env.VERCEL ? headers.get('x-forwarded-host') : null;
@@ -53,7 +61,7 @@ function requestHostOf(headers: Headers) {
 }
 
 const CLIENT_IP_HEADER = 'x-mediprice-client-ip';
-const SECRET_HEADER = 'x-mediprice-bff-secret';
+export const SECRET_HEADER = 'x-mediprice-bff-secret';
 
 /** 플랫폼(Vercel 등)이 붙인 사용자 IP. 형식이 IP가 아니면 버린다. */
 function clientIpOf(incoming: Headers) {

@@ -5,8 +5,35 @@ import { describe, expect, it, vi } from 'vitest';
 import { sharedRefresher } from '@/lib/api/refresh';
 import { server } from '@/test/server';
 
-import { sessionKeys } from './queries';
-import { completeOAuthCallback, signOut } from './session';
+const storage = vi.hoisted(() => {
+  const values = new Map<string, string>();
+  const fake = {
+    get length() {
+      return values.size;
+    },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
+    removeItem: (key: string) => void values.delete(key),
+    clear: () => values.clear(),
+  };
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    value: fake,
+    configurable: true,
+  });
+  Object.defineProperty(globalThis, 'window', {
+    value: { sessionStorage: fake },
+    configurable: true,
+  });
+  return fake;
+});
+
+const { CONVERSATION_STORAGE_KEY, conversationStore, restoreConversation } =
+  await import('@/features/ai/conversation-store');
+const { reviewDraftKey, writeReviewDraft } =
+  await import('@/features/reviews/review-draft');
+const { sessionKeys } = await import('./queries');
+const { completeOAuthCallback, signOut } = await import('./session');
 
 const BASE = 'http://app.test/bff';
 const hash = '#accessToken=a1&refreshToken=r1&expiresIn=3600&loginState=s1';
@@ -35,6 +62,24 @@ describe('completeOAuthCallback', () => {
       loginState: 's1',
     });
     expect(clearFragment).toHaveBeenCalledOnce();
+  });
+
+  it('일회용 로그인 코드와 확인 값을 BFF에 넘긴다', async () => {
+    let received: unknown;
+    server.use(
+      http.post(`${BASE}/session`, async ({ request }) => {
+        received = await request.json();
+        return HttpResponse.json({ authenticated: true });
+      }),
+    );
+
+    const result = await completeOAuthCallback('#code=c1&loginState=s1', {
+      baseUrl: BASE,
+      clearFragment: vi.fn(),
+    });
+
+    expect(result).toEqual({ ok: true, returnTo: null });
+    expect(received).toEqual({ code: 'c1', loginState: 's1' });
   });
 
   it('요청이 실패해도 fragment는 지운다', async () => {
@@ -208,5 +253,54 @@ describe('signOut', () => {
     server.use(http.delete(`${BASE}/session`, () => HttpResponse.error()));
 
     await expect(signOut(BASE)).resolves.toBeUndefined();
+  });
+});
+
+describe('로그아웃하면 이 탭에 남은 회원의 글을 지운다', () => {
+  it('AI 대화와 내 상황을 지우고 저장소에도 남기지 않는다', async () => {
+    storage.clear();
+    storage.setItem(
+      CONVERSATION_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        state: {
+          messages: [{ id: 'm1', role: 'user', text: '허리가 아파요' }],
+          serverState: null,
+          status: 'idle',
+          pendingInput: null,
+          requestId: null,
+          failure: null,
+          hasEmergency: false,
+          remainingTurns: 5,
+          dailyScope: 'member',
+          context: { location: null, ageBand: '30s', allergies: '페니실린' },
+          needsLocation: false,
+        },
+      }),
+    );
+    await restoreConversation();
+    expect(conversationStore.getState().messages).toHaveLength(1);
+
+    await signOut(BASE, new QueryClient());
+
+    expect(conversationStore.getState().messages).toEqual([]);
+    expect(conversationStore.getState().context.allergies).toBe('');
+    const saved = storage.getItem(CONVERSATION_STORAGE_KEY) ?? '';
+    expect(saved).not.toContain('허리가 아파요');
+    expect(saved).not.toContain('페니실린');
+  });
+
+  it('쓰던 후기 초안을 모두 지운다', async () => {
+    storage.clear();
+    const draft = { content: '친절했어요', visitedOn: '', paidAmount: '' };
+    writeReviewDraft(reviewDraftKey('Y1'), draft);
+    writeReviewDraft(reviewDraftKey('Y2', 7), draft);
+    storage.setItem('mediprice:other', 'keep');
+
+    await signOut(BASE, new QueryClient());
+
+    expect(storage.getItem(reviewDraftKey('Y1'))).toBeNull();
+    expect(storage.getItem(reviewDraftKey('Y2', 7))).toBeNull();
+    expect(storage.getItem('mediprice:other')).toBe('keep');
   });
 });

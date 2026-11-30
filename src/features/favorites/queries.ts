@@ -88,6 +88,8 @@ export const favoriteMutations = {
   toggle: () =>
     mutationOptions({
       mutationKey: favoriteKeys.toggle(),
+      /** 해제 뒤 되돌리기처럼 연달아 누른 변경이 순서대로 서버에 닿게 한 줄로 보낸다. */
+      scope: { id: 'favorites' },
       mutationFn: ({ ykiho, isFavorite }: FavoriteToggle) =>
         unwrap(
           isFavorite

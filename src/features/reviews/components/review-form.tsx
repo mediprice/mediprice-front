@@ -1,22 +1,24 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CircleAlert } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CircleAlert, PencilLine } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
-import {
-  Controller,
-  type DefaultValues,
-  useForm,
-  useWatch,
-} from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
-import { type Review, reviewMutations } from '@/features/reviews/queries';
+import {
+  isReviewAlreadyExists,
+  type Review,
+  reviewMutations,
+  reviewQueries,
+} from '@/features/reviews/queries';
 import {
   clearReviewDraft,
   readReviewDraft,
+  type ReviewDraft,
   reviewDraftKey,
   writeReviewDraft,
 } from '@/features/reviews/review-draft';
@@ -29,6 +31,7 @@ import {
   type ReviewFormInput,
   todayInSeoul,
 } from '@/features/reviews/schemas';
+import { reviewWriteHref } from '@/features/reviews/write-href';
 import { errorMessageKey } from '@/lib/api/error-message';
 
 import { FieldError } from './field-error';
@@ -62,7 +65,7 @@ export function ReviewForm({
   const [restoredDraft, setRestoredDraft] = useState(() =>
     readReviewDraft(draftKey),
   );
-  const [initialValues] = useState<DefaultValues<ReviewFormInput>>(() => ({
+  const [initialValues] = useState<ReviewDraft>(() => ({
     rating: review?.rating,
     content: review?.content ?? '',
     visitedOn: review?.visitedOn ?? '',
@@ -94,13 +97,17 @@ export function ReviewForm({
 
   const draftValues = useWatch({ control });
   useEffect(() => {
-    writeReviewDraft(draftKey, {
-      rating: draftValues.rating,
-      content: draftValues.content ?? '',
-      visitedOn: draftValues.visitedOn ?? '',
-      paidAmount: draftValues.paidAmount ?? '',
-    });
-  }, [draftKey, draftValues]);
+    writeReviewDraft(
+      draftKey,
+      {
+        rating: draftValues.rating,
+        content: draftValues.content ?? '',
+        visitedOn: draftValues.visitedOn ?? '',
+        paidAmount: draftValues.paidAmount ?? '',
+      },
+      initialValues,
+    );
+  }, [draftKey, draftValues, initialValues]);
 
   function discardDraft() {
     clearReviewDraft(draftKey);
@@ -116,6 +123,7 @@ export function ReviewForm({
   );
   const hasFieldErrors =
     save.isError && invalidFields(save.error, REVIEW_FORM_FIELDS).length > 0;
+  const alreadyWritten = isReviewAlreadyExists(save.error);
 
   useEffect(() => {
     onDirtyChange(isDirty && !save.isSuccess);
@@ -233,7 +241,9 @@ export function ReviewForm({
         <li>{t('noticePublic')}</li>
       </ul>
 
-      {save.isError && !hasFieldErrors && (
+      {alreadyWritten && <AlreadyWrittenNotice ykiho={ykiho} />}
+
+      {save.isError && !hasFieldErrors && !alreadyWritten && (
         <div
           role="alert"
           className="flex items-start gap-2 rounded-xl bg-danger-tint px-4 py-4 text-danger"
@@ -274,5 +284,33 @@ export function ReviewForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** 한 병원에는 후기를 하나만 쓸 수 있다. 쓴 후기를 찾으면 바로 고치러, 못 찾으면 내 후기 목록으로 보낸다. */
+function AlreadyWrittenNotice({ ykiho }: { ykiho: string }) {
+  const t = useTranslations('reviews.form');
+  const existing = useQuery(reviewQueries.myReviewAtHospital(ykiho));
+  const href = existing.data
+    ? reviewWriteHref(ykiho, { edit: existing.data.id })
+    : ('/my/reviews' as const);
+  return (
+    <div
+      role="alert"
+      className="flex flex-col gap-3 rounded-xl bg-surface px-4 py-4 lg:px-5"
+    >
+      <div className="flex flex-col gap-0.5">
+        <p className="text-label-bold">{t('alreadyWrittenTitle')}</p>
+        <p className="text-body-sm text-text-secondary">
+          {t('alreadyWrittenDescription')}
+        </p>
+      </div>
+      <Button asChild variant="tint" size="md" className="w-fit">
+        <Link href={href}>
+          <PencilLine aria-hidden="true" />
+          {t('alreadyWrittenEdit')}
+        </Link>
+      </Button>
+    </div>
   );
 }

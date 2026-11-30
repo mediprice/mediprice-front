@@ -42,6 +42,7 @@ const MESSAGE_KEY_BY_CODE = {
   REPORT_NOT_FOUND: 'reportNotFound',
   HISTORY_NOT_FOUND: 'historyNotFound',
   REVIEW_ALREADY_REPORTED: 'reviewAlreadyReported',
+  REVIEW_ALREADY_EXISTS: 'reviewAlreadyExists',
   REPORT_ALREADY_RESOLVED: 'reportAlreadyResolved',
   CLAIM_UNAVAILABLE: 'claimUnavailable',
   CLAIM_NOTICE_VERSION_OUTDATED: 'claimNoticeOutdated',

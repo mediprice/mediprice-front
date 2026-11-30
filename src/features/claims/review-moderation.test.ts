@@ -1,65 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { measurePhase, readReviewModeration } from './review-moderation';
-
-const base = { id: 1, status: 'ACTIVE', content: '후기' };
-
-describe('readReviewModeration', () => {
-  it('임시조치가 없는 공개 후기', () => {
-    expect(readReviewModeration(base)).toEqual({
-      status: 'ACTIVE',
-      temporaryMeasure: null,
-    });
-  });
-
-  it('생성 타입에 없는 상태와 temporaryMeasure를 읽는다', () => {
-    expect(
-      readReviewModeration({
-        ...base,
-        status: 'TEMPORARILY_HIDDEN',
-        temporaryMeasure: {
-          hiddenUntil: '2026-12-19T03:00:00.123456Z',
-          reasons: ['PRIVACY', 'DEFAMATION', 'PRIVACY'],
-          objectionAvailable: true,
-        },
-      }),
-    ).toEqual({
-      status: 'TEMPORARILY_HIDDEN',
-      temporaryMeasure: {
-        hiddenUntil: '2026-12-19T03:00:00.123456Z',
-        reasons: ['DEFAMATION', 'PRIVACY'],
-        objectionAvailable: true,
-      },
-    });
-    expect(readReviewModeration({ ...base, status: 'DELETED' }).status).toBe(
-      'DELETED',
-    );
-  });
-
-  it('모르는 사유는 빼고, 모르는 상태는 공개로 보지 않는다', () => {
-    const result = readReviewModeration({
-      ...base,
-      status: 'ARCHIVED',
-      temporaryMeasure: {
-        hiddenUntil: '2026-12-19T03:00:00Z',
-        reasons: ['NEW_REASON', 'OTHER'],
-        objectionAvailable: false,
-      },
-    });
-    expect(result.status).toBe('HIDDEN');
-    expect(result.temporaryMeasure?.reasons).toEqual(['OTHER']);
-  });
-
-  it('임시조치 정보가 깨져 있으면 없는 것으로 본다', () => {
-    expect(
-      readReviewModeration({
-        ...base,
-        status: 'TEMPORARILY_HIDDEN',
-        temporaryMeasure: { hiddenUntil: '내일', reasons: [] },
-      }).temporaryMeasure,
-    ).toBeNull();
-  });
-});
+import { measurePhase } from './review-moderation';
 
 describe('measurePhase', () => {
   const measure = {

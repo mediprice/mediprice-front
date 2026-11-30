@@ -38,6 +38,9 @@
     "submitEdit": "수정 저장",
     "failedTitle": "후기를 게시하지 못했어요.",
     "failedTitleEdit": "후기를 수정하지 못했어요.",
+    "alreadyWrittenTitle": "이 병원에는 이미 쓴 후기가 있어요",
+    "alreadyWrittenDescription": "후기는 병원마다 하나씩 쓸 수 있어요. 새로 쓰는 대신 쓴 후기를 고쳐 주세요.",
+    "alreadyWrittenEdit": "쓴 후기 고치기",
     "errors": {
       "ratingRequired": "평점을 골라 주세요.",
       "contentTooShort": "후기를 10자 이상 남겨 주세요.",

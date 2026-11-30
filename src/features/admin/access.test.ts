@@ -8,6 +8,7 @@ describe('isAdmin', () => {
     email: 'ops@example.com',
     name: null,
     profileImageUrl: null,
+    requiredConsentsMissing: false,
   };
 
   it('역할이 정확히 ADMIN일 때만 운영자다', () => {

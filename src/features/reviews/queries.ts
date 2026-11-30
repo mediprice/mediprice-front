@@ -9,7 +9,6 @@ import { apiClient } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/lib/api/schema';
 import { unwrap } from '@/lib/api/unwrap';
-import { shouldRetryQuery } from '@/lib/query-client';
 
 import type { ReportForm, ReviewForm } from './schemas';
 
@@ -42,6 +41,8 @@ export const reviewKeys = {
   myList: () => [...reviewKeys.mine(), 'list'] as const,
   myReview: (reviewId: number) =>
     [...reviewKeys.mine(), 'detail', reviewId] as const,
+  myReviewAtHospital: (ykiho: string) =>
+    [...reviewKeys.mine(), 'hospital', ykiho] as const,
 };
 
 function fetchMyReviews(page: number, size: number) {
@@ -53,18 +54,15 @@ function fetchMyReviews(page: number, size: number) {
 }
 
 /** 후기 한 건을 읽는 API가 없어 내 후기 목록을 넘기며 찾는다. 없으면 null이다. */
-async function findMyReview(reviewId: number): Promise<Review | null> {
+async function findMyReview(
+  matches: (review: Review) => boolean,
+): Promise<Review | null> {
   for (let page = 0; ; page += 1) {
     const result = await fetchMyReviews(page, MAX_PAGE_SIZE);
-    const found = result.content.find((review) => review.id === reviewId);
+    const found = result.content.find(matches);
     if (found) return found;
     if (page + 1 >= result.totalPages) return null;
   }
-}
-
-/** 후기는 부가 정보라 5xx에도 한 번만 다시 시도해 빨리 실패를 보여 준다(기본 3번이면 스켈레톤이 6초 넘게 남는다). */
-function retryOnce(failureCount: number, error: unknown) {
-  return shouldRetryQuery(failureCount, error) && failureCount < 1;
 }
 
 export const reviewQueries = {
@@ -83,7 +81,6 @@ export const reviewQueries = {
             },
           }),
         ),
-      retry: retryOnce,
       initialPageParam: 0,
       getNextPageParam: (last) =>
         last.page + 1 < last.totalPages ? last.page + 1 : undefined,
@@ -94,7 +91,6 @@ export const reviewQueries = {
       queryKey: reviewKeys.myList(),
       queryFn: ({ pageParam }) =>
         fetchMyReviews(pageParam, MY_REVIEW_PAGE_SIZE),
-      retry: retryOnce,
       initialPageParam: 0,
       getNextPageParam: (last) =>
         last.page + 1 < last.totalPages ? last.page + 1 : undefined,
@@ -103,10 +99,21 @@ export const reviewQueries = {
   myReview: (reviewId: number) =>
     queryOptions({
       queryKey: reviewKeys.myReview(reviewId),
-      queryFn: () => findMyReview(reviewId),
-      retry: retryOnce,
+      queryFn: () => findMyReview((review) => review.id === reviewId),
+    }),
+
+  /** 한 병원에는 후기를 하나만 쓸 수 있어 이미 쓴 후기를 고치러 보낼 때 쓴다. */
+  myReviewAtHospital: (ykiho: string) =>
+    queryOptions({
+      queryKey: reviewKeys.myReviewAtHospital(ykiho),
+      queryFn: () => findMyReview((review) => review.ykiho === ykiho),
     }),
 };
+
+/** 백엔드는 한 계정이 한 병원에 후기를 하나만 받는다. */
+export function isReviewAlreadyExists(error: unknown) {
+  return error instanceof ApiError && error.code === 'REVIEW_ALREADY_EXISTS';
+}
 
 /** 후기가 바뀌면 병원 목록·내 후기·평점 정렬이 모두 달라지므로 후기 캐시 전체를 다시 받는다. 뮤테이션이 다시 받기를 기다리지 않게 해서, 목록에서 카드가 사라지기 전에 화면의 성공 처리가 먼저 돈다. */
 function invalidateReviews(queryClient: QueryClient) {

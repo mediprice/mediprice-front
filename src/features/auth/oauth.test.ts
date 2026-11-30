@@ -61,14 +61,45 @@ describe('loginStartHref', () => {
 });
 
 describe('parseOAuthCallbackHash', () => {
-  it('토큰을 읽는다', () => {
+  it('일회용 로그인 코드를 읽는다', () => {
+    expect(
+      parseOAuthCallbackHash('#code=c-1&loginState=s-1&returnTo=%2Fmy'),
+    ).toEqual({
+      ok: true,
+      credential: { code: 'c-1' },
+      loginState: 's-1',
+      returnTo: '/my',
+    });
+  });
+
+  it('코드와 토큰이 함께 오면 코드만 쓴다', () => {
+    expect(
+      parseOAuthCallbackHash(
+        '#code=c-1&accessToken=a&refreshToken=r&expiresIn=60&loginState=s',
+      ),
+    ).toMatchObject({ ok: true, credential: { code: 'c-1' } });
+  });
+
+  it('코드에 로그인 요청 확인 값이 없으면 MISSING_LOGIN_STATE다', () => {
+    expect(parseOAuthCallbackHash('#code=c-1')).toEqual({
+      ok: false,
+      code: 'MISSING_LOGIN_STATE',
+      returnTo: null,
+    });
+  });
+
+  it('예전 형식의 토큰을 읽는다', () => {
     expect(
       parseOAuthCallbackHash(
         '#accessToken=a.b.c&refreshToken=r%2B1&expiresIn=3600&loginState=s-1',
       ),
     ).toEqual({
       ok: true,
-      tokens: { accessToken: 'a.b.c', refreshToken: 'r+1', expiresIn: 3600 },
+      credential: {
+        accessToken: 'a.b.c',
+        refreshToken: 'r+1',
+        expiresIn: 3600,
+      },
       loginState: 's-1',
       returnTo: null,
     });

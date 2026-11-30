@@ -47,8 +47,7 @@ function isStale(client: QueryClient, queryKey: readonly unknown[]) {
 }
 
 describe('claimNoticeState', () => {
-  it('서버에 기능이 없으면 unsupported, 접수 중단·버전 불일치면 closed다', () => {
-    expect(claimNoticeState(null)).toBe('unsupported');
+  it('접수 중단·버전 불일치면 closed다', () => {
     expect(
       claimNoticeState({ available: false, privacyNoticeVersion: null }),
     ).toBe('closed');
@@ -74,30 +73,11 @@ describe('claimQueries.notice', () => {
     ).resolves.toEqual(notice);
   });
 
-  it.each([
-    [404, 'RESOURCE_NOT_FOUND'],
-    [401, 'UNAUTHORIZED'],
-  ])('배포된 백엔드에 경로가 없으면(%i %s) null이다', async (status, code) => {
-    server.use(
-      http.get(NOTICE, () => error(status, code)),
-      http.post(`${BASE}/session/refresh`, () => error(401, 'UNAUTHORIZED')),
-    );
-
-    await expect(
-      newClient().fetchQuery(claimQueries.notice()),
-    ).resolves.toBeNull();
-  });
-
-  it('장애와 모양이 다른 응답은 그대로 던진다', async () => {
+  it('장애는 그대로 던진다', async () => {
     server.use(http.get(NOTICE, () => error(503, 'UPSTREAM_UNAVAILABLE')));
     await expect(
       newClient().fetchQuery(claimQueries.notice()),
     ).rejects.toMatchObject({ status: 503 });
-
-    server.use(http.get(NOTICE, () => HttpResponse.json({ available: 'yes' })));
-    await expect(
-      newClient().fetchQuery(claimQueries.notice()),
-    ).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 });
 

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import { createUntypedRequest } from '@/lib/api/untyped-request';
+import { createApiClient } from '@/lib/api/client';
 import { server } from '@/test/server';
 
 import { createConsentApi } from './consent-api';
@@ -9,7 +9,7 @@ import { requiredConsentDecisions } from './required-consent';
 
 const BASE = 'http://app.test/bff';
 const CONSENTS = `${BASE}/api/users/me/consents`;
-const api = createConsentApi(createUntypedRequest({ baseUrl: BASE }));
+const api = createConsentApi(createApiClient({ baseUrl: BASE }));
 
 const status = {
   requiredConsentsMissing: false,
@@ -67,14 +67,6 @@ describe('createConsentApi', () => {
     await expect(api.save(requiredConsentDecisions())).rejects.toMatchObject({
       status: 409,
       code: 'CONSENT_VERSION_OUTDATED',
-    });
-  });
-
-  it('모양이 다른 응답은 INVALID_RESPONSE로 실패한다', async () => {
-    server.use(http.get(CONSENTS, () => HttpResponse.json({ consents: 1 })));
-
-    await expect(api.fetchStatus()).rejects.toMatchObject({
-      code: 'INVALID_RESPONSE',
     });
   });
 

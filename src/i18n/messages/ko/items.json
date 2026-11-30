@@ -99,7 +99,7 @@
   },
   "nearby": {
     "title": "내 주변 병원",
-    "titleWithCount": "내 주변 병원 {count}곳",
+    "titleWithCount": "내 주변 병원 {count}곳{more, select, yes { 이상} other {}}",
     "showRegional": "지역 가격 목록 보기",
     "sortLabel": "정렬",
     "sortDistance": "가까운 순",

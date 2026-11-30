@@ -12,6 +12,7 @@ describe('errorMessageKey', () => {
     ['REVIEW_FORBIDDEN', 403, 'forbidden'],
     ['HOSPITAL_NOT_FOUND', 404, 'hospitalNotFound'],
     ['REVIEW_ALREADY_REPORTED', 409, 'reviewAlreadyReported'],
+    ['REVIEW_ALREADY_EXISTS', 409, 'reviewAlreadyExists'],
     ['UPSTREAM_UNAVAILABLE', 502, 'serverUnavailable'],
     ['UPSTREAM_TIMEOUT', 504, 'serverUnavailable'],
     ['INVALID_RESPONSE', 200, 'server'],

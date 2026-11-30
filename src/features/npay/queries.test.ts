@@ -121,8 +121,8 @@ describe('npayQueries.summaryOf', () => {
 
     const data = await new QueryClient().fetchQuery(
       npayQueries.summaryOf('MX1220000', [
-        { sidoCode: '110000', institutionCode: '21' },
-        { sidoCode: '310000', institutionCode: '21' },
+        { sidoCode: ['110000'], institutionCode: '21' },
+        { sidoCode: ['310000'], institutionCode: '21' },
       ]),
     );
 
@@ -164,8 +164,8 @@ describe('npayQueries.priceList', () => {
     const data = await new QueryClient().fetchInfiniteQuery(
       npayQueries.priceList('MX1220000', {
         conditions: [
-          { sidoCode: '110000', institutionCode: '21' },
-          { sidoCode: '310000', institutionCode: '21' },
+          { sidoCode: ['110000'], institutionCode: '21' },
+          { sidoCode: ['310000'], institutionCode: '21' },
         ],
         sort: 'price_asc',
       }),

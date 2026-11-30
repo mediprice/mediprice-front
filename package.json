@@ -22,8 +22,7 @@
     "prepare": "husky",
     "test": "vitest run",
     "launch:check": "dotenv -v LAUNCH_CHECK=1 -- vitest run src/config/legal-config.launch.test.ts",
-    "api:generate": "dotenv -c -- node scripts/generate-api.mjs",
-    "ui:add": "node scripts/ui-add.mjs"
+    "api:generate": "dotenv -c -- node scripts/generate-api.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "5.9.1",
@@ -49,7 +48,6 @@
   "devDependencies": {
     "@commitlint/cli": "21.2.3",
     "@commitlint/config-conventional": "21.2.3",
-    "@playwright/test": "1.64.0",
     "@tailwindcss/postcss": "4.3.3",
     "@tanstack/eslint-plugin-query": "5.104.2",
     "@tanstack/react-query-devtools": "5.104.2",
@@ -70,7 +68,6 @@
     "postcss": "8.5.30",
     "prettier": "3.9.10",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "shadcn": "4.21.4",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "vitest": "5.1.0"

@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
-import { SESSION_PROBE_HEADER, SESSION_PROBE_VERSION } from '@/lib/api/paths';
 import { sessionCookieNames } from '@/server/bff/cookies';
 import { bffRequest } from '@/test/request';
 import { API, server } from '@/test/server';
@@ -41,8 +40,109 @@ function postSession(
   return POST(bffRequest('/bff/session', { method: 'POST', body, cookies }));
 }
 
+describe('POST /bff/session (일회용 로그인 코드)', () => {
+  const codeSignIn = { code: 'c1', loginState: state };
+
+  function exchangeReturns(resolver: Parameters<typeof http.post>[1]) {
+    const backend = vi.fn(resolver);
+    server.use(http.post(`${API}/api/auth/exchange`, backend));
+    return backend;
+  }
+
+  it('백엔드에서 코드를 토큰으로 바꿔 httpOnly 쿠키로 설정한다', async () => {
+    let received: unknown;
+    exchangeReturns(async ({ request }) => {
+      received = await request.json();
+      return HttpResponse.json(tokens);
+    });
+
+    const response = await postSession(codeSignIn);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ authenticated: true });
+    expect(received).toEqual(codeSignIn);
+    const cookies = setCookies(response);
+    expect(cookies.find((c) => c.startsWith(`${ACCESS_COOKIE}=a1`))).toMatch(
+      /HttpOnly/i,
+    );
+    expect(cookies.find((c) => c.startsWith(`${REFRESH_COOKIE}=r1`))).toMatch(
+      /HttpOnly/i,
+    );
+    expectLoginStateCleared(response);
+  });
+
+  it('로그인 요청 확인 값이 쿠키와 다르면 백엔드를 부르지 않고 403이다', async () => {
+    const backend = exchangeReturns(() => HttpResponse.json(tokens));
+
+    const response = await postSession(codeSignIn, {
+      [LOGIN_STATE]: `${state}x`,
+    });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      code: 'LOGIN_STATE_MISMATCH',
+    });
+    expect(backend).not.toHaveBeenCalled();
+    expect(sessionCookiesOf(response)).toEqual([]);
+    expectLoginStateCleared(response);
+  });
+
+  it.each([
+    [
+      '코드가 없거나 만료되면(401)',
+      () =>
+        HttpResponse.json(
+          { code: 'LOGIN_CODE_INVALID', message: 'x', errors: [] },
+          { status: 401 },
+        ),
+    ],
+    [
+      '비밀값이 맞지 않으면(403)',
+      () => new HttpResponse(null, { status: 403 }),
+    ],
+  ])('%s 401이고 세션을 만들지 않는다', async (_name, resolver) => {
+    exchangeReturns(resolver);
+
+    const response = await postSession(codeSignIn);
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({
+      code: 'LOGIN_CODE_INVALID',
+    });
+    expect(sessionCookiesOf(response)).toEqual([]);
+    expectLoginStateCleared(response);
+  });
+
+  it.each([
+    ['연결 실패', () => HttpResponse.error()],
+    ['백엔드 장애', () => new HttpResponse(null, { status: 503 })],
+    ['토큰 형식이 아니면', () => HttpResponse.json({ accessToken: 'a1' })],
+  ])('%s 502이고 세션을 만들지 않는다', async (_name, resolver) => {
+    exchangeReturns(resolver);
+
+    const response = await postSession(codeSignIn);
+
+    expect(response.status).toBe(502);
+    expect(sessionCookiesOf(response)).toEqual([]);
+    expectLoginStateCleared(response);
+  });
+
+  it.each([
+    ['빈 코드', { code: '', loginState: state }],
+    ['너무 긴 코드', { code: 'c'.repeat(257), loginState: state }],
+    ['확인 값 누락', { code: 'c1' }],
+  ])('%s이면 400이고 백엔드를 부르지 않는다', async (_name, body) => {
+    const backend = exchangeReturns(() => HttpResponse.json(tokens));
+
+    const response = await postSession(body);
+
+    expect(response.status).toBe(400);
+    expect(backend).not.toHaveBeenCalled();
+  });
+});
+
 describe('POST /bff/session', () => {
-  it('로그인 요청 확인 값이 쿠키와 같으면 두 토큰을 httpOnly 쿠키로 설정한다', async () => {
+  it('예전 형식: 로그인 요청 확인 값이 쿠키와 같으면 두 토큰을 httpOnly 쿠키로 설정한다', async () => {
     const response = await postSession(signIn);
 
     expect(response.status).toBe(200);
@@ -108,8 +208,6 @@ describe('POST /bff/session', () => {
 });
 
 describe('GET /bff/session', () => {
-  const probe = { [SESSION_PROBE_HEADER]: SESSION_PROBE_VERSION };
-
   const user = {
     id: 1,
     email: 'user@example.com',
@@ -130,7 +228,6 @@ describe('GET /bff/session', () => {
     const response = await GET(
       bffRequest('/bff/session', {
         cookies: { [ACCESS_COOKIE]: 'a1' },
-        headers: probe,
       }),
     );
 
@@ -160,7 +257,6 @@ describe('GET /bff/session', () => {
       const response = await GET(
         bffRequest('/bff/session', {
           cookies: { [ACCESS_COOKIE]: 'a1', [REFRESH_COOKIE]: 'r1' },
-          headers: probe,
         }),
       );
 
@@ -171,7 +267,7 @@ describe('GET /bff/session', () => {
   );
 
   it('쿠키가 없으면 로그아웃 상태다', async () => {
-    const response = await GET(bffRequest('/bff/session', { headers: probe }));
+    const response = await GET(bffRequest('/bff/session'));
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ authenticated: false });
@@ -184,7 +280,6 @@ describe('GET /bff/session', () => {
     const response = await GET(
       bffRequest('/bff/session', {
         cookies: { [REFRESH_COOKIE]: randomUUID() },
-        headers: probe,
       }),
     );
 
@@ -197,64 +292,23 @@ describe('GET /bff/session', () => {
     expect(setCookies(response)).toEqual([]);
   });
 
-  describe('표시 헤더가 없는 이전 클라이언트', () => {
-    const legacy = () =>
+  it('다른 출처에서 와도 재발급하지 않는다', async () => {
+    const backend = vi.fn(() => HttpResponse.json({}));
+    server.use(http.post(`${API}/api/auth/refresh`, backend));
+
+    const response = await GET(
       bffRequest('/bff/session', {
         cookies: { [REFRESH_COOKIE]: randomUUID() },
-      });
+        origin: 'https://evil.example',
+      }),
+    );
 
-    it('Refresh만 있으면 예전처럼 재발급해서 쿠키를 새로 설정한다', async () => {
-      server.use(
-        http.post(`${API}/api/auth/refresh`, () =>
-          HttpResponse.json({
-            accessToken: 'a2',
-            refreshToken: 'r2',
-            tokenType: 'Bearer',
-            expiresIn: 3600,
-          }),
-        ),
-      );
-
-      const response = await GET(legacy());
-
-      expect(await response.json()).toEqual({ authenticated: true });
-      expect(
-        setCookies(response).some((c) => c.startsWith(`${ACCESS_COOKIE}=a2`)),
-      ).toBe(true);
-      expect(
-        setCookies(response).some((c) => c.startsWith(`${REFRESH_COOKIE}=r2`)),
-      ).toBe(true);
+    expect(await response.json()).toEqual({
+      authenticated: false,
+      refreshable: true,
     });
-
-    it('Refresh가 거부되면 쿠키를 지우고 로그아웃 상태다', async () => {
-      server.use(
-        http.post(`${API}/api/auth/refresh`, () =>
-          HttpResponse.json(
-            { code: 'EXPIRED_REFRESH_TOKEN', message: '만료', errors: [] },
-            { status: 401 },
-          ),
-        ),
-      );
-
-      const response = await GET(legacy());
-
-      expect(await response.json()).toEqual({ authenticated: false });
-      expect(setCookies(response)).toHaveLength(2);
-      expect(setCookies(response).every((c) => /Max-Age=0/i.test(c))).toBe(
-        true,
-      );
-    });
-
-    it('백엔드에 닿지 못하면 502이고 쿠키는 그대로 둔다', async () => {
-      server.use(
-        http.post(`${API}/api/auth/refresh`, () => HttpResponse.error()),
-      );
-
-      const response = await GET(legacy());
-
-      expect(response.status).toBe(502);
-      expect(setCookies(response)).toEqual([]);
-    });
+    expect(backend).not.toHaveBeenCalled();
+    expect(setCookies(response)).toEqual([]);
   });
 });
 

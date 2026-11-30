@@ -1,7 +1,7 @@
 import { formatItemPath } from '@/features/npay/item-name';
 import type { components } from '@/lib/api/schema';
 
-type NpayItem = components['schemas']['NpayItemResponse'];
+type NpayItem = Omit<components['schemas']['NpayItemResponse'], 'priceSummary'>;
 type CategoryRef = { code: string; name: string };
 
 export type ItemGroup<T extends NpayItem> = {

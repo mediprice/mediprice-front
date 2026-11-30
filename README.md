@@ -19,14 +19,13 @@ pnpm dev
 
 환경변수는 `src/env.ts`가 zod로 검증한다. 실제 비밀값은 `.env`(git 제외)와 Vercel 환경변수에만 둔다.
 
-| 명령                 | 설명                                                                                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`         | lint, typecheck, format, knip, test를 모두 실행(PR 전에 실행)                                                                                   |
-| `pnpm test`          | 단위 테스트(vitest + msw)                                                                                                                       |
-| `pnpm format`        | 포맷 자동 수정                                                                                                                                  |
-| `pnpm api:generate`  | 백엔드 `/api-docs`에서 타입을 다시 생성                                                                                                         |
-| `pnpm launch:check`  | 출시 전 법적 고지 설정(`src/config/legal-facts.json`)에 빈 값이 없는지 확인([`docs/legal-launch-checklist.md`](docs/legal-launch-checklist.md)) |
-| `pnpm ui:add <이름>` | shadcn 컴포넌트를 `src/components/primitives`에 추가(지금은 쓰는 생성물이 없다)                                                                 |
+| 명령                | 설명                                                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`        | lint, typecheck, format, knip, test를 모두 실행(PR 전에 실행)                                                                                   |
+| `pnpm test`         | 단위 테스트(vitest + msw)                                                                                                                       |
+| `pnpm format`       | 포맷 자동 수정                                                                                                                                  |
+| `pnpm api:generate` | 백엔드 `/api-docs`에서 타입을 다시 생성                                                                                                         |
+| `pnpm launch:check` | 출시 전 법적 고지 설정(`src/config/legal-facts.json`)에 빈 값이 없는지 확인([`docs/legal-launch-checklist.md`](docs/legal-launch-checklist.md)) |
 
 ## 백엔드 연동 구조
 
@@ -50,7 +49,7 @@ src/
   server/bff/         서버 전용: 쿠키, 업스트림 호출, 재발급, 응답 헬퍼
   server/api/         서버 컴포넌트의 익명 공개 조회(publicApi), 요청마다 QueryClient, 404 판정
   lib/api/            타입(schema.d.ts, 생성물), 클라이언트, 에러, 에러 코드 → 문구 키, 쿼리 직렬화, 세션 만료·필수 동의 누락 이벤트
-  features/<도메인>/  쿼리 옵션(queryOptions)과 쿼리 키, 생성 타입에 아직 없는 호출(api.ts). auth는 로그인 창·콜백·세션 훅(`useSession`)
+  features/<도메인>/  쿼리 옵션(queryOptions)과 쿼리 키, 엔드포인트 호출 묶음(api.ts). auth는 로그인 창·콜백·세션 훅(`useSession`)
 ```
 
 ### 호출하는 법
@@ -70,7 +69,7 @@ const { data: hospital } = useQuery(hospitalQueries.detail(ykiho));
 
 1. 로그인이 필요한 동작은 `useLoginGuard()`로 감싸거나 `openLoginDialog({ reason })`를 부른다. 로그인 창(`LoginDialog`)은 `(shell)/layout.tsx`의 `<AuthDialogs/>`가 한 번만 렌더한다.
 2. "Google로 계속하기"는 `startGoogleLogin(returnTo)`로 백엔드 로그인 주소(`loginUrl`)로 이동한다. 이때 `redirect_uri`(이 앱의 `/oauth/callback`)와 `return_to`(돌아올 경로)를 붙이고, 같은 경로를 sessionStorage에도 저장해 둔다.
-3. 백엔드가 `/oauth/callback#accessToken=…[&returnTo=…]`로 돌려보내면 콜백 페이지가 토큰을 BFF 쿠키로 바꾸고 주소창에서 지운 뒤 `returnTo` → sessionStorage → `/` 순서로 돌아간다.
+3. 백엔드가 `/oauth/callback#code=…&loginState=…[&returnTo=…]`로 돌려보내면 콜백 페이지가 코드를 `POST /bff/session`에 넘긴다. BFF는 확인 값 쿠키를 대조한 뒤 비밀값과 함께 백엔드 `/api/auth/exchange`에서 토큰으로 바꿔 쿠키로 심는다. 콜백 페이지는 주소창에서 fragment를 지운 뒤 `returnTo` → sessionStorage → `/` 순서로 돌아간다.
 4. 화면에서는 `useSession()`(`pending | authenticated | anonymous | error`)으로 로그인 상태를 읽는다. 로그인이 필요한 영역은 `<LoginRequired reason="…">`로 감싼다. 로그아웃은 `signOut()`.
 
 > `redirect_uri`·`return_to`는 백엔드 `fix/frontend-integration` 브랜치에서 지원한다. 배포되기 전의 백엔드는 두 값을 무시하고 자기 기본 주소로 돌려보낸다.
@@ -81,7 +80,7 @@ const { data: hospital } = useQuery(hospitalQueries.detail(ykiho));
 
 화면을 만들 때 알아둘 것:
 
-- **컴포넌트**: `components/ui`(Figma와 1:1인 디자인 시스템), `components/layout`(TopNav·탭바 같은 틀), `features/<도메인>/components`(도메인 UI). `ui`는 `radix-ui`를 직접 감싼다. shadcn 생성물을 들이면 `components/primitives`에 두고 `ui`에서만 감싼다(6장).
+- **컴포넌트**: `components/ui`(Figma와 1:1인 디자인 시스템), `components/layout`(TopNav·탭바 같은 틀), `features/<도메인>/components`(도메인 UI). `ui`는 `radix-ui`를 직접 감싼다.
 - **색·글자**: Figma 토큰 이름 그대로 쓴다(`bg-primary`, `text-text-secondary`, `text-title`, `shadow-card`). 토큰은 `src/app/globals.css`에 있고 Tailwind 기본 팔레트는 지워져 있다(8장).
 - **문구**: 화면에 보이는 글은 `src/i18n/messages/ko/<네임스페이스>.json`에 두고 `useTranslations`로 쓴다. 날짜는 `useFormatter`로 포맷한다(서울 시간 고정). 에러 문구는 `errorMessageKey(error)`로 고른다(12장).
 - **모바일**: 기본 클래스가 모바일(360px), `lg:`부터 데스크톱(1440px)이다(13장).

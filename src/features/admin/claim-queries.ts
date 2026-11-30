@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query';
 
 import { reviewKeys } from '@/features/reviews/queries';
-import { ApiError, isUnsupportedEndpoint } from '@/lib/api/errors';
+import { ApiError } from '@/lib/api/errors';
 
 import {
   type AdminClaim,
@@ -37,19 +37,12 @@ export const adminClaimQueries = {
       placeholderData: claim,
     }),
 
-  /** 개수만 필요해서 한 건짜리 페이지의 totalElements를 쓴다. 서버에 기능이 없으면 null이다. */
+  /** 개수만 필요해서 한 건짜리 페이지의 totalElements를 쓴다. */
   count: (status: ClaimStatus) =>
     queryOptions({
       queryKey: adminKeys.claimCount(status),
-      queryFn: async () => {
-        try {
-          const page = await adminClaimApi.list({ status, page: 0, size: 1 });
-          return page.totalElements;
-        } catch (error) {
-          if (isUnsupportedEndpoint(error)) return null;
-          throw error;
-        }
-      },
+      queryFn: async () =>
+        (await adminClaimApi.list({ status, page: 0, size: 1 })).totalElements,
     }),
 };
 

@@ -11,7 +11,6 @@ import type { ItemResult } from '@/features/search/queries';
 
 import { ItemRow } from './item-row';
 import { KeepPhrase } from './keep-phrase';
-import { ListSkeleton } from './list-skeleton';
 import { UnpricedItems } from './unpriced-items';
 
 /**
@@ -23,10 +22,7 @@ export function ItemGroupList({
   region,
   headingAs: Heading = 'h2',
   omitSharedMajor = false,
-  isFilling = false,
 }: {
-  /** 가격 있는 항목을 찾으려고 다음 페이지를 저절로 읽는 중이면 가격 없는 목록 대신 뼈대를 둔다(열림 상태가 미리 굳지 않게). */
-  isFilling?: boolean;
   /** 받은 순서대로의 페이지. */
   pages: readonly (readonly ItemResult[])[];
   region: ServiceRegion;
@@ -76,16 +72,12 @@ export function ItemGroupList({
           </section>
         );
       })}
-      {isFilling && !hasPriced ? (
-        <ListSkeleton />
-      ) : (
-        unpriced.length > 0 && (
-          <UnpricedItems
-            items={unpriced}
-            region={region}
-            defaultOpen={!hasPriced}
-          />
-        )
+      {unpriced.length > 0 && (
+        <UnpricedItems
+          items={unpriced}
+          region={region}
+          defaultOpen={!hasPriced}
+        />
       )}
     </div>
   );

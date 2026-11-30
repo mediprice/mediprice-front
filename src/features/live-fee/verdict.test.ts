@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LiveFeeItem } from './schemas';
+import type { LiveFeeItem } from './api';
 import { itemVerdict, parsePublishedMonth, summarizeVerdict } from './verdict';
 
 function item(overrides: Partial<LiveFeeItem> = {}): LiveFeeItem {

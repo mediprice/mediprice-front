@@ -10,7 +10,7 @@ import { clearSessionCookies, setSessionCookies } from './cookies';
 import { jsonNoStore, unavailable } from './responses';
 import { callBackend, forwardHeaders } from './upstream';
 
-const tokenResponseSchema = z.object({
+export const tokenResponseSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
   expiresIn: z.number().int().positive(),

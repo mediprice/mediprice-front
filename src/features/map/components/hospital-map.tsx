@@ -7,7 +7,8 @@ import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { LatLng } from '@/features/map/map-geo';
 import { runCleanup } from '@/features/map/naver-sdk';
-import { useReducedMotion } from '@/lib/motion/use-reduced-motion';
+import { REDUCED_MOTION_QUERY } from '@/lib/motion/prefers-reduced-motion';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 
 import type { MapMarker } from './marker-icon';
@@ -54,7 +55,7 @@ export function HospitalMap({
   controlsClassName = 'right-3 bottom-10',
 }: HospitalMapProps) {
   const t = useTranslations('map.mapControls');
-  const isReducedMotion = useReducedMotion();
+  const isReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const { handle, status } = useNaverMap(container, search);
   useNaverMarkers(handle, markers, selectedId, onSelect);

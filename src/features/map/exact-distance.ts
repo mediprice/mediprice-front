@@ -33,3 +33,23 @@ export function withExactDistances<T extends Located>(
     ? measured
     : measured.sort((a, b) => a.distanceMeters - b.distanceMeters);
 }
+
+/** 이어 받은 페이지를 한 줄로 펴고(같은 병원은 한 번), 정확한 중심에서 다시 재 반경 밖은 뺀다. 서버는 흐린 중심에서 넉넉한 반경으로 찾는다. */
+export function nearbyWithin<T extends Located & { ykiho: string }>(
+  pages: readonly { content: readonly T[] }[],
+  center: LatLng,
+  radius: number,
+  options: { keepOrder?: boolean } = {},
+): T[] {
+  const seen = new Set<string>();
+  const unique = pages
+    .flatMap((page) => page.content)
+    .filter((hospital) => {
+      if (seen.has(hospital.ykiho)) return false;
+      seen.add(hospital.ykiho);
+      return true;
+    });
+  return withExactDistances(unique, center, options).filter(
+    (hospital) => hospital.distanceMeters <= radius,
+  );
+}

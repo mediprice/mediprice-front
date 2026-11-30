@@ -11,11 +11,7 @@ import {
   type ServiceRegion,
   sidoCodesOf,
 } from '@/features/regions/service-region';
-import {
-  mayFindMorePriced,
-  searchQueries,
-  totalCount,
-} from '@/features/search/queries';
+import { searchQueries, totalCount } from '@/features/search/queries';
 import { relaxedKeyword } from '@/features/search/relaxed-keyword';
 
 import { ItemGroupList } from './item-group-list';
@@ -24,7 +20,6 @@ import { LoadMore } from './load-more';
 import { ResultHeader } from './result-header';
 import { ResultsError } from './results-error';
 import { ResultsLayout } from './results-layout';
-import { useFillPriced } from './use-fill-priced';
 import { ZeroResultHints } from './zero-result-hints';
 
 /** S-02 A 항목 결과. 결과 없음·조회 실패에서는 오른쪽 열 대신 안내 패널의 버튼으로 이어 준다. */
@@ -60,14 +55,6 @@ export function ItemSearchView({
   const total = query.data ? totalCount(query.data.pages) : undefined;
   const pages = query.data?.pages.map((page) => page.content) ?? [];
   const items = pages.flat();
-  const { isFilling } = useFillPriced({
-    pages,
-    hasNextPage: query.hasNextPage,
-    canFindMore: query.data ? mayFindMorePriced(query.data.pages) : true,
-    isFetchingNextPage: query.isFetchingNextPage,
-    isError: query.isError,
-    fetchNextPage: query.fetchNextPage,
-  });
 
   const header = (
     <ResultHeader
@@ -140,7 +127,7 @@ export function ItemSearchView({
             {t('relaxed.notice', { query: keyword, relaxed })}
           </p>
         )}
-        <ItemGroupList pages={pages} isFilling={isFilling} region={region} />
+        <ItemGroupList pages={pages} region={region} />
         <LoadMore
           hasNextPage={query.hasNextPage}
           isFetchingNextPage={query.isFetchingNextPage}

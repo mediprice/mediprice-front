@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { readJson, removeItem, writeJson } from '@/lib/safe-storage';
+import {
+  readJson,
+  removeItem,
+  removeItemsWithPrefix,
+  writeJson,
+} from '@/lib/safe-storage';
 
 const PREFIX = 'mediprice:review-draft:';
 
@@ -23,16 +28,28 @@ export function readReviewDraft(key: string): ReviewDraft | null {
   return readJson('session', key, draftSchema);
 }
 
-export function writeReviewDraft(key: string, draft: ReviewDraft) {
-  const isEmpty =
-    draft.rating == null &&
-    !draft.content.trim() &&
-    !draft.visitedOn &&
-    !draft.paidAmount;
-  if (isEmpty) removeItem('session', key);
+const EMPTY_DRAFT: ReviewDraft = { content: '', visitedOn: '', paidAmount: '' };
+
+/** 처음 연 내용(새 후기는 빈 글, 수정은 원래 후기)과 같으면 남기지 않는다. 열어만 보고 나가도 초안이 생기지 않게 한다. */
+export function writeReviewDraft(
+  key: string,
+  draft: ReviewDraft,
+  initial: ReviewDraft = EMPTY_DRAFT,
+) {
+  const isUnchanged =
+    draft.rating === initial.rating &&
+    draft.content.trim() === initial.content.trim() &&
+    draft.visitedOn === initial.visitedOn &&
+    draft.paidAmount === initial.paidAmount;
+  if (isUnchanged) removeItem('session', key);
   else writeJson('session', key, draft);
 }
 
 export function clearReviewDraft(key: string) {
   removeItem('session', key);
+}
+
+/** 로그아웃하면 다음 사람이 보지 않게 이 탭의 초안을 모두 지운다. */
+export function clearAllReviewDrafts() {
+  removeItemsWithPrefix('session', PREFIX);
 }

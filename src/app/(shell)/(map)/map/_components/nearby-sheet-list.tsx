@@ -18,13 +18,13 @@ import { cn } from '@/lib/utils';
 
 import type { BaseCaptionKey } from './base-caption';
 
-type NearbyPage = { content: NearbyHospital[]; totalElements: number };
+type NearbyPage = { content: NearbyHospital[] };
 type NearbyQuery = UseInfiniteQueryResult<InfiniteData<NearbyPage>>;
 
 /** 목록 시트의 머리: 몇 곳인지, 반경, (항목이 있으면) 정렬. 시트를 숨겨도 이 줄은 보인다. */
 export function NearbyHead({
-  total,
-  shown,
+  count,
+  hasMore,
   isLoading,
   radius,
   onRadiusChange,
@@ -36,8 +36,9 @@ export function NearbyHead({
 }: {
   /** 어디 기준인지 한 줄(map.tab.base). */
   baseCaption: BaseCaptionKey;
-  total: number | null;
-  shown: number;
+  /** 정확한 중심에서 반경 안으로 거른 병원 수. 다음 페이지가 남았으면(hasMore) "N곳 이상"이다. */
+  count: number;
+  hasMore: boolean;
   isLoading: boolean;
   radius: RadiusOption;
   onRadiusChange: (radius: RadiusOption) => void;
@@ -52,15 +53,16 @@ export function NearbyHead({
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 id="map-tab-list-title" className="text-subheading break-keep">
-            {isLoading || total === null
+            {isLoading
               ? t('headLoading')
-              : t('headTitle', { km: radius / 1000, count: total })}
+              : t('headTitle', {
+                  km: radius / 1000,
+                  count,
+                  more: hasMore ? 'yes' : 'no',
+                })}
           </h2>
           <p className="text-caption text-text-tertiary">
             {t(`base.${baseCaption}`)}
-            {total !== null && total > shown && (
-              <> · {t('headShown', { total, shown })}</>
-            )}
           </p>
         </div>
         <Select

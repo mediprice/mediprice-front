@@ -8,6 +8,7 @@ import {
   callBackend,
   forwardHeaders,
   isAnonymousRequest,
+  isCrossSiteOrNavigation,
   isSameOrigin,
   resolveBackendUrl,
 } from '@/server/bff/upstream';
@@ -22,7 +23,9 @@ async function relay(
   request: NextRequest,
   context: RouteContext<'/bff/api/[...path]'>,
 ) {
-  if (!isSameOrigin(request)) return forbidden();
+  if (!isSameOrigin(request) || isCrossSiteOrNavigation(request.headers)) {
+    return forbidden();
+  }
 
   const { path } = await context.params;
   const backendPath = ['api', ...path];
