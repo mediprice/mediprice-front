@@ -10,7 +10,7 @@ import { BottomSheet, type SheetSnap } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { LazyHospitalMap } from '@/features/map/components/lazy-hospital-map';
 import { LocationConsentDialog } from '@/features/map/components/location-consent-dialog';
-import { buildMapQuery, type MapParams } from '@/features/map/map-params';
+import { type MapParams, mapQueryWithoutItem } from '@/features/map/map-params';
 import type { NearbySort } from '@/features/map/queries';
 import { findHomeCategory, type HomeCategoryId } from '@/features/npay/catalog';
 import { lastSegment } from '@/features/npay/item-name';
@@ -68,12 +68,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   }
 
   function clearItem() {
-    const query = buildMapQuery({
-      ...initialParams,
-      item: null,
-      back: null,
-      hospital: null,
-    });
+    const query = mapQueryWithoutItem(window.location.search);
     reset();
     router.replace(query ? `/map?${query}` : '/map');
   }

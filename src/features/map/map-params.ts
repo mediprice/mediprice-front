@@ -114,6 +114,14 @@ export function buildMapQuery(params: MapParams) {
   return search.toString();
 }
 
+/** 항목 조건을 지운 지도 주소. "이 지역에서 다시 찾기"가 주소창에 바로 쓴 중심·반경을 지키도록 지금 주소에서 만든다. */
+export function mapQueryWithoutItem(currentSearch: string) {
+  const current = parseMapParams(
+    Object.fromEntries(new URLSearchParams(currentSearch)),
+  );
+  return buildMapQuery({ ...current, item: null, back: null, hospital: null });
+}
+
 /** 항목 가격 화면에서 지도로 가는 링크. 지금 필터를 back으로 넘겨 돌아올 때 되살린다. */
 export function mapHrefForItem(item: string, filters: PriceFilters) {
   const search = new URLSearchParams({ item, ...regionQuery(filters.region) });

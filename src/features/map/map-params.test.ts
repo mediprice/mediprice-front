@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildMapQuery, mapHrefForItem, parseMapParams } from './map-params';
+import {
+  buildMapQuery,
+  mapHrefForItem,
+  mapQueryWithoutItem,
+  parseMapParams,
+} from './map-params';
 
 describe('parseMapParams', () => {
   it('아무것도 없으면 항목·중심 없이 서울·경기와 1km로 시작한다', () => {
@@ -152,5 +157,15 @@ describe('mapHrefForItem', () => {
     expect(
       mapHrefForItem('MX1220000', { region: 'metro', sort: 'price_asc' }),
     ).toBe('/map?item=MX1220000');
+  });
+});
+
+describe('mapQueryWithoutItem', () => {
+  it('항목·고른 병원·돌아갈 필터만 빼고 지금 주소의 지역·반경은 지킨다', () => {
+    expect(
+      mapQueryWithoutItem(
+        '?item=MX1220000&region=seoul&lat=37.55&lng=126.99&radius=5000&h=ABC&back=sort%3Dprice',
+      ),
+    ).toBe('region=seoul&lat=37.55&lng=126.99&radius=5000');
   });
 });
