@@ -55,9 +55,9 @@ export function Select({
         id={id}
         {...aria}
         className={cn(
-          'flex min-h-12 w-full min-w-0 items-center justify-between gap-2 text-left text-field text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-focus-ring data-placeholder:text-text-tertiary data-disabled:text-text-disabled',
+          'flex min-h-12 w-full min-w-0 items-center justify-between gap-2 text-left text-field text-text-primary outline-none focus-visible:outline-2 focus-visible:outline-focus-ring data-disabled:text-text-disabled data-placeholder:text-text-tertiary',
           variant === 'field'
-            ? 'rounded-2xl border border-border bg-bg px-4 hover:border-border-strong data-[state=open]:border-primary data-disabled:bg-surface'
+            ? 'rounded-2xl border border-border bg-bg px-4 hover:border-border-strong data-disabled:bg-surface data-[state=open]:border-primary'
             : 'rounded-lg bg-transparent px-0',
           className,
         )}

@@ -7,18 +7,18 @@ mediprice-frontend의 코딩 규칙입니다. 사람과 AI(Claude Code 등)가 �
 
 ## 도구로 강제되는 규칙
 
-| 도구                                                   | 설정                               | 검사 대상                                                                                                                                                         |
-| ------------------------------------------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prettier                                               | `prettier.config.mjs`              | 포맷(작은따옴표, 후행 쉼표, Tailwind 클래스 정렬)                                                                                                                 |
-| ESLint                                                 | `eslint.config.mjs`                | import 정렬, 미사용 import, `type` import, `no-floating-promises`, TanStack Query 규칙, Next 규칙                                                                 |
-| ESLint `no-restricted-imports`                         | `eslint.config.mjs`                | 2.2 의존 방향 (`lib`·`components`는 `features`·`app`·`server`를, 클라이언트는 `server`를 import하지 않음), `components/primitives`는 `components/ui`에서만 import |
-| ESLint `react/jsx-no-literals`, `no-restricted-syntax` | `eslint.config.mjs`                | 12장 화면 문구 하드코딩(JSX 텍스트, 한글 문자열), 8장 Tailwind 기본 팔레트·글자 크기·shadcn 별칭 클래스, `{error.message}` 출력, `toLocale*String`·`new Intl.*`   |
-| ESLint `no-console`                                    | `eslint.config.mjs`                | `console.log` 금지 (`warn`·`error`는 허용)                                                                                                                        |
-| next-intl 타입                                         | `src/i18n/next-intl.d.ts`          | `messages/ko`에 없는 메시지 키는 typecheck 실패                                                                                                                   |
-| TypeScript `strict`                                    | `tsconfig.json`                    | `noUncheckedIndexedAccess`, `noImplicitOverride` 포함                                                                                                             |
-| `server-only`                                          | `src/server/**`                    | 서버 전용 코드가 클라이언트 번들에 들어가면 빌드 실패                                                                                                             |
-| knip                                                   | `knip.jsonc`                       | 쓰지 않는 파일·export·의존성                                                                                                                                      |
-| commitlint + husky                                     | `commitlint.config.mjs`, `.husky/` | 11장 커밋 메시지, 커밋 전 lint·format                                                                                                                             |
+| 도구                                                   | 설정                               | 검사 대상                                                                                                                                                       |
+| ------------------------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prettier                                               | `prettier.config.mjs`              | 포맷(작은따옴표, 후행 쉼표, Tailwind 클래스 정렬)                                                                                                               |
+| ESLint                                                 | `eslint.config.mjs`                | import 정렬, 미사용 import, `type` import, `no-floating-promises`, TanStack Query 규칙, Next 규칙                                                               |
+| ESLint `no-restricted-imports`                         | `eslint.config.mjs`                | 2.2 의존 방향 (`lib`·`components`는 `features`·`app`·`server`를, 클라이언트는 `server`를 import하지 않음)                                                       |
+| ESLint `react/jsx-no-literals`, `no-restricted-syntax` | `eslint.config.mjs`                | 12장 화면 문구 하드코딩(JSX 텍스트, 한글 문자열), 8장 Tailwind 기본 팔레트·글자 크기·shadcn 별칭 클래스, `{error.message}` 출력, `toLocale*String`·`new Intl.*` |
+| ESLint `no-console`                                    | `eslint.config.mjs`                | `console.log` 금지 (`warn`·`error`는 허용)                                                                                                                      |
+| next-intl 타입                                         | `src/i18n/next-intl.d.ts`          | `messages/ko`에 없는 메시지 키는 typecheck 실패                                                                                                                 |
+| TypeScript `strict`                                    | `tsconfig.json`                    | `noUncheckedIndexedAccess`, `noImplicitOverride` 포함                                                                                                           |
+| `server-only`                                          | `src/server/**`                    | 서버 전용 코드가 클라이언트 번들에 들어가면 빌드 실패                                                                                                           |
+| knip                                                   | `knip.jsonc`                       | 쓰지 않는 파일·export·의존성                                                                                                                                    |
+| commitlint + husky                                     | `commitlint.config.mjs`, `.husky/` | 11장 커밋 메시지, 커밋 전 lint·format                                                                                                                           |
 
 ```bash
 pnpm format         # 포맷 자동 수정
@@ -76,7 +76,7 @@ Next의 특수 파일(`page.tsx`, `layout.tsx`, `route.ts`)과 폴더 이름도 
 - 예외: 값 하나를 골라 돌려주는 작은 순수 함수는 돌려주는 값 이름으로 짓는다. 문구 키는 `xKey`(`errorMessageKey`, `reviewStatusKey`), 링크 주소는 `xHref`(`consentHref`, `hospitalHref`), 무엇에서 꺼내는 값은 `xOf`(`sidoCodesOf`, `lowestOf`)다. 화면 문구를 고르는 훅은 `useXLabel`(`useCategoryLabel`)이다.
 - `data`, `info`, `handle`, `util`, `common`, `manager`처럼 아무 데나 붙는 이름은 쓰지 않는다.
 - 한 글자 이름은 짧은 콜백의 인자(`(h) => h.name`)나 반복 변수에만 쓴다.
-- 서로 다른 계층에 같은 이름의 파일(`session.ts`)을 두지 않는다. 역할이 드러나게 짓는다(`refresh-session.ts`). 예외: `components/ui/x.tsx`가 shadcn 생성물 `components/primitives/x.tsx`를 감쌀 때는 같은 이름을 쓴다.
+- 서로 다른 계층에 같은 이름의 파일(`session.ts`)을 두지 않는다. 역할이 드러나게 짓는다(`refresh-session.ts`).
 
 ## 2. 폴더 구조와 의존 방향
 
@@ -133,8 +133,6 @@ src/
   test/                   테스트 공용 설정 (msw 서버, 요청 헬퍼)
 ```
 
-`components/primitives/`(shadcn 생성물)는 지금 없다. `ui`가 `radix-ui`를 직접 써서 만들었다(6.5). `pnpm ui:add`로 생성물을 추가하면 이 폴더에 생기고, 그때부터 `components/ui`에서만 import한다(lint).
-
 `features/<도메인>`은 지금 `admin`, `ai`, `auth`, `claims`, `comparison`, `favorites`, `feedback`, `history`, `hospitals`, `institutions`, `legal`, `live-fee`, `map`, `medical-profile`, `npay`, `recent-items`, `regions`, `reviews`, `search`가 있다. 필요할 때만 만들고 빈 폴더를 미리 만들지 않는다.
 
 ### 2.2 의존 방향 (MUST)
@@ -178,7 +176,7 @@ import { errorMessageKey } from '@/lib/api/error-message'; // features가 lib을
 
 0. 사용자에게 보이는 문구인가 → `i18n/messages/ko/<네임스페이스>.json` (코드에는 키만)
 1. 한 라우트에서만 쓰는가 → `app/<route>/_components/`
-2. 도메인을 전혀 모르는 범용 UI(버튼, 다이얼로그)인가 → `components/ui/`. shadcn 생성물을 쓰면 `components/primitives/`에 두고 `ui`에서만 감싼다
+2. 도메인을 전혀 모르는 범용 UI(버튼, 다이얼로그)인가 → `components/ui/`.
 3. 여러 라우트가 공유하는 화면의 틀(헤더, 탭바)인가 → `components/layout/`
 4. 병원, 후기, 로그인 같은 도메인을 아는 코드인가 → `features/<도메인>/`
 5. 도메인을 모르는 로직(포맷, HTTP, 유틸)인가 → `lib/`
@@ -281,15 +279,13 @@ const body = sessionSchema.parse(await response.json());
 
 | 계층                    | 내용                                                                                          | 규칙                                                                                |
 | ----------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `components/primitives` | shadcn 생성물(Radix 동작 + 기본 마크업). 지금은 없다                                          | `pnpm ui:add <이름>`으로만 추가하고 고치지 않는다                                   |
 | `components/ui`         | 우리 디자인 시스템. Figma 컴포넌트와 1:1 (`Button`, `Chip`, `PriceRange`, `ResponsiveDialog`) | cva + 토큰. 도메인을 모른다                                                         |
 | `components/layout`     | 화면의 틀 (`TopNav`, `MobileTopBar`, `BottomTabBar`, `PageContainer`)                         | 도메인을 모른다. 로그인 메뉴 같은 도메인 조각은 `actions` 같은 slot prop으로 받는다 |
 | `features/*/components` | 도메인 UI (`HospitalPriceGroupCard`)                                                          | `ui`·`layout`을 조립한다                                                            |
 
 - Radix 동작이 필요 없는 것(Button, Chip, StatusChip, Tag, Skeleton, PriceRange, RangeBar, EmptyState, SectionHeader, SegmentedControl, RadioList)은 `ui`에서 직접 만든다(변형이 있으면 cva). `asChild`는 `radix-ui`의 `Slot`을 쓴다.
-- 동작이 복잡한 것(Dialog, AlertDialog)은 지금 `ui`가 `radix-ui`를 직접 감싼다(`ResponsiveDialog`, `ConfirmDialog`). shadcn 마크업이 디자인과 맞으면 생성물을 primitives에 두고 감싸도 된다.
+- 동작이 복잡한 것(Dialog, AlertDialog)은 지금 `ui`가 `radix-ui`를 직접 감싼다(`ResponsiveDialog`, `ConfirmDialog`).
 - 컴포넌트는 화면에서 필요해질 때 만든다. 미리 만들어 두지 않는다(knip이 쓰지 않는 파일을 막는다).
-- `ui`에 같은 이름의 컴포넌트가 있으면 primitives를 직접 쓰지 않는다(lint).
 
 ### 6.6 props 패턴 (MUST)
 
@@ -423,7 +419,6 @@ export const hospitalQueries = {
 
 - 스타일은 Tailwind 클래스로 쓰고, 조건부 클래스는 `cn()`으로 합친다.
 - 변형(크기, 색상)이 있는 컴포넌트는 `cva`로 선언한다(6.6).
-- `components/primitives/`의 shadcn 생성물은 직접 고치지 않는다. 바꾸고 싶으면 `components/ui/`에 감싸는 컴포넌트를 만든다.
 - 인라인 `style`은 런타임 값을 CSS 변수로 넘길 때만 쓴다(``style={{ '--progress': `${pct}%` }}``).
 
 ### 8.2 면 규칙 (MUST)
@@ -469,7 +464,6 @@ export const hospitalQueries = {
 - 가격처럼 자릿수를 맞춰야 하는 숫자에는 `tabular-nums`를 쓴다. `text-price-*`에는 이미 들어 있다.
 - 글자 크기에 따라 배치가 바뀌어야 하는 곳(필터 열 옆의 목록 행, 고정 바)은 화면 폭 `lg:`·`xl:` 대신 rem 단위 컨테이너 쿼리(`@container` + `@min-[50rem]:`)를 쓴다. rem 기준이라 글자를 200%로 키우면 좁은 배치로 바뀐다.
 - 토큰을 추가하거나 이름을 바꾸면 `src/lib/utils.ts`의 `extendTailwindMerge` 목록도 고친다. 등록하지 않으면 `cn('text-title', 'text-text-primary')`에서 앞 클래스가 지워진다.
-- 토큰 이름이 shadcn 별칭과 겹치지 않게 한다(예: 입력창 타이포가 `text-input`이면 `--color-input`과 겹쳐 색까지 바뀐다).
 - 다크 모드는 없다.
 
 ### 8.4 움직임과 공용 조각
@@ -487,14 +481,6 @@ export const hospitalQueries = {
 ### 8.5 폰트
 
 Pretendard 하나만 쓴다. `app/layout.tsx`에서 `pretendard` 패키지의 dynamic subset CSS를 import한다. 화면에 필요한 글자 조각만 받으므로 `next/font/local`로 2MB 전체 파일을 받지 않는다.
-
-### 8.6 shadcn 추가
-
-```bash
-pnpm ui:add dialog sheet   # components/primitives에 생성, cn import를 @/lib/utils로 바꿈
-```
-
-`components.json`의 `ui` 별칭이 `@/components/primitives`다. 생성물은 shadcn 별칭 색(`bg-popover`)을 쓰고, `globals.css`의 `:root`가 이를 우리 토큰으로 연결한다.
 
 ## 9. 주석과 문서
 
