@@ -190,6 +190,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       sort={sort}
       onSortChange={setSort}
       baseCaption={baseCaptionKey(state.source, initialParams.region)}
+      className={notice ? 'lg:pt-4' : undefined}
     />
   );
 
