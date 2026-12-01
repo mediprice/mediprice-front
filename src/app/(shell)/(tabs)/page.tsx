@@ -5,7 +5,9 @@ import { Suspense } from 'react';
 
 import { openGraphFor } from '@/app/_components/open-graph';
 import { PageContainer } from '@/components/layout/page-container';
+import { env } from '@/env';
 import { HomeTour } from '@/features/onboarding/components/home-tour';
+import { JsonLd, siteJsonLd } from '@/features/seo/json-ld';
 import { ClientMessages } from '@/i18n/client-messages';
 import { fetchPopularItems, fetchSiteStats } from '@/server/api/home-data';
 
@@ -47,10 +49,11 @@ export default async function HomePage() {
   const ranked = fetchPopularItems(POPULAR_ROW_COUNT).then((items) =>
     items.map(({ npayCode, name }) => ({ code: npayCode, name })),
   );
-  const [stats, popular, prices] = await Promise.all([
+  const [stats, popular, prices, tMeta] = await Promise.all([
     fetchSiteStats(),
     ranked,
     ranked.then((rows) => prefetchPopularPrices(popularCodesOf(rows))),
+    getTranslations('metadata'),
   ]);
   return (
     <ClientMessages
@@ -63,6 +66,13 @@ export default async function HomePage() {
         'home.tour',
       ]}
     >
+      <JsonLd
+        graph={siteJsonLd({
+          url: env.NEXT_PUBLIC_SITE_URL,
+          name: tMeta('title'),
+          description: tMeta('description'),
+        })}
+      />
       {/** 모바일은 상자 없이 흰 바탕에 구역을 띠로 나누고, 데스크톱은 왼쪽 묻는 칸과 오른쪽 분야 목록을 선으로 나눈다. */}
       <div className="bg-bg">
         <PageContainer className="flex flex-col py-5 md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12 lg:py-14">

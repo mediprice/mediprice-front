@@ -13,9 +13,18 @@ export const BRAND_COLORS = {
   textSecondary: '#555b66',
 } as const;
 
-/** 앱 아이콘(Figma Icons · icon-512·icon-192·apple-touch-icon): 흰 정사각형 가운데에 폭 60%의 심볼. */
-export function AppIcon({ size }: { size: number }) {
-  const width = size * 0.6;
+/**
+ * 앱 아이콘(Figma Icons · icon-512·icon-192·apple-touch-icon): 흰 정사각형 가운데에 폭 60%의 심볼.
+ * maskable은 안드로이드가 가운데 지름 80% 원만 남기므로 심볼을 50%로 줄인다.
+ */
+export function AppIcon({
+  size,
+  symbolRatio = 0.6,
+}: {
+  size: number;
+  symbolRatio?: number;
+}) {
+  const width = size * symbolRatio;
   return (
     <div
       style={{

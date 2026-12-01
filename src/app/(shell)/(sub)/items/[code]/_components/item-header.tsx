@@ -20,6 +20,7 @@ import {
   regionQuery,
   type ServiceRegion,
 } from '@/features/regions/service-region';
+import { ShareButton } from '@/features/share/share-button';
 import { errorMessageKey } from '@/lib/api/error-message';
 
 /** 데스크톱은 홈 › 대분류(검색 분류 화면) › 항목 경로를, 모바일은 대분류 꼬리표를 보여 준다. */
@@ -94,7 +95,10 @@ export function ItemHeader({
           {categoryLabel(data.mdivCode, data.mdivName)}
         </Tag>
       )}
-      <h1 className="text-display">{title}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="text-display">{title}</h1>
+        <ShareButton className="mt-1 shrink-0" />
+      </div>
       {(explanation.path.length > 0 ||
         explanation.detail ||
         explanation.description) && (

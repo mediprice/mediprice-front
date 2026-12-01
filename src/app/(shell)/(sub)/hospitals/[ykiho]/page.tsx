@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { SubTopBar } from '@/components/layout/sub-top-bar';
+import { env } from '@/env';
 import {
   decodeYkiho,
   parseBackParam,
@@ -13,6 +14,11 @@ import {
   DEFAULT_REGION,
   parseServiceRegion,
 } from '@/features/regions/service-region';
+import {
+  breadcrumbJsonLd,
+  hospitalJsonLd,
+  JsonLd,
+} from '@/features/seo/json-ld';
 import { ClientMessages } from '@/i18n/client-messages';
 
 import {
@@ -59,10 +65,13 @@ export default async function HospitalDetailPage({
   const region = backQuery
     ? parseServiceRegion(new URLSearchParams(backQuery).get('region'))
     : DEFAULT_REGION;
-  const [state, t] = await Promise.all([
+  const [state, t, tMeta, hospital] = await Promise.all([
     prefetchHospitalPage(ykiho, itemCode ? { item: itemCode, region } : null),
     getTranslations('hospitals.detail'),
+    getTranslations('metadata'),
+    loadHospital(ykiho),
   ]);
+  const url = `${env.NEXT_PUBLIC_SITE_URL}/hospitals/${encodeURIComponent(ykiho)}`;
 
   return (
     <ClientMessages
@@ -77,6 +86,17 @@ export default async function HospitalDetailPage({
         'map.mapControls',
       ]}
     >
+      {hospital && (
+        <JsonLd
+          graph={[
+            hospitalJsonLd(hospital, url),
+            breadcrumbJsonLd([
+              { name: tMeta('title'), url: env.NEXT_PUBLIC_SITE_URL },
+              { name: hospital.name, url },
+            ]),
+          ]}
+        />
+      )}
       <SubTopBar title={t('topBarTitle')} backHref={backHref} />
       <HydrationBoundary state={state}>
         <HospitalDetail
