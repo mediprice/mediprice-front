@@ -110,11 +110,12 @@ export function NearbyView({
   onShowRegional: () => void;
 }) {
   const t = useTranslations('items.nearby');
+  const tActions = useTranslations('common.actions');
   const [sort, setSort] = useState<NearbySort>('distance');
   const [radius, setRadius] = useState<RadiusOption>(defaultRadius(true));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const isDesktop = useMediaQuery('(min-width: 64rem)');
-  const { query, hospitals } = useItemNearby({
+  const { query, hospitals, search } = useItemNearby({
     code,
     position,
     radius,
@@ -150,7 +151,7 @@ export function NearbyView({
 
   const map = (
     <LazyHospitalMap
-      search={{ center: position, radius }}
+      search={search}
       markers={markers}
       selectedId={selectedId}
       onSelect={select}
@@ -209,6 +210,22 @@ export function NearbyView({
         [0, 1, 2].map((index) => (
           <Skeleton key={index} className="h-32 w-full rounded-xl" />
         ))
+      ) : query.isError && hospitals.length === 0 ? (
+        <div
+          role="alert"
+          className="rounded-xl bg-bg px-4 py-6 text-center shadow-card"
+        >
+          <p className="text-body">{t('error')}</p>
+          <Button
+            variant="tint"
+            size="md"
+            className="mt-3"
+            isLoading={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            {tActions('retry')}
+          </Button>
+        </div>
       ) : hospitals.length === 0 ? (
         <div className="rounded-xl bg-bg px-4 py-6 text-center shadow-card">
           <p className="text-body">{t('empty')}</p>
