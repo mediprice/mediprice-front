@@ -1,3 +1,5 @@
+import { kstDate } from '@/lib/kst-date';
+
 import type { TurnFailure } from './ai-errors';
 import { EMPTY_SITUATION, type SituationContext } from './context';
 import type {
@@ -45,6 +47,8 @@ export type Conversation = {
   /** 마지막 응답이 알려 준 오늘 남은 횟수와, 그 값이 누구 기준인지. */
   remainingTurns: number | null;
   dailyScope: DailyScope | null;
+  /** 그 값을 센 한국 날짜(보낸 때 기준). 백엔드 한도는 한국 자정에 다시 찬다. */
+  dailyDate: string | null;
   /** "내 상황" 판의 위치·나이대·알레르기. 이 대화에만 쓴다. */
   context: SituationContext;
   /** 마지막 답이 위치를 더 필요로 하는지. 판의 위치 줄을 강조한다. */
@@ -81,6 +85,7 @@ export const INITIAL_CONVERSATION: Conversation = {
   hasEmergency: false,
   remainingTurns: null,
   dailyScope: null,
+  dailyDate: null,
   context: EMPTY_SITUATION,
   needsLocation: false,
 };
@@ -110,9 +115,23 @@ export function isNearEnd(conversation: Conversation) {
   );
 }
 
-/** 지금 로그인 상태 기준의 오늘 남은 횟수. 모르거나 다른 상태에서 받은 값이면 null이다. */
-export function dailyRemaining(conversation: Conversation, scope: DailyScope) {
-  return conversation.dailyScope === scope ? conversation.remainingTurns : null;
+function isCountedFor(
+  conversation: Conversation,
+  scope: DailyScope,
+  today: string,
+) {
+  return conversation.dailyScope === scope && conversation.dailyDate === today;
+}
+
+/** 지금 로그인 상태 기준의 오늘 남은 횟수. 모르거나 다른 상태·다른 날에 받은 값이면 null이다. */
+export function dailyRemaining(
+  conversation: Conversation,
+  scope: DailyScope,
+  today: string,
+) {
+  return isCountedFor(conversation, scope, today)
+    ? conversation.remainingTurns
+    : null;
 }
 
 /** 답을 하나라도 받았거나 기다리는 중이면, 새 대화로 지우기 전에 확인받는다. */
@@ -123,12 +142,13 @@ export function shouldConfirmRestart(conversation: Conversation) {
   );
 }
 
-/** 오늘 한도를 다 썼는지(429를 받았거나 남은 횟수가 0). 로그인해서 기준이 바뀌면 다시 보낼 수 있다. */
+/** 오늘 한도를 다 썼는지(429를 받았거나 남은 횟수가 0). 로그인하거나 날짜가 바뀌면 다시 보낼 수 있다. */
 export function isOverDailyLimit(
   conversation: Conversation,
   scope: DailyScope,
+  today: string,
 ) {
-  if (conversation.dailyScope !== scope) return false;
+  if (!isCountedFor(conversation, scope, today)) return false;
   return (
     (conversation.status === 'failed' && conversation.failure === 'quota') ||
     conversation.remainingTurns === 0
@@ -136,9 +156,10 @@ export function isOverDailyLimit(
 }
 
 function withScope(conversation: Conversation, scope: DailyScope) {
-  return conversation.dailyScope === scope
+  const today = kstDate();
+  return isCountedFor(conversation, scope, today)
     ? {}
-    : { dailyScope: scope, remainingTurns: null };
+    : { dailyScope: scope, dailyDate: today, remainingTurns: null };
 }
 
 /** 실패한 입력을 두고 새로 보내면, 답을 받지 못한 이전 말풍선은 대화에서 뺀다. */
@@ -204,6 +225,8 @@ export function conversationReducer(
           status: 'failed',
           failure: 'unavailable',
           hasEmergency,
+          remainingTurns:
+            response.remainingTurns ?? conversation.remainingTurns,
         };
       }
       return {
@@ -250,6 +273,7 @@ export function conversationReducer(
         remainingTurns:
           conversation.failure === 'quota' ? 0 : conversation.remainingTurns,
         dailyScope: conversation.dailyScope,
+        dailyDate: conversation.dailyDate,
       };
   }
 }

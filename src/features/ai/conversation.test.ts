@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { kstDate } from '@/lib/kst-date';
 
 import {
   canRetry,
@@ -90,7 +92,11 @@ describe('conversationReducer', () => {
 
   it('다른 요청의 늦은 답은 무시한다(새 대화를 시작한 뒤 도착한 답 등)', () => {
     const state = run(send('하나'), { type: 'restart' }, receive(response()));
-    expect(state).toEqual({ ...INITIAL_CONVERSATION, dailyScope: 'anonymous' });
+    expect(state).toEqual({
+      ...INITIAL_CONVERSATION,
+      dailyScope: 'anonymous',
+      dailyDate: kstDate(),
+    });
   });
 
   it('새 대화를 시작해도 오늘 남은 횟수는 남긴다', () => {
@@ -100,7 +106,7 @@ describe('conversationReducer', () => {
       { type: 'restart' },
     );
     expect(state.messages).toEqual([]);
-    expect(dailyRemaining(state, 'anonymous')).toBe(1);
+    expect(dailyRemaining(state, 'anonymous', kstDate())).toBe(1);
   });
 
   it('오늘 한도에 걸린 뒤 새 대화를 시작해도 한도는 그대로다', () => {
@@ -109,8 +115,8 @@ describe('conversationReducer', () => {
       { type: 'fail', requestId: 'r1', failure: 'quota' },
       { type: 'restart' },
     );
-    expect(isOverDailyLimit(state, 'anonymous')).toBe(true);
-    expect(isOverDailyLimit(state, 'member')).toBe(false);
+    expect(isOverDailyLimit(state, 'anonymous', kstDate())).toBe(true);
+    expect(isOverDailyLimit(state, 'member', kstDate())).toBe(false);
   });
 
   it('실패하면 입력과 서버 상태를 그대로 두고 재시도할 수 있다', () => {
@@ -238,8 +244,8 @@ describe('conversationReducer', () => {
 describe('오늘 남은 횟수', () => {
   it('응답의 남은 횟수는 보낸 사람의 로그인 상태 기준이다', () => {
     const state = run(send('a'), receive(response({ remainingTurns: 2 })));
-    expect(dailyRemaining(state, 'anonymous')).toBe(2);
-    expect(dailyRemaining(state, 'member')).toBeNull();
+    expect(dailyRemaining(state, 'anonymous', kstDate())).toBe(2);
+    expect(dailyRemaining(state, 'member', kstDate())).toBeNull();
   });
 
   it('남은 횟수 0이나 429면 한도를 다 쓴 것이다', () => {
@@ -247,6 +253,7 @@ describe('오늘 남은 횟수', () => {
       isOverDailyLimit(
         run(send('a'), receive(response({ remainingTurns: 0 }))),
         'anonymous',
+        kstDate(),
       ),
     ).toBe(true);
     const quota = run(send('a'), {
@@ -254,7 +261,7 @@ describe('오늘 남은 횟수', () => {
       requestId: 'r1',
       failure: 'quota',
     });
-    expect(isOverDailyLimit(quota, 'anonymous')).toBe(true);
+    expect(isOverDailyLimit(quota, 'anonymous', kstDate())).toBe(true);
   });
 
   it('비회원으로 한도를 다 쓴 뒤 로그인하면 막지 않고 다시 보낼 수 있다', () => {
@@ -263,7 +270,7 @@ describe('오늘 남은 횟수', () => {
       requestId: 'r1',
       failure: 'quota',
     });
-    expect(isOverDailyLimit(quota, 'member')).toBe(false);
+    expect(isOverDailyLimit(quota, 'member', kstDate())).toBe(false);
     const retried = conversationReducer(quota, {
       type: 'retry',
       requestId: 'r2',
@@ -274,6 +281,74 @@ describe('오늘 남은 횟수', () => {
       dailyScope: 'member',
       remainingTurns: null,
     });
+  });
+});
+
+describe('오늘 한도와 날짜', () => {
+  afterEach(() => vi.useRealTimers());
+
+  function overLimitAt(time: string) {
+    vi.useFakeTimers();
+    vi.setSystemTime(time);
+    return run(send('a'), receive(response({ remainingTurns: 0 })));
+  }
+
+  it('한국 자정이 지나면 잠금이 풀리고 새 대화에도 이어지지 않는다', () => {
+    const over = overLimitAt('2026-12-25T23:59:00+09:00');
+    const restarted = conversationReducer(over, { type: 'restart' });
+    for (const state of [over, restarted]) {
+      expect(isOverDailyLimit(state, 'anonymous', '2026-12-25')).toBe(true);
+      expect(isOverDailyLimit(state, 'anonymous', '2026-12-26')).toBe(false);
+      expect(dailyRemaining(state, 'anonymous', '2026-12-26')).toBeNull();
+    }
+  });
+
+  it('UTC 날짜가 바뀌어도 한국 날짜가 같으면 잠금이 남는다', () => {
+    const over = overLimitAt('2026-12-25T08:59:00+09:00');
+    vi.setSystemTime('2026-12-25T09:01:00+09:00');
+    expect(isOverDailyLimit(over, 'anonymous', kstDate())).toBe(true);
+  });
+
+  it('다음 날 보낸 턴이 실패해도 어제의 0이 오늘 한도로 되살아나지 않는다', () => {
+    const over = overLimitAt('2026-12-25T23:59:00+09:00');
+    vi.setSystemTime('2026-12-26T00:01:00+09:00');
+    const failed = conversationReducer(
+      conversationReducer(over, send('b', 2)),
+      { type: 'fail', requestId: 'r2', failure: 'network' },
+    );
+    expect(isOverDailyLimit(failed, 'anonymous', kstDate())).toBe(false);
+  });
+
+  it('429를 받은 다음 날에는 같은 입력을 다시 보낼 수 있다', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime('2026-12-25T23:00:00+09:00');
+    const quota = run(send('a'), {
+      type: 'fail',
+      requestId: 'r1',
+      failure: 'quota',
+    });
+    vi.setSystemTime('2026-12-26T08:00:00+09:00');
+    expect(isOverDailyLimit(quota, 'anonymous', kstDate())).toBe(false);
+    expect(canRetry(quota)).toBe(true);
+  });
+});
+
+describe('오류 응답의 남은 횟수', () => {
+  const failedWith = (remainingTurns: number | null) =>
+    [
+      send('b', 2),
+      receive(response({ kind: 'error', remainingTurns }), 2),
+    ].reduce(
+      conversationReducer,
+      run(send('a'), receive(response({ remainingTurns: 3 }))),
+    );
+
+  it('환불된 남은 횟수를 반영한다', () => {
+    expect(failedWith(2).remainingTurns).toBe(2);
+  });
+
+  it('남은 횟수가 없으면 알고 있던 값을 지킨다', () => {
+    expect(failedWith(null).remainingTurns).toBe(3);
   });
 });
 
