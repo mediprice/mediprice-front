@@ -98,6 +98,7 @@ const { data: hospital } = useQuery(hospitalQueries.detail(ykiho));
 
 ## 알아둘 점
 
+- `.github/workflows/uptime.yml`이 30분마다 `www`의 정적 화면과 백엔드 liveness를 확인하고, 하나라도 응답이 없으면 실패한다. DB를 깨우는 주소(홈, `/api`, readiness)는 넣지 않는다.
 - `apiClient`는 상대 주소(`/bff`)를 쓰는 **브라우저 전용**이다. 검색에 노출할 화면(항목·병원 상세)은 같은 쿼리 옵션에 `publicApi`(`src/server/api/public-client.ts`, 쿠키 없는 익명 호출, BFF 비밀값만 싣고 사용자 IP는 싣지 않음)를 넘겨 서버 컴포넌트에서 채우고 `HydrationBoundary`로 넘긴다. 로그인 사용자의 데이터를 서버에서 미리 읽는 경로는 없다(코딩 컨벤션 7.2).
 - `NEXT_PUBLIC_API_URL`·`NEXT_PUBLIC_SITE_URL`은 빌드에도 필요하다. 배포(Vercel)의 Production에는 둘 다, Preview에는 `NEXT_PUBLIC_API_URL`을 설정한다(Preview의 `NEXT_PUBLIC_SITE_URL`은 비우면 브랜치 주소). 로컬에서 `pnpm build`를 하려면 `.env`에 `NEXT_PUBLIC_SITE_URL`을 넣는다.
 - 로그인이 끝나면 백엔드가 돌려보낼 기본 주소(`OAUTH2_REDIRECT_URI`)는 이 앱의 `/oauth/callback`이어야 한다. 다른 주소(로컬, 프리뷰)에서 로그인하려면 그 origin을 백엔드 `OAUTH2_ALLOWED_REDIRECT_ORIGINS`와 `CORS_ALLOWED_ORIGINS`에 넣는다.
