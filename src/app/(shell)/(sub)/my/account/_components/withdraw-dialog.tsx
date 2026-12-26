@@ -88,7 +88,10 @@ export function WithdrawDialog({
               variant="danger"
               size="md"
               isLoading={withdraw.isPending}
-              onClick={() => withdraw.mutate()}
+              /** 되돌릴 수 없는 요청이라 두 번 누른 둘째 누름은 버린다. */
+              onClick={(event) => {
+                if (event.detail < 2) withdraw.mutate();
+              }}
             >
               {t('confirm')}
             </Button>

@@ -33,6 +33,7 @@ export function LocationNoticeBanner({
   item,
   region,
   back,
+  needsLogin,
   isRetrying,
   onRetry,
   onDismiss,
@@ -42,6 +43,8 @@ export function LocationNoticeBanner({
   region: ServiceRegion;
   /** 항목 가격 화면의 필터 쿼리. 목록으로 돌아갈 때 쓴다. */
   back: string | null;
+  /** 로그인해야 내 위치를 쓸 수 있다는 것을 버튼을 누르기 전에 알린다. */
+  needsLogin: boolean;
   isRetrying: boolean;
   onRetry: () => void;
   onDismiss: () => void;
@@ -82,7 +85,9 @@ export function LocationNoticeBanner({
         </div>
         <div className="flex min-w-0 flex-col gap-1 @min-[20rem]:pl-8">
           <p className="text-body-sm break-keep text-text-secondary">
-            {t(DESCRIPTION_KEY[notice], { place })}
+            {isDeferred && needsLogin
+              ? t('loginDescription')
+              : t(DESCRIPTION_KEY[notice], { place })}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {(notice === 'unavailable' || isDeferred) && (
@@ -93,7 +98,13 @@ export function LocationNoticeBanner({
                 onClick={onRetry}
               >
                 {isDeferred && <LocateFixed aria-hidden="true" />}
-                {t(isDeferred ? 'useLocation' : 'retry')}
+                {t(
+                  !isDeferred
+                    ? 'retry'
+                    : needsLogin
+                      ? 'loginAndUseLocation'
+                      : 'useLocation',
+                )}
               </Button>
             )}
             {item && (

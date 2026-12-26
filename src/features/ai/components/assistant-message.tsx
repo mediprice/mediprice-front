@@ -41,11 +41,13 @@ export function AssistantMessage({
       {hasQuestions && (
         <QuestionOptions
           questions={message.questions}
+          reply={message.text}
           onAnswer={onAnswer}
           usage={usage}
         />
       )}
-      {message.kind === 'no_match' && isActive && <NoMatchLinks />}
+      {(message.kind === 'no_match' || message.kind === 'out_of_scope') &&
+        isActive && <NoMatchLinks />}
       {message.kind === 'self_harm' && <CrisisCard />}
     </AssistantBubble>
   );

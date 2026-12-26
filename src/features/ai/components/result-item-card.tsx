@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { AreaScope } from '@/features/ai/area-filters';
 import { isShownReason } from '@/features/ai/result-text';
 import type { TurnItem } from '@/features/ai/schemas';
+import { mapHrefForItem } from '@/features/map/map-params';
+import { useLocationAccess } from '@/features/map/use-location-access';
 import { comparableBand } from '@/features/npay/average-verdict';
 import { PriceOverview } from '@/features/npay/components/price-overview';
 import { formatItemPath } from '@/features/npay/item-name';
@@ -48,25 +50,23 @@ export function ResultItemCard({
   const regionLabel =
     scope.kind === 'area' ? scope.label : tRegion(filters.region);
   const query = buildPriceFiltersQuery(filters);
+  const access = useLocationAccess();
+  const itemName = formatItemPath(detail.name, detail.mdivName);
+  const field =
+    detail.sdivName ??
+    (detail.mdivName ? categoryLabel(detail.mdivCode, detail.mdivName) : null);
 
   const href =
     `/items/${encodeURIComponent(item.code)}${query ? `?${query}` : ''}` as const;
   const heading = (
     <>
-      {/** 증상에서 어떤 분야를 거쳐 이 항목이 나왔는지 보여 줘, 사용자가 한 번 더 확인할 수 있게 한다. */}
-      <p className="text-caption-strong text-text-secondary">
-        {t('path', {
-          field:
-            detail.sdivName ??
-            (detail.mdivName
-              ? categoryLabel(detail.mdivCode, detail.mdivName)
-              : t('pathUnknownField')),
-          item: formatItemPath(detail.name, detail.mdivName),
-        })}
-      </p>
-      <h3 className="text-heading">
-        {formatItemPath(detail.name, detail.mdivName)}
-      </h3>
+      {/** 분야 이름이 항목 이름과 같으면 같은 말이 되풀이되므로 다를 때만 보인다. */}
+      {field && field !== itemName && field !== detail.name && (
+        <p className="text-caption-strong text-text-secondary">
+          {t('path', { field })}
+        </p>
+      )}
+      <h3 className="text-heading">{itemName}</h3>
       {isShownReason(item.reason) && (
         <p className="text-body-sm text-text-secondary">{item.reason}</p>
       )}
@@ -104,7 +104,7 @@ export function ResultItemCard({
         {!summary.isPending && (
           <NearbyMapPanel
             code={item.code}
-            itemName={formatItemPath(detail.name, detail.mdivName)}
+            itemName={itemName}
             near={scope.near}
             band={comparableBand(summary.data?.avgPrice)}
           />
@@ -135,12 +135,28 @@ export function ResultItemCard({
           )}
         </div>
       </div>
-      <Button asChild variant="tint" size="md" className="w-full xl:w-auto">
-        <Link href={href}>
-          {t('viewPrices')}
-          <ChevronRight aria-hidden="true" />
-        </Link>
-      </Button>
+      <div className="flex flex-col gap-1 xl:flex-row-reverse">
+        <Button asChild variant="tint" size="md" className="w-full xl:w-auto">
+          <Link href={href}>
+            {t('viewPrices')}
+            <ChevronRight aria-hidden="true" />
+          </Link>
+        </Button>
+        {/** 지역을 말하지 않았으면 내 주변 지도로도 갈 수 있게 한다. 지도가 위치 게이트(로그인·동의)를 맡는다. */}
+        {scope.kind === 'default' && (
+          <Button
+            asChild
+            variant="ghost"
+            size="md"
+            className="w-full xl:w-auto"
+          >
+            <Link href={mapHrefForItem(item.code, filters)}>
+              <MapPin aria-hidden="true" />
+              {access === 'signedOut' ? t('viewNearbyLogin') : t('viewNearby')}
+            </Link>
+          </Button>
+        )}
+      </div>
     </article>
   );
 }

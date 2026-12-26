@@ -17,12 +17,14 @@ import { OfferingPriceText } from './offering-price-text';
 
 /**
  * 모바일에서 핀을 누르면 시트 머리에 뜨는 작은 카드. 지도를 거의 가리지 않고, 대표 항목 두 개와 길찾기를 보여 준다.
- * 위로 끌거나 "받을 수 있는 것 보기"를 누르면 시트가 펼쳐져 병원 패널이 된다.
+ * 위로 끌거나 "공개 가격 보기"를 누르면 시트가 펼쳐져 병원 패널이 된다.
  */
 export function HospitalPeekCard({
   ykiho,
   distanceMeters,
   categoryCodes,
+  item,
+  itemName,
   origin,
   onClose,
   onExpand,
@@ -31,10 +33,13 @@ export function HospitalPeekCard({
   ykiho: string;
   distanceMeters: number | null;
   categoryCodes: readonly string[] | null;
+  /** 지도에서 보던 항목. 있으면 대표 항목 대신 이 병원의 그 항목 가격을 보여 준다. */
+  item: string | null;
+  itemName: string;
   origin: LatLng | null;
   onClose: () => void;
   onExpand: () => void;
-  /** 시트를 펼쳐 받을 수 있는 것이 아래에 보이면 펼치기 버튼을 뺀다. */
+  /** 시트를 펼쳐 공개 가격 항목이 아래에 보이면 펼치기 버튼을 뺀다. */
   isExpanded: boolean;
 }) {
   const t = useTranslations('map.hospital');
@@ -42,7 +47,12 @@ export function HospitalPeekCard({
   const offerings = useQuery(hospitalQueries.offerings(ykiho));
   const hospital = detail.data;
   const list = offerings.data ?? [];
-  const highlights = pickHighlights(list, categoryCodes);
+  const itemOffering = list.find((offering) => offering.npayCode === item);
+  const highlights = itemOffering
+    ? [itemOffering]
+    : item
+      ? []
+      : pickHighlights(list, categoryCodes);
   const rest = list.length - highlights.length;
   const position =
     hospital?.latitude != null && hospital.longitude != null
@@ -72,7 +82,7 @@ export function HospitalPeekCard({
           type="button"
           onClick={onClose}
           aria-label={t('close')}
-          className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface"
+          className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface active:bg-surface"
         >
           <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
         </button>
@@ -100,7 +110,11 @@ export function HospitalPeekCard({
         </ul>
       ) : (
         <p className="text-body-sm text-text-secondary">
-          {offerings.isError ? t('offeringsError') : t('noOfferings')}
+          {offerings.isError
+            ? t('offeringsError')
+            : item && list.length > 0
+              ? t('noItemPrice', { item: itemName })
+              : t('noOfferings')}
         </p>
       )}
       <div className="flex gap-2">

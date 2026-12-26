@@ -1,7 +1,9 @@
 'use client';
 
 import { ArrowRight, Search } from 'lucide-react';
+import Form from 'next/form';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -9,9 +11,10 @@ import {
   SERVICE_REGIONS,
   type ServiceRegion,
 } from '@/features/regions/service-region';
+import { useSearchSubmit } from '@/features/search/use-search-submit';
 
 /**
- * JS 없이도 동작하는 GET 폼. 모바일은 입력 줄 아래에 대상·지역 두 칸, lg부터 한 줄 검색 바다.
+ * JS 없이도 동작하는 GET 폼이고, JS가 있으면 문서를 다시 읽지 않고 옮긴다. 모바일은 입력 줄 아래에 대상·지역 두 칸, lg부터 한 줄 검색 바다.
  * 검색어가 있으면 대상·지역을 바꾸는 즉시 다시 찾는다(바꾼 것처럼 보이는데 결과가 그대로인 일이 없게).
  */
 export function SearchForm({
@@ -25,9 +28,12 @@ export function SearchForm({
 }) {
   const t = useTranslations('search.form');
   const tRegion = useTranslations('common.region');
+  const errorId = useId();
+  const { isKeywordMissing, clearKeywordError, onSubmit } = useSearchSubmit();
   return (
-    <form
+    <Form
       action="/search"
+      onSubmit={onSubmit}
       onChange={(event) => {
         const field = event.target;
         if (
@@ -45,7 +51,7 @@ export function SearchForm({
       }}
       role="search"
       aria-label={t('label')}
-      className="w-full overflow-hidden rounded-xl bg-bg shadow-card md:flex md:items-center md:gap-2 md:overflow-visible md:p-2"
+      className="w-full overflow-hidden rounded-xl bg-bg shadow-card md:flex md:flex-wrap md:items-center md:gap-2 md:overflow-visible md:p-2"
     >
       <div className="flex min-h-13 items-center gap-2 pr-2 pl-3.5 md:order-2 md:min-h-11 md:flex-1 md:pr-0 md:pl-2">
         <label className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -58,8 +64,10 @@ export function SearchForm({
           <input
             name="q"
             type="search"
-            required
             defaultValue={keyword}
+            onInput={clearKeywordError}
+            aria-invalid={isKeywordMissing || undefined}
+            aria-describedby={isKeywordMissing ? errorId : undefined}
             enterKeyHint="search"
             autoComplete="off"
             placeholder={t('keywordPlaceholder')}
@@ -76,6 +84,15 @@ export function SearchForm({
           <ArrowRight aria-hidden="true" />
         </Button>
       </div>
+      {isKeywordMissing && (
+        <p
+          id={errorId}
+          role="alert"
+          className="px-3.5 pb-2.5 text-caption text-danger md:order-5 md:basis-full md:px-2 md:pb-0"
+        >
+          {t('keywordRequired')}
+        </p>
+      )}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-px border-t border-hairline bg-hairline md:contents">
         <fieldset className="flex min-w-0 flex-col gap-1 bg-bg px-3.5 py-2.5 md:order-1 md:p-0">
@@ -96,7 +113,7 @@ export function SearchForm({
                   defaultChecked={value === type}
                   className="peer sr-only"
                 />
-                <span className="flex min-h-9 items-center rounded-md px-3.5 text-label text-text-secondary peer-checked:bg-primary peer-checked:text-label-bold peer-checked:text-on-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
+                <span className="flex min-h-9 items-center rounded-md px-3.5 text-label text-text-secondary peer-checked:bg-bg peer-checked:text-label-bold peer-checked:text-primary-text peer-checked:shadow-card peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
                   {value === 'item' ? t('targetItem') : t('targetHospital')}
                 </span>
               </label>
@@ -130,6 +147,6 @@ export function SearchForm({
       >
         {t('submit')}
       </Button>
-    </form>
+    </Form>
   );
 }

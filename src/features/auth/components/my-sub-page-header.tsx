@@ -8,6 +8,10 @@ import {
 import { PageContainer } from '@/components/layout/page-container';
 import { cn } from '@/lib/utils';
 
+/** 내 정보 화면의 구역 사이 띠. 모바일은 화면 끝까지 닿는 10px 띠, 본문이 가운데로 좁아지는 md부터는 얇은 선이다. */
+export const MY_SECTION_BAND =
+  '-mx-page border-t-[10px] border-surface px-page pt-7 md:mx-0 md:border-t md:border-hairline md:px-0';
+
 /**
  * 내 정보 하위 화면(관심·최근 기록·내 후기·의료 프로필·계정)의 머리. 모든 하위 화면이 같은 규칙을 따른다.
  * 데스크톱은 띠에 경로·제목·설명을 두고, 모바일은 상단 바(탭 화면은 띠)가 제목을 말하므로 설명만 둔다.

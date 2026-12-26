@@ -148,7 +148,7 @@ export function ProfileForm({ profile }: { profile: MedicalProfile | null }) {
       noValidate
       aria-labelledby="medical-profile-title"
       onSubmit={handleSubmit(handleSave)}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-7"
     >
       <ConsentField
         id={`${id}-consent`}

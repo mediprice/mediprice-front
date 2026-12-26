@@ -244,7 +244,7 @@ function NearbyRow({
     <article
       className={cn(
         'relative flex flex-col gap-2 px-4 py-3.5 transition-colors duration-200 ease-standard',
-        isSelected ? 'bg-primary-tint' : 'hover:bg-surface',
+        isSelected ? 'bg-primary-tint' : 'hover:bg-surface active:bg-surface',
       )}
       onMouseEnter={onSelect}
       onFocus={onSelect}

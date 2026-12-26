@@ -7,7 +7,7 @@ import {
   offeringPrice,
 } from '@/features/hospitals/offerings';
 
-/** 받을 수 있는 것 한 줄의 가격. 세부 가격이 여러 개면 범위와 개수를 함께 쓴다. */
+/** 공개 가격 항목 한 줄의 가격. 세부 가격이 여러 개면 범위와 개수를 함께 쓴다. */
 export function OfferingPriceText({
   offering,
 }: {

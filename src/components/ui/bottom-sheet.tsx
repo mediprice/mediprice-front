@@ -26,7 +26,8 @@ import {
 
 export type { SheetSnap } from './sheet-snap';
 
-const HALF_RATIO = 0.52;
+/** 반 높이일 때 시트가 차지하는 비율. 지도는 이만큼 아래가 가려진다. */
+export const HALF_RATIO = 0.52;
 /** 이만큼 움직이기 전에는 누르기로 본다(px). */
 const TAP_SLOP = 6;
 
@@ -48,7 +49,8 @@ type Drag = {
 /**
  * 모바일 지도 위 시트. 숨김(머리만)·반·전체 세 높이를 손잡이·머리를 끌거나 눌러서, 또는 위·아래 화살표로 오간다.
  * 내용이 맨 위일 때 아래로 끌면 시트가 내려가고, 다 펼치기 전에 위로 끌면 시트부터 올라간다(지도 앱과 같은 손짓).
- * snap을 주면 부모가 높이를 정하고, 아니면 스스로 기억한다.
+ * snap을 주면 부모가 높이를 정하고, 아니면 스스로 기억한다. 숨김 높이에서 키보드 포커스가 내용으로 들어오면
+ * 고정 줄 뒤에 가리지 않게 반 높이로 편다.
  */
 export function BottomSheet({
   map,
@@ -233,6 +235,8 @@ export function BottomSheet({
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || isDocked()) return;
     const target = event.target as HTMLElement;
+    /** 머리 안 컴포넌트가 포털로 띄운 목록(셀렉트 옵션)의 누름도 React로는 여기까지 올라온다. 머리 밖이면 끌기가 아니다. */
+    if (!event.currentTarget.contains(target)) return;
     /** 머리 안의 버튼·링크·입력은 누르기 그대로 두고, 그 밖(빈 곳·손잡이)에서만 끈다. */
     const isHandle = target.closest('[data-sheet-handle]') !== null;
     if (
@@ -308,6 +312,14 @@ export function BottomSheet({
           ref={(element) => {
             scroller.current = element;
             scrollRef?.(element);
+          }}
+          onFocus={(event) => {
+            if (
+              snap === 'peek' &&
+              !isDocked() &&
+              event.target.matches(':focus-visible')
+            )
+              change('half');
           }}
           className={cn(
             'min-h-0 flex-1 overscroll-contain',

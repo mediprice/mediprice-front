@@ -18,10 +18,7 @@ export function MySideNav() {
   const pathname = usePathname();
   const items = useMyMenuItems();
   return (
-    <nav
-      aria-label={t('label')}
-      className="hidden rounded-xl bg-bg p-2 shadow-card lg:block"
-    >
+    <nav aria-label={t('label')} className="-mx-3 hidden lg:block">
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => (
           <li key={item.key}>
@@ -31,7 +28,7 @@ export function MySideNav() {
                 aria-current={pathname === item.href ? 'page' : undefined}
                 className={cn(
                   itemClass,
-                  'text-text-secondary hover:bg-surface hover:text-text-primary aria-[current=page]:bg-primary-tint aria-[current=page]:text-label-bold aria-[current=page]:text-primary-text',
+                  'text-text-secondary hover:bg-surface hover:text-text-primary active:bg-surface aria-[current=page]:bg-primary-tint aria-[current=page]:text-label-bold aria-[current=page]:text-primary-text',
                 )}
               >
                 {item.icon}

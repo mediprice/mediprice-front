@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useWhenOnline } from '@/features/feedback/require-online';
 import { variantQuery } from '@/features/hospitals/detail-links';
 import { HospitalPriceGroupCard } from '@/features/npay/components/hospital-price-group-card';
 import { groupPricesByHospital } from '@/features/npay/group-prices';
@@ -43,7 +44,7 @@ function focusFilterColumn() {
     ?.focus();
 }
 
-/** 병원 수·적용된 조건·정렬과 병원별 가격 카드. "더 보기"로 읽은 행은 기존 병원 카드에 합쳐진다. */
+/** 병원 수·적용된 조건·정렬과 병원별 가격 줄. "더 보기"로 읽은 행은 기존 병원 줄에 합쳐진다. */
 export function PriceResults({
   code,
   filters,
@@ -52,8 +53,10 @@ export function PriceResults({
   filters: PriceFilters;
 }) {
   const t = useTranslations('items.list');
+  const tScope = useTranslations('items.scope');
   const tErrors = useTranslations('errors');
   const tActions = useTranslations('common.actions');
+  const whenOnline = useWhenOnline();
   const isReady = useItemReady(code);
   const item = useQuery(npayQueries.detail(code));
   /** 다시 온 사람을 위해 이 기기에만 최근 본 항목을 남긴다(홈 검색창 아래 칩). */
@@ -94,21 +97,31 @@ export function PriceResults({
   return (
     <section
       aria-labelledby={RESULTS_HEADING_ID}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-1"
     >
       <h2 id={RESULTS_HEADING_ID} tabIndex={-1} className="sr-only">
         {t('title')}
       </h2>
       <div className="flex min-h-11 items-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 lg:gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
           <p
             aria-live="polite"
             className="text-label-bold text-text-primary lg:text-heading"
           >
             {total !== undefined
-              ? t('count', { count: total })
-              : summary.isPending && <Skeleton className="h-5.5 w-24 lg:h-7" />}
+              ? summary.data && summary.data.hospitalCount > total
+                ? t('countOf', {
+                    count: total,
+                    all: summary.data.hospitalCount,
+                  })
+                : t('count', { count: total })
+              : !summary.isError && <Skeleton className="h-5.5 w-24 lg:h-7" />}
           </p>
+          <PriceScopeNotice
+            code={code}
+            filters={filters}
+            excludedCount={excludedCount}
+          />
           <ActiveFilterChips code={code} filters={filters} />
         </div>
         <div className="hidden lg:block">
@@ -116,8 +129,13 @@ export function PriceResults({
         </div>
       </div>
 
+      {filters.prices === 'all' && (
+        <p className="text-caption text-text-secondary">
+          {tScope('all')} {tScope('reason')}
+        </p>
+      )}
       {summary.isError && !query.isError && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-strong px-4 py-2 text-body-sm text-text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-text-secondary">
           <p>{t('summaryFailed')}</p>
           <Button
             variant="ghost"
@@ -128,33 +146,20 @@ export function PriceResults({
           </Button>
         </div>
       )}
-      {/** 빠진 가격 수는 범위 요약이 와야 알 수 있어, 그동안 안내 띠 자리를 잡아 목록이 밀리지 않게 한다. */}
-      {band && bandSummary.isPending ? (
-        <Skeleton className="h-16 rounded-lg lg:h-12" />
-      ) : (
-        <PriceScopeNotice
-          code={code}
-          filters={filters}
-          excludedCount={excludedCount}
-        />
-      )}
 
       {query.isPending ? (
-        <ul aria-busy="true" className="flex flex-col gap-3">
-          {Array.from({ length: 4 }, (_, index) => (
+        <ul aria-busy="true" className="flex flex-col divide-y divide-hairline">
+          {Array.from({ length: 5 }, (_, index) => (
             <li
               key={index}
-              className="flex flex-col gap-3 rounded-xl bg-bg p-4 shadow-card lg:p-6"
+              className="flex items-start justify-between gap-3 pt-3.5 pb-2 xl:py-3"
             >
-              <span className="flex items-center gap-3">
-                <Skeleton className="size-11 rounded-lg" />
-                <span className="flex flex-1 flex-col gap-1.5">
-                  <Skeleton className="h-5 w-40" />
-                  <Skeleton className="h-4 w-28" />
-                </span>
+              <span className="flex flex-col gap-1.5">
+                <Skeleton className="h-6 w-40" />
+                <Skeleton className="h-5 w-28" />
+                <Skeleton className="h-9 w-32 xl:hidden" />
               </span>
-              <Skeleton className="h-7 w-32" />
-              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-7 w-24" />
             </li>
           ))}
         </ul>
@@ -162,7 +167,6 @@ export function PriceResults({
         <EmptyState
           icon={<CircleAlert />}
           title={tErrors(errorMessageKey(query.error))}
-          className="rounded-xl bg-bg shadow-card"
           action={
             <Button
               variant="tint"
@@ -180,8 +184,8 @@ export function PriceResults({
         <ZeroResults code={code} filters={filters} />
       ) : (
         <>
-          <ul className="flex flex-col gap-3">
-            {groups.map((group, index) => (
+          <ul className="flex flex-col divide-y divide-hairline">
+            {groups.map((group) => (
               <li key={group.ykiho}>
                 <HospitalPriceGroupCard
                   group={group}
@@ -190,7 +194,6 @@ export function PriceResults({
                   }
                   summary={summary.data}
                   sort={filters.sort}
-                  showAverageTick={index === 0}
                 />
               </li>
             ))}
@@ -212,7 +215,7 @@ export function PriceResults({
             {query.hasNextPage &&
               !filters.sggu &&
               (query.data?.pages.length ?? 0) >= NARROW_HINT_PAGES && (
-                <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-surface px-4 py-3 text-text-primary">
+                <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-hairline pt-4 text-text-secondary">
                   <p className="min-w-0 flex-[1_1_14rem] text-body-sm">
                     {t('narrowHint')}
                   </p>
@@ -220,14 +223,14 @@ export function PriceResults({
                     code={code}
                     filters={filters}
                     trigger={
-                      <Button variant="onTint" size="sm" className="lg:hidden">
+                      <Button variant="tint" size="sm" className="lg:hidden">
                         <SlidersHorizontal aria-hidden="true" />
                         {t('narrowAction')}
                       </Button>
                     }
                   />
                   <Button
-                    variant="onTint"
+                    variant="tint"
                     size="sm"
                     className="max-lg:hidden"
                     onClick={focusFilterColumn}
@@ -243,7 +246,9 @@ export function PriceResults({
                 size="md"
                 className="w-full lg:w-auto lg:min-w-60"
                 isLoading={query.isFetchingNextPage}
-                onClick={() => void query.fetchNextPage()}
+                onClick={whenOnline(
+                  () => void query.fetchNextPage({ cancelRefetch: false }),
+                )}
               >
                 {query.isFetchNextPageError
                   ? tActions('retry')

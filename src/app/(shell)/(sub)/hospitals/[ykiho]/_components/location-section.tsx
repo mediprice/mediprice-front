@@ -27,10 +27,10 @@ export function LocationSection({ hospital }: { hospital: Hospital }) {
     <section
       id="location"
       aria-labelledby="location-title"
-      className="flex scroll-mt-14 flex-col gap-4"
+      className="-mx-page flex scroll-mt-14 flex-col gap-4 border-t-[10px] border-surface pt-7 px-page"
     >
       <SectionHeader id="location-title" title={t('title')} />
-      <div className="flex items-start gap-4 rounded-xl bg-surface px-5 py-5 max-[22rem]:px-4 lg:px-6">
+      <div className="flex items-start gap-4">
         <span
           aria-hidden="true"
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-float max-[22rem]:hidden"

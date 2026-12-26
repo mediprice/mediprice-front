@@ -3,7 +3,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
 import { Slot } from 'radix-ui';
-import type { ComponentProps, MouseEvent } from 'react';
+import { type ComponentProps, type MouseEvent, useRef } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -65,6 +65,7 @@ export function Button({
     isLoading?: boolean;
   }) {
   const classes = cn(buttonVariants({ variant, size, elevated }), className);
+  const lastClickRef = useRef(-Infinity);
 
   if (asChild) {
     return (
@@ -79,12 +80,16 @@ export function Button({
     );
   }
 
-  /** disabled로 막으면 포커스가 사라지므로 로딩 중에는 aria-disabled와 클릭 차단을 쓴다. */
+  /**
+   * disabled로 막으면 포커스가 사라지므로 로딩 중에는 aria-disabled와 클릭 차단을 쓴다.
+   * isLoading은 다음 그리기에야 반영되므로, 연달아 누른 둘째 누름(0.3초 안)도 여기서 버려 중복 전송을 막는다.
+   */
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    if (isLoading) {
+    if (isLoading || event.timeStamp - lastClickRef.current < 300) {
       event.preventDefault();
       return;
     }
+    lastClickRef.current = event.timeStamp;
     onClick?.(event);
   }
 

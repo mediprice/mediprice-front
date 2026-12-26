@@ -58,7 +58,7 @@ export function UnpricedItems({
                 pathname: `/items/${item.code}`,
                 query: regionQuery(region),
               }}
-              className="-mx-4 flex min-h-11 flex-col justify-center px-4 py-2 hover:bg-surface lg:-mx-6 lg:px-6"
+              className="-mx-4 flex min-h-11 flex-col justify-center px-4 py-2 hover:bg-surface active:bg-surface lg:-mx-6 lg:px-6"
             >
               <span className="text-label text-text-secondary">
                 {formatItemPath(item.name, item.mdivName)}

@@ -21,8 +21,10 @@ import {
   claimFormSchema,
   claimInvalidFields,
 } from '@/features/claims/schemas';
+import { LeaveConfirmDialog } from '@/features/feedback/leave-confirm-dialog';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
+import { useLeaveGuard } from '@/lib/navigation/use-leave-guard';
 
 import { ClaimDescriptionField } from './claim-description-field';
 import { ClaimPrivacyNotice } from './claim-privacy-notice';
@@ -51,7 +53,7 @@ export function ClaimForm({
     handleSubmit,
     setError,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ClaimFormInput, unknown, ClaimFormValues>({
     resolver: zodResolver(claimFormSchema),
     defaultValues: {
@@ -63,6 +65,8 @@ export function ClaimForm({
   });
   const description = useWatch({ control, name: 'description' });
   const submit = useMutation(claimMutations.submit(queryClient, reviewId));
+  /** 접수가 끝나면 접수증으로 바뀌므로 그때는 묻지 않는다. */
+  const leave = useLeaveGuard(isDirty && !submit.isSuccess);
   /** 옵션의 onSuccess·onError(캐시 무효화)를 덮지 않도록 화면 처리는 mutate에 넘긴다. */
   function send(form: ClaimFormValues) {
     submit.mutate(form, {
@@ -89,109 +93,116 @@ export function ClaimForm({
     submit.error.code === 'REVIEW_NOT_FOUND';
 
   return (
-    <form noValidate onSubmit={handleSubmit(send)}>
-      <fieldset
-        disabled={isClosed}
-        className="flex min-w-0 flex-col gap-8 disabled:opacity-60"
-      >
-        <RadioList
-          legend={t('reason')}
-          options={CLAIM_REASONS.map((value) => ({
-            value,
-            label: t(`reasons.${value}`),
-          }))}
-          inputProps={register('reason')}
-          error={message(errors.reason?.message)}
-          errorId={`${id}-reason-error`}
-        />
-
-        <ClaimDescriptionField
-          id={`${id}-description`}
-          text={description}
-          error={errors.description?.message}
-          {...register('description')}
-        />
-
-        <RadioList
-          legend={t('role')}
-          options={CLAIMANT_ROLES.map((value) => ({
-            value,
-            label: t(`roles.${value}`),
-            description: t(`roleDescriptions.${value}`),
-          }))}
-          inputProps={register('claimantRole')}
-          error={message(errors.claimantRole?.message)}
-          errorId={`${id}-role-error`}
-        />
-
-        <fieldset className="flex min-w-0 flex-col gap-5">
-          <legend className="mb-3 text-subheading">{t('applicant')}</legend>
-          <ClaimTextField
-            id={`${id}-name`}
-            label={t('name')}
-            hint={t('nameHint')}
-            type="text"
-            autoComplete="name"
-            maxLength={CLAIMANT_NAME_MAX}
-            error={errors.claimantName?.message}
-            {...register('claimantName')}
-          />
-          <ClaimTextField
-            id={`${id}-email`}
-            label={t('email')}
-            hint={t('emailHint')}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            spellCheck={false}
-            maxLength={CLAIMANT_EMAIL_MAX}
-            error={errors.claimantEmail?.message}
-            {...register('claimantEmail')}
-          />
-        </fieldset>
-
-        <ClaimPrivacyNotice
-          id={`${id}-agreement`}
-          error={errors.agreement?.message}
-          {...register('agreement')}
-        />
-
-        <section
-          aria-labelledby={`${id}-after`}
-          className="flex flex-col gap-2"
+    <>
+      <form noValidate onSubmit={handleSubmit(send)}>
+        <fieldset
+          disabled={isClosed}
+          className="flex min-w-0 flex-col gap-8 disabled:opacity-60"
         >
-          <h2 id={`${id}-after`} className="text-subheading">
-            {t('afterTitle')}
-          </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-body text-text-secondary marker:text-text-tertiary">
-            {AFTER.map((key) => (
-              <li key={key} className="pl-1">
-                {t(`after.${key}`)}
-              </li>
-            ))}
-          </ul>
-        </section>
+          <RadioList
+            legend={t('reason')}
+            options={CLAIM_REASONS.map((value) => ({
+              value,
+              label: t(`reasons.${value}`),
+            }))}
+            inputProps={register('reason')}
+            error={message(errors.reason?.message)}
+            errorId={`${id}-reason-error`}
+          />
 
-        {submit.isError && !hasFieldErrors && (
-          <p
-            role="alert"
-            className="rounded-lg bg-danger-tint px-4 py-3 text-body-sm text-danger"
+          <ClaimDescriptionField
+            id={`${id}-description`}
+            text={description}
+            error={errors.description?.message}
+            {...register('description')}
+          />
+
+          <RadioList
+            legend={t('role')}
+            options={CLAIMANT_ROLES.map((value) => ({
+              value,
+              label: t(`roles.${value}`),
+              description: t(`roleDescriptions.${value}`),
+            }))}
+            inputProps={register('claimantRole')}
+            error={message(errors.claimantRole?.message)}
+            errorId={`${id}-role-error`}
+          />
+
+          <fieldset className="flex min-w-0 flex-col gap-5">
+            <legend className="mb-3 text-subheading">{t('applicant')}</legend>
+            <ClaimTextField
+              id={`${id}-name`}
+              label={t('name')}
+              hint={t('nameHint')}
+              type="text"
+              autoComplete="name"
+              maxLength={CLAIMANT_NAME_MAX}
+              error={errors.claimantName?.message}
+              {...register('claimantName')}
+            />
+            <ClaimTextField
+              id={`${id}-email`}
+              label={t('email')}
+              hint={t('emailHint')}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
+              maxLength={CLAIMANT_EMAIL_MAX}
+              error={errors.claimantEmail?.message}
+              {...register('claimantEmail')}
+            />
+          </fieldset>
+
+          <ClaimPrivacyNotice
+            id={`${id}-agreement`}
+            error={errors.agreement?.message}
+            {...register('agreement')}
+          />
+
+          <section
+            aria-labelledby={`${id}-after`}
+            className="flex flex-col gap-2"
           >
-            {isReviewGone
-              ? t('reviewGone')
-              : tApiErrors(errorMessageKey(submit.error))}
-          </p>
-        )}
+            <h2 id={`${id}-after`} className="text-subheading">
+              {t('afterTitle')}
+            </h2>
+            <ul className="list-disc space-y-1.5 pl-5 text-body text-text-secondary marker:text-text-tertiary">
+              {AFTER.map((key) => (
+                <li key={key} className="pl-1">
+                  {t(`after.${key}`)}
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <Button
-          type="submit"
-          size="lg"
-          isLoading={submit.isPending}
-          className="w-full md:w-auto md:self-start md:px-8"
-        >
-          {t('submit')}
-        </Button>
-      </fieldset>
-    </form>
+          {submit.isError && !hasFieldErrors && (
+            <p
+              role="alert"
+              className="rounded-lg bg-danger-tint px-4 py-3 text-body-sm text-danger"
+            >
+              {isReviewGone
+                ? t('reviewGone')
+                : tApiErrors(errorMessageKey(submit.error))}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            size="lg"
+            isLoading={submit.isPending}
+            className="w-full md:w-auto md:self-start md:px-8"
+          >
+            {t('submit')}
+          </Button>
+        </fieldset>
+      </form>
+      <LeaveConfirmDialog
+        open={leave.pendingHref != null}
+        onLeave={leave.confirmLeave}
+        onStay={leave.cancelLeave}
+      />
+    </>
   );
 }

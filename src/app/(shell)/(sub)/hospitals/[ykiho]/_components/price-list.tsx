@@ -15,6 +15,7 @@ import { PriceRange } from '@/components/ui/price-range';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useWhenOnline } from '@/features/feedback/require-online';
 import type { VariantSelection } from '@/features/hospitals/detail-links';
 import {
   groupPriceRows,
@@ -57,6 +58,7 @@ export function PriceList({
 }) {
   const t = useTranslations('hospitals.detail.prices');
   const tActions = useTranslations('common.actions');
+  const whenOnline = useWhenOnline();
   const [input, setInput] = useState('');
   const [keyword, setKeyword] = useState('');
   const [categoryCode, setCategoryCode] = useState('');
@@ -92,7 +94,7 @@ export function PriceList({
     <section
       id="prices"
       aria-labelledby="prices-title"
-      className="flex scroll-mt-14 flex-col gap-4"
+      className="-mx-page flex scroll-mt-14 flex-col gap-4 border-t-[10px] border-surface pt-7 px-page"
     >
       <div className="flex flex-col gap-1">
         <SectionHeader id="prices-title" title={t('title')} />
@@ -168,7 +170,7 @@ export function PriceList({
               </Button>
             ) : undefined
           }
-          className="rounded-xl bg-surface py-10"
+          className="py-10"
         />
       ) : (
         <ul
@@ -183,15 +185,10 @@ export function PriceList({
               <h3 className="text-label-bold text-text-secondary">
                 {group.category ?? t('otherCategory')}
               </h3>
-              <ul className="flex flex-col rounded-xl bg-surface px-2 py-1 lg:px-3">
+              <ul className="flex flex-col divide-y divide-hairline">
                 {group.rows.map((row, index) => (
                   <li
                     key={`${row.npayCode}-${row.hospitalItemName}-${row.price}-${index}`}
-                    className={cn(
-                      'border-b border-border last:border-b-0',
-                      row.npayCode === selectedItem &&
-                        '-mx-2 rounded-lg border-b-transparent bg-primary-tint px-2 lg:-mx-3 lg:px-3',
-                    )}
                   >
                     <PriceRowButton
                       row={row}
@@ -218,7 +215,9 @@ export function PriceList({
           size="md"
           className="w-full"
           isLoading={list.isFetchingNextPage}
-          onClick={() => void list.fetchNextPage()}
+          onClick={whenOnline(
+            () => void list.fetchNextPage({ cancelRefetch: false }),
+          )}
         >
           {t('more', { shown: rows.length, total })}
         </Button>
@@ -257,7 +256,12 @@ function PriceRowButton({
       aria-current={isSelected || undefined}
       data-price-row={priceRowKey(row.npayCode, variant)}
       onClick={() => onSelect(row.npayCode, variant)}
-      className="my-1 flex w-full items-center gap-2 rounded-lg py-3 pr-1 pl-3 text-left transition-colors hover:bg-surface-strong active:bg-surface-strong"
+      className={cn(
+        '-mx-2 my-1 flex w-[calc(100%+1rem)] items-center gap-2 rounded-xl px-2 py-3 text-left transition-colors',
+        isSelected
+          ? 'bg-primary-tint'
+          : 'hover:bg-surface active:bg-surface-strong',
+      )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
@@ -312,13 +316,10 @@ function PriceListSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-2">
       <Skeleton className="h-5.5 w-24" />
-      <div className="flex flex-col rounded-xl bg-surface px-2 py-1 lg:px-3">
+      <div className="flex flex-col divide-y divide-hairline">
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-          <div
-            key={index}
-            className="border-b border-border py-1 last:border-b-0"
-          >
-            <div className="flex flex-col gap-0.5 px-3 py-3">
+          <div key={index} className="py-1">
+            <div className="flex flex-col gap-0.5 py-3">
               <Skeleton className="my-0.5 h-4.5 w-3/5" />
               <div className="flex items-end justify-between gap-3">
                 <div className="flex flex-col">

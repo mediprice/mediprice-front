@@ -24,6 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('description'),
     openGraph: { type: 'website', siteName: t('title'), locale: 'ko_KR' },
     twitter: { card: 'summary_large_image' },
+    /** iOS가 가격·사업자번호 같은 숫자를 전화번호 링크로 바꾸지 않게 한다. 전화는 직접 만든 tel: 링크로만 건다. */
+    formatDetection: {
+      telephone: false,
+      date: false,
+      address: false,
+      email: false,
+    },
   };
 }
 

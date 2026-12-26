@@ -28,7 +28,7 @@ export function SortMenu({
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         aria-label={t('current', { label: currentLabel })}
-        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-border-strong bg-bg px-4 text-label text-text-primary hover:bg-surface data-[state=open]:bg-surface"
+        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border-strong bg-bg px-4 text-label text-text-primary hover:bg-surface active:bg-surface data-[state=open]:bg-surface"
       >
         {currentLabel}
         <ChevronDown aria-hidden="true" className="size-4" strokeWidth={1.75} />

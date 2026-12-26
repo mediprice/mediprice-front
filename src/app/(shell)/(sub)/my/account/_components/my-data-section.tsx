@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { ChevronRight, Download, FileSearch } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -9,9 +9,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { LEGAL_FACTS } from '@/config/legal';
+import { MY_SECTION_BAND } from '@/features/auth/components/my-sub-page-header';
 import { myDataFileName, saveJsonFile } from '@/features/auth/my-data-export';
 import { exportMyData } from '@/features/auth/queries';
 import { errorMessageKey } from '@/lib/api/error-message';
+import { cn } from '@/lib/utils';
 
 /** 개인정보 열람: 저장한 내 정보를 파일로 받고, 그 밖의 요구는 처리방침의 권리 행사 방법과 보호책임자로 안내한다. */
 export function MyDataSection() {
@@ -39,19 +41,13 @@ export function MyDataSection() {
   return (
     <section
       aria-labelledby="account-data-title"
-      className="flex flex-col gap-3"
+      className={cn('flex flex-col gap-1', MY_SECTION_BAND)}
     >
       <SectionHeader id="account-data-title" title={t('title')} />
-      <div className="flex flex-col divide-y divide-hairline rounded-xl bg-bg px-4 shadow-card lg:px-5">
+      <div className="flex flex-col divide-y divide-hairline">
         <div className="flex flex-col gap-3 py-4">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-            <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary max-[22rem]:hidden [&_svg]:size-5"
-              >
-                <Download strokeWidth={1.75} />
-              </span>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
               <div className="flex min-w-0 flex-col gap-0.5">
                 <h3 className="text-body break-keep">{t('exportTitle')}</h3>
                 <p className="text-body-sm text-text-secondary">
@@ -63,8 +59,11 @@ export function MyDataSection() {
               variant="tint"
               size="md"
               isLoading={download.isPending}
-              onClick={() => download.mutate()}
-              className="w-full md:w-auto"
+              /** 두 번 눌러도 파일을 한 번만 받는다. */
+              onClick={(event) => {
+                if (event.detail < 2) download.mutate();
+              }}
+              className="shrink-0"
             >
               {t('exportAction')}
             </Button>
@@ -82,21 +81,13 @@ export function MyDataSection() {
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-3 py-3">
+        <div className="flex flex-col gap-1 py-1">
           <Link
             href="/privacy#rights"
-            className="group flex min-h-16 items-center gap-3 rounded-lg py-1 active:bg-surface"
+            className="group -mx-2 flex min-h-16 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface active:bg-surface"
           >
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary max-[22rem]:hidden [&_svg]:size-5"
-            >
-              <FileSearch strokeWidth={1.75} />
-            </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-body break-keep group-hover:underline">
-                {t('requestTitle')}
-              </span>
+              <span className="text-body break-keep">{t('requestTitle')}</span>
               <span className="text-body-sm text-text-secondary">
                 {t('requestDescription')}
               </span>
@@ -110,7 +101,7 @@ export function MyDataSection() {
           {officerRows.length > 0 && (
             <dl
               aria-label={t('officerLabel')}
-              className="mb-1 flex flex-col gap-1 rounded-lg bg-surface p-4 text-body-sm"
+              className="flex flex-col gap-1 pb-3 text-body-sm"
             >
               {officerRows.map((row) => (
                 <div key={row.label} className="flex flex-wrap gap-x-3">

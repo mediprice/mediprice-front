@@ -7,11 +7,8 @@ import { useParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
-import { RangeBar } from '@/components/ui/range-bar';
 import { CompareToggle } from '@/features/comparison/components/compare-toggle';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
-import { HospitalIdentity } from '@/features/hospitals/components/hospital-identity';
-import { compareToAverage } from '@/features/npay/average-verdict';
 import type { HospitalPriceGroup } from '@/features/npay/group-prices';
 import type {
   HospitalPrice,
@@ -25,26 +22,24 @@ import { cn } from '@/lib/utils';
 import { AverageTag } from './average-tag';
 
 /**
- * 항목별 가격 목록의 병원 한 곳. 대표 세부 항목(정렬 기준 쪽 끝)의 가격을 크게 쓰고 그 이름("도수치료F 기준")을 바로 아래에 둬서,
- * 꼬리표·막대·가격이 모두 같은 세부 항목을 말하게 한다. 링크도 그 세부 항목을 병원 화면에 넘긴다(hrefFor).
- * 카드 전체는 병원 이름 링크가 덮고, 펼치기·관심·비교함 버튼과 펼친 목록만 그 위(relative z-10)에 올린다.
+ * 항목별 가격 목록의 병원 한 줄. 대표 세부 항목(정렬 기준 쪽 끝)의 가격을 쓰고 그 이름("도수치료F 기준")을 3줄째에 둬서,
+ * 꼬리표와 가격이 같은 세부 항목을 말하게 한다. 링크도 그 세부 항목을 병원 화면에 넘긴다(hrefFor).
+ * 줄 전체는 병원 이름 링크가 덮고, 펼치기·관심·비교함 버튼과 펼친 목록만 그 위(relative z-10)에 올린다.
+ * 모바일은 3줄(이름|가격, 종별·지역|꼬리표, 기준·세부|관심·비교), xl부터는 한 줄 격자다.
  */
 export function HospitalPriceGroupCard<T extends string>({
   group,
   hrefFor,
   summary,
   sort = 'price_asc',
-  showAverageTick = false,
 }: {
   group: HospitalPriceGroup;
   /** 행이 보여 준 세부 항목을 병원 화면이 먼저 고르도록 그 행을 받아 링크를 만든다. */
   hrefFor: (variant: HospitalPrice) => Route<T>;
-  /** 같은 조건의 항목 요약. 있으면 평균 대비 꼬리표와 범위 막대를 보여 준다. */
-  summary?: Pick<PriceSummary, 'minPrice' | 'maxPrice' | 'avgPrice'>;
+  /** 같은 조건의 항목 요약. 있으면 평균 대비 꼬리표를 보여 준다. */
+  summary?: Pick<PriceSummary, 'avgPrice'>;
   /** 목록 정렬. 대표 세부 항목을 정렬 기준과 같은 쪽 끝으로 고른다. */
   sort?: PriceSortOrder;
-  /** 막대의 평균 눈금에 "평균" 라벨을 붙인다. 목록의 첫 카드에서만 켠다. */
-  showAverageTick?: boolean;
 }) {
   const t = useTranslations('items.card');
   const tPrice = useTranslations('common.price');
@@ -59,72 +54,104 @@ export function HospitalPriceGroupCard<T extends string>({
       : group.className || location;
   const representative = representativeVariant(group.variants, sort);
   if (!representative) return null;
-  const { variant, other } = representative;
+  const { variant } = representative;
   const hasVariants = group.variants.length > 1;
 
   return (
-    <article className="relative flex flex-col gap-3 rounded-xl pressable bg-bg px-4 pt-4 pb-3.5 shadow-card md:px-6 md:py-5">
-      {/** md부터 이름 옆에 가격을 두되, 큰 글자로 이름 칸이 9rem보다 좁아지면 가격이 이름 아래 줄로 내려간다. */}
-      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-start md:gap-x-6">
-        <HospitalIdentity
-          as="h3"
-          className="md:min-w-[min(100%,9rem)] md:flex-1"
-          nameClassName="wrap-break-word"
-          meta={meta}
-          name={
-            <Link
-              href={hrefFor(variant)}
-              className="rounded-sm after:absolute after:inset-0 after:rounded-xl hover:text-primary-text"
-            >
-              {group.hospitalName}
-            </Link>
-          }
-        />
-        <p className="flex max-w-full flex-col md:ml-auto md:items-end md:text-right">
-          <span className="text-price-lg">
-            {tPrice('won', { amount: variant.price })}
-          </span>
+    <article className="relative -mx-2 flex flex-wrap items-center gap-x-3 rounded-xl px-2 pt-3.5 pb-2 hover:bg-surface has-[a:active]:bg-surface xl:grid xl:grid-cols-[minmax(0,1fr)_auto_8.5rem_auto] xl:gap-x-6 xl:py-3">
+      <h3 className="order-1 min-w-[min(100%,7rem)] flex-1 basis-0 self-start text-body font-semibold wrap-break-word break-keep xl:col-start-1 xl:row-start-1">
+        <Link
+          href={hrefFor(variant)}
+          className="rounded-sm after:absolute after:inset-0 after:rounded-xl"
+        >
+          {group.hospitalName}
+        </Link>
+      </h3>
+      <p className="order-2 ml-auto self-start text-price-md xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-center xl:text-right">
+        {tPrice('won', { amount: variant.price })}
+      </p>
+      <span aria-hidden="true" className="order-2 basis-full xl:hidden" />
+
+      {/** 모바일은 종별·지역(2줄째)과 기준·세부(3줄째)가 각각 꼬리표·버튼과 줄을 나누고, xl부터는 이름 아래 한 줄로 잇는다. */}
+      <div className="contents xl:col-start-1 xl:row-start-2 xl:flex xl:min-w-0 xl:items-center xl:gap-x-1.5">
+        {meta && (
+          <p className="order-3 text-body-sm text-text-secondary xl:shrink-0">
+            {meta}
+          </p>
+        )}
+        <p
+          className={cn(
+            'order-5 flex min-h-9 min-w-[min(100%,8rem)] flex-1 basis-0 items-center gap-1.5 text-caption text-text-tertiary xl:min-h-0 xl:min-w-0 xl:flex-initial',
+            meta &&
+              (variant.itemName || hasVariants) &&
+              "xl:before:content-['·']",
+          )}
+        >
           {variant.itemName && (
-            <span className="max-w-60 text-body-sm text-balance text-text-secondary">
+            <span className="truncate">
               {t('basis', { name: variant.itemName })}
             </span>
           )}
-          {other && (
-            <span className="text-body-sm text-text-tertiary tabular-nums">
-              {other.kind === 'maximum'
-                ? tPrice('maximum', { amount: other.price })
-                : tPrice('minimum', { amount: other.price })}
-            </span>
+          {hasVariants && (
+            <button
+              type="button"
+              aria-expanded={isExpanded}
+              aria-controls={listId}
+              onClick={() => setIsExpanded((value) => !value)}
+              className="touch-target z-10 inline-flex shrink-0 items-center gap-0.5 rounded-sm text-caption-strong text-primary-text hover:underline"
+            >
+              {isExpanded
+                ? t('hideVariants')
+                : t('showVariants', { count: group.variants.length })}
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  'size-3.5 transition-transform duration-150 ease-standard',
+                  isExpanded && 'rotate-180',
+                )}
+                strokeWidth={1.75}
+              />
+            </button>
           )}
         </p>
       </div>
 
       {summary?.avgPrice != null && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <AverageTag price={variant.price} average={summary.avgPrice} />
-          <div aria-hidden="true" className="w-28 md:w-40">
-            <RangeBar
-              size="sm"
-              min={summary.minPrice}
-              max={summary.maxPrice}
-              average={summary.avgPrice}
-              value={variant.price}
-              valueLabel={t('valueLabel')}
-              comparison={
-                compareToAverage(variant.price, summary.avgPrice)?.direction
-              }
-              showAverageTick={showAverageTick}
-            />
-          </div>
-        </div>
+        <AverageTag
+          price={variant.price}
+          average={summary.avgPrice}
+          className="order-4 ml-auto xl:col-start-2 xl:row-span-2 xl:row-start-1"
+        />
       )}
+      <span aria-hidden="true" className="order-4 basis-full xl:hidden" />
+
+      {/** 버튼 사이 틈을 눌러도 줄 링크로 넘어가지 않게 묶음째 링크 위에 올린다. */}
+      <div className="relative z-10 order-6 ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 xl:col-start-4 xl:row-span-2 xl:row-start-1">
+        <FavoriteButton
+          ykiho={group.ykiho}
+          hospital={{
+            name: group.hospitalName,
+            className: group.className,
+            address: null,
+            phone: null,
+          }}
+          variant="icon"
+          className="touch-target size-9"
+        />
+        <CompareToggle
+          ykiho={group.ykiho}
+          name={group.hospitalName}
+          itemCode={itemCode}
+          className="min-h-8 gap-1 px-2.5 py-1 text-caption-bold [&_svg]:size-4"
+        />
+      </div>
 
       {hasVariants && (
         <ul
           id={listId}
           hidden={!isExpanded}
           aria-label={t('variantsLabel', { hospital: group.hospitalName })}
-          className="relative z-10 flex flex-col divide-y divide-hairline rounded-lg bg-surface px-3"
+          className="relative z-10 order-7 mt-1 mb-1.5 flex basis-full flex-col divide-y divide-hairline border-l-2 border-hairline pl-3 xl:col-span-full xl:row-start-3"
         >
           {group.variants.map((row, index) => (
             <li key={index}>
@@ -133,49 +160,6 @@ export function HospitalPriceGroupCard<T extends string>({
           ))}
         </ul>
       )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {hasVariants ? (
-          <button
-            type="button"
-            aria-expanded={isExpanded}
-            aria-controls={listId}
-            onClick={() => setIsExpanded((value) => !value)}
-            className="relative z-10 -my-1 inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-label text-primary-text hover:underline"
-          >
-            {isExpanded
-              ? t('hideVariants')
-              : t('showVariants', { count: group.variants.length })}
-            <ChevronDown
-              aria-hidden="true"
-              className={cn(
-                'size-4 transition-transform duration-150 ease-standard',
-                isExpanded && 'rotate-180',
-              )}
-              strokeWidth={1.75}
-            />
-          </button>
-        ) : (
-          <VariantDate startDate={variant.startDate} />
-        )}
-        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
-          <FavoriteButton
-            ykiho={group.ykiho}
-            hospital={{
-              name: group.hospitalName,
-              className: group.className,
-              address: null,
-              phone: null,
-            }}
-            variant="icon"
-          />
-          <CompareToggle
-            ykiho={group.ykiho}
-            name={group.hospitalName}
-            itemCode={itemCode}
-          />
-        </div>
-      </div>
     </article>
   );
 }

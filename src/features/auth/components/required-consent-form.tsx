@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { consentMutations, consentQueries } from '@/features/auth/queries';
@@ -36,6 +36,8 @@ export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
   const isAll = REQUIRED_CONSENTS.every((type) => checks[type]);
   /** 옵션의 onSuccess(캐시 갱신)를 덮지 않도록 화면 처리는 mutate에 넘긴다. */
   const save = useMutation(consentMutations.saveRequired(queryClient));
+  /** isPending은 다음 그리기에야 바뀌어서, 빠르게 두 번 제출하면 동의가 두 번 저장된다. */
+  const isSending = useRef(false);
 
   // 안내가 그려진 뒤에 포커스를 옮긴다(그리기 전에는 빈 칸이 숨어 있어 포커스가 가지 않는다).
   useEffect(() => {
@@ -57,9 +59,14 @@ export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
       document.getElementById(`${id}-${missing}`)?.focus();
       return;
     }
+    if (isSending.current) return;
+    isSending.current = true;
     setNotice(null);
     save.mutate(undefined, {
       onError: (error) => void handleSaveError(error),
+      onSettled: () => {
+        isSending.current = false;
+      },
     });
   }
 
@@ -93,7 +100,7 @@ export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
             : t('description')}
         </p>
       </div>
-      <div className="rounded-xl border border-border bg-bg p-4 max-[22rem]:p-3 lg:p-6">
+      <div className="flex flex-col">
         <ConsentCheck
           id={`${id}-all`}
           label={t('all')}
@@ -101,41 +108,42 @@ export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
           isLarge
           checked={isAll}
           onChange={(event) => update(checkAllConsents(event.target.checked))}
+          className="pb-4"
         />
+        <ul className="flex flex-col divide-y divide-hairline border-y border-hairline">
+          {REQUIRED_CONSENTS.map((type) => (
+            <li key={type} className="py-4">
+              <ConsentCheck
+                id={`${id}-${type}`}
+                label={t(`items.${type}`, { age: MINIMUM_AGE })}
+                hint={
+                  type === 'AGE_14'
+                    ? t('ageHint', { age: MINIMUM_AGE })
+                    : undefined
+                }
+                isRequired
+                aria-invalid={notice === 'missing' && !checks[type]}
+                checked={checks[type]}
+                onChange={(event) =>
+                  update({ ...checks, [type]: event.target.checked })
+                }
+              >
+                {type === 'TERMS' && (
+                  <DocumentLink href="/terms">{t('view.TERMS')}</DocumentLink>
+                )}
+                {type === 'PRIVACY' && (
+                  <>
+                    <ConsentSummary id={`${id}-summary`} />
+                    <DocumentLink href="/privacy">
+                      {t('view.PRIVACY')}
+                    </DocumentLink>
+                  </>
+                )}
+              </ConsentCheck>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="flex flex-col divide-y divide-hairline border-y border-hairline">
-        {REQUIRED_CONSENTS.map((type) => (
-          <li key={type} className="py-4">
-            <ConsentCheck
-              id={`${id}-${type}`}
-              label={t(`items.${type}`, { age: MINIMUM_AGE })}
-              hint={
-                type === 'AGE_14'
-                  ? t('ageHint', { age: MINIMUM_AGE })
-                  : undefined
-              }
-              isRequired
-              aria-invalid={notice === 'missing' && !checks[type]}
-              checked={checks[type]}
-              onChange={(event) =>
-                update({ ...checks, [type]: event.target.checked })
-              }
-            >
-              {type === 'TERMS' && (
-                <DocumentLink href="/terms">{t('view.TERMS')}</DocumentLink>
-              )}
-              {type === 'PRIVACY' && (
-                <>
-                  <ConsentSummary id={`${id}-summary`} />
-                  <DocumentLink href="/privacy">
-                    {t('view.PRIVACY')}
-                  </DocumentLink>
-                </>
-              )}
-            </ConsentCheck>
-          </li>
-        ))}
-      </ul>
       <div className="flex flex-col gap-3">
         <div
           id={`${id}-notice`}

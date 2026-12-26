@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "AI로 찾아보기",
+    "title": "AI 찾기",
     "description": "상황을 말하면 관련 비급여 항목과 서울·경기 평균 가격을 찾아 드려요."
   },
   "header": {
-    "title": "AI로 찾아보기",
-    "disclaimer": "진단·치료 추천이 아니에요.<more> 관련 비급여 항목을 찾아드려요.</more>",
+    "title": "AI 찾기",
+    "disclaimer": "진단·치료 추천이 아니에요.<more> 관련 비급여 항목을 찾아 드려요.</more>",
     "restart": "새 대화 시작",
     "restartConfirm": {
       "title": "새 대화를 시작할까요?",
@@ -20,7 +20,7 @@
     "costSend": "보낼 때마다 1회 써요.",
     "costRemaining": "오늘 {count, number}회 남았어요.",
     "costLimit": "하루 {count, number}회까지예요.",
-    "chipLabel": "AI 탐색은 하루 {count, number}회까지 쓸 수 있어요",
+    "chipLabel": "AI 찾기는 하루 {count, number}회까지 쓸 수 있어요",
     "anonymousHint": "<login>로그인하면 더 많이 쓸 수 있어요</login>",
     "cardTitle": "AI 이용",
     "cardLimit": "하루 {count, number}회까지",
@@ -62,7 +62,7 @@
   "result": {
     "title": "관련 비급여 항목",
     "count": "{count, number}개",
-    "free": "가격을 확인해도 AI 횟수는 차감되지 않아요.",
+    "free": "가격을 확인해도 AI 횟수는 줄지 않아요.",
     "priceLabel": "{region} 평균",
     "priceLabelDefault": "{region} 평균 · 기본 지역",
     "region": {
@@ -89,22 +89,23 @@
       "map": "지도에서 더 넓게 보기",
       "moreNearby": "근처 병원 더 보기"
     },
-    "path": "증상 › 분야 {field} › 항목 {item}",
-    "pathUnknownField": "분류 없음"
+    "path": "분야 {field}",
+    "viewNearby": "내 주변에서 보기",
+    "viewNearbyLogin": "내 주변에서 보기 (로그인 필요)"
   },
   "noMatch": {
     "category": "분류에서 찾기",
     "search": "항목 이름으로 검색",
-    "reply": "말씀하신 상황과 맞는 비급여 항목을 찾지 못했어요. 항목 이름으로 직접 검색해 보시겠어요?"
+    "reply": "말씀하신 상황과 관련 있는 비급여 항목을 찾지 못했어요. 항목 이름으로 직접 검색해 보시겠어요?"
   },
   "failure": {
     "unavailable": "답변을 불러오지 못했어요. 입력한 내용은 그대로 있어요.",
     "network": "인터넷 연결이 불안정해서 보내지 못했어요. 연결을 확인한 뒤 다시 보내 주세요.",
     "interrupted": "답변을 받기 전에 화면이 새로 고쳐졌어요. 다시 보내 주세요.",
     "cancelled": "답변 기다리기를 그만뒀어요. 입력한 내용은 그대로 있어요.",
-    "quota": "오늘 쓸 수 있는 AI 탐색을 다 썼어요. 일반 검색은 계속 쓸 수 있어요.",
+    "quota": "오늘 쓸 수 있는 AI 찾기를 다 썼어요. 일반 검색은 계속 쓸 수 있어요.",
     "invalidInput": "보낼 수 없는 내용이에요. 1,000자 이내로 다시 적어 주세요.",
-    "unknown": "알 수 없는 오류로 보내지 못했어요.",
+    "unknown": "알 수 없는 오류로 보내지 못했어요. 잠시 후 다시 보내 주세요.",
     "retry": "다시 보내기",
     "search": "일반 검색으로 찾기",
     "resumeAfterLogin": "로그인했어요. 다시 보내면 이어서 찾아 드려요."
@@ -112,7 +113,7 @@
   "safety": {
     "emergency": "응급 상황이 의심되거나 즉시 도움이 필요하면 <b>119</b> 또는 가까운 응급실에 도움을 요청하세요. 이 서비스는 응급 여부를 판단하지 않아요.",
     "call119": "119 전화하기",
-    "call109": "109 전화하기",
+    "call109": "자살예방상담 109 전화하기",
     "stopped": "이 대화는 여기서 멈출게요."
   },
   "ended": {
@@ -136,7 +137,7 @@
     "timerLabel": "녹음 시간 {seconds, number}초, 최대 {limit, number}초",
     "typeInstead": "글로 입력",
     "ready": {
-      "title": "말씀해 주세요.",
+      "title": "말씀해 주세요",
       "status": "준비됐어요"
     },
     "recording": {
@@ -157,43 +158,42 @@
     },
     "error": {
       "noSpeech": {
-        "title": "말씀이 잘 안 들렸어요.",
+        "title": "말씀이 잘 안 들렸어요",
         "body": "조용한 곳에서 조금 더 또렷하게 말씀해 주세요.",
         "action": "다시 말하기"
       },
       "network": {
-        "title": "연결이 불안정해요.",
-        "body": "네트워크를 확인한 뒤 다시 시도해 주세요.",
+        "title": "연결이 불안정해요",
+        "body": "인터넷 연결을 확인한 뒤 다시 시도해 주세요.",
         "action": "다시 시도"
       },
       "denied": {
-        "title": "마이크를 쓸 수 없어요.",
+        "title": "마이크를 쓸 수 없어요",
         "body": "브라우저 설정에서 마이크 권한을 허용한 뒤 다시 시도해 주세요.",
         "action": "다시 시도"
       },
       "noMic": {
-        "title": "마이크를 찾지 못했어요.",
+        "title": "마이크를 찾지 못했어요",
         "body": "마이크가 연결돼 있는지 확인한 뒤 다시 시도해 주세요.",
         "action": "다시 시도"
       },
       "tooLarge": {
-        "title": "녹음이 너무 길어요.",
+        "title": "녹음이 너무 길어요",
         "body": "1분 이내로 다시 말씀해 주세요.",
         "action": "다시 말하기"
       },
       "unavailable": {
-        "title": "지금은 음성을 글로 바꿀 수 없어요.",
+        "title": "지금은 음성을 글로 바꿀 수 없어요",
         "body": "잠시 후 다시 시도하거나 글로 입력해 주세요.",
         "action": "다시 시도"
       }
     }
   },
   "quota": {
-    "title": "오늘 AI 탐색을 다 썼어요",
-    "anonymous": "로그인하면 이어서 쓸 수 있어요. 일반 검색은 계속 쓸 수 있어요.",
-    "member": "내일 다시 쓸 수 있어요. 일반 검색은 계속 쓸 수 있어요.",
-    "login": "로그인",
-    "search": "일반 검색"
+    "title": "오늘 AI 찾기를 다 썼어요",
+    "anonymous": "로그인하면 하루 {count, number}회까지 쓸 수 있어요.",
+    "member": "내일 다시 쓸 수 있어요.",
+    "login": "로그인"
   },
   "rail": {
     "title": "원하는 항목이 없나요?",
@@ -203,8 +203,8 @@
     "hospitalHint": "가고 싶은 병원이 정해져 있다면"
   },
   "limit": {
-    "title": "오늘 AI 탐색을 다 썼어요",
-    "anonymous": "로그인하면 하루 {count, number}회까지 쓸 수 있어요. 일반 검색은 계속 쓸 수 있어요.",
+    "title": "오늘 AI 찾기를 다 썼어요",
+    "anonymous": "분류나 항목 이름으로는 계속 찾을 수 있어요.",
     "login": "로그인하면 하루 {count, number}회",
     "member": "내일 다시 쓸 수 있어요. 그동안 분류나 항목 이름으로 찾아보세요.",
     "category": "분류에서 찾기",
@@ -238,14 +238,13 @@
     "clear": "지우기",
     "location": {
       "title": "위치",
-      "useDevice": "현재 위치 쓰기",
+      "useDevice": "내 위치 사용",
       "needed": "가까운 병원을 보려면 위치가 필요해요.",
       "anonymous": "로그인하지 않았으면 동네 이름을 대화에 적어 주세요.",
       "denied": "브라우저 설정에서 위치 권한을 허용하면 쓸 수 있어요."
     },
     "age": {
       "title": "나이대",
-      "unset": "선택 안 함",
       "bands": {
         "10s": "10대 이하",
         "20s": "20대",

@@ -7,7 +7,7 @@ import {
 } from '@/features/medical-profile/schemas';
 import { cn } from '@/lib/utils';
 
-/** 글 칸 하나(카드). 글자 수는 저장할 때처럼 앞뒤 공백을 빼고 센다. */
+/** 글 칸 하나(라벨과 입력). 글자 수는 저장할 때처럼 앞뒤 공백을 빼고 센다. */
 export function ProfileTextField({
   id,
   label,
@@ -27,13 +27,8 @@ export function ProfileTextField({
   const count = text.trim().length;
   const isOver = count > TEXT_MAX_LENGTH;
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-2 rounded-xl bg-bg p-4 shadow-card lg:p-6',
-        className,
-      )}
-    >
-      <label htmlFor={id} className="text-subheading">
+    <div className={cn('flex flex-col gap-2', className)}>
+      <label htmlFor={id} className="text-label-bold">
         {label}
       </label>
       <textarea

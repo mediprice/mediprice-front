@@ -27,7 +27,7 @@ export function FavoritesCompareBand() {
   const canCompare = hospitals.length >= 2;
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-bg px-4 py-3 text-text-primary shadow-card">
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-hairline py-3 text-text-primary">
       <p className="min-w-0 flex-[1_1_12rem] text-body-sm">
         <span className="text-label-bold">
           {t('count', { count: hospitals.length, max: MAX_COMPARE })}

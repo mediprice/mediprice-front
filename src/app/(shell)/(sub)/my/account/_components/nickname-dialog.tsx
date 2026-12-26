@@ -17,6 +17,7 @@ import {
   type NicknameForm,
   nicknameSchema,
 } from '@/features/auth/schemas';
+import { showToast } from '@/features/feedback/toast-store';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
 
@@ -69,6 +70,7 @@ function NicknameFormBody({
     mutationFn: (form: NicknameForm) => updateMyName(form.name),
     onSuccess: (user) => {
       queryClient.setQueryData(sessionKeys.current(), user);
+      showToast(t('saved'));
       onDone();
     },
     onError: (error) => {

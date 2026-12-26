@@ -73,7 +73,7 @@ export function ClaimView({
       <PageContainer className="flex flex-col gap-6 pt-6 pb-section md:max-w-2xl lg:max-w-page lg:pt-8 [&>*]:lg:max-w-3xl">
         <section
           aria-labelledby="claim-target-title"
-          className="flex flex-col gap-2 rounded-xl bg-bg px-4 py-4 shadow-card max-[22rem]:px-3 lg:bg-surface lg:px-6 lg:shadow-none"
+          className="flex flex-col gap-2 border-b border-hairline pb-6"
         >
           <h2
             id="claim-target-title"

@@ -19,6 +19,7 @@ import { LoginRequired } from '@/features/auth/components/login-required';
 import { MyPageHeader } from '@/features/auth/components/my-page-header';
 import { MySideNav } from '@/features/auth/components/my-side-nav';
 import { useSession } from '@/features/auth/use-session';
+import { LeaveConfirmDialog } from '@/features/feedback/leave-confirm-dialog';
 import { hospitalQueries } from '@/features/hospitals/queries';
 import {
   clearReviewDraft,
@@ -26,9 +27,9 @@ import {
 } from '@/features/reviews/review-draft';
 import { setReviewNotice } from '@/features/reviews/review-notice';
 import type { ReviewWriteFrom } from '@/features/reviews/write-href';
+import { startNavigation } from '@/lib/navigation/start-navigation';
 import { useLeaveGuard } from '@/lib/navigation/use-leave-guard';
 
-import { LeaveConfirmDialog } from './leave-confirm-dialog';
 import { ReviewWriteBody } from './review-write-body';
 import { TargetHospitalCard } from './target-hospital-card';
 
@@ -116,6 +117,7 @@ export function ReviewWriteView({
                   isMyContext ? 'my' : ykiho,
                   editId ? 'updated' : 'created',
                 );
+                startNavigation(backHref);
                 router.replace(backHref);
               }}
             />

@@ -22,7 +22,7 @@ function Row({
   return (
     <Link
       href={href}
-      className="-mx-2 flex min-h-16 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface"
+      className="-mx-2 flex min-h-16 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface active:bg-surface"
     >
       <CategoryTile kind={kind} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -43,11 +43,7 @@ export function FieldList() {
   const t = useTranslations('home.categories');
   const ids = [...HOME_CATEGORIES.map(({ id }) => id), 'all' as const];
   return (
-    <section
-      aria-labelledby="home-categories"
-      data-tour="fields"
-      className="flex flex-col"
-    >
+    <section aria-labelledby="home-categories" className="flex flex-col">
       <h2 id="home-categories" className="text-subheading">
         {t('title')}
       </h2>

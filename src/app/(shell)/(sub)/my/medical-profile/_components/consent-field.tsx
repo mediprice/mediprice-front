@@ -25,10 +25,7 @@ export function ConsentField({
   const format = useFormatter();
   const sent = aiProfileSent(LEGAL_FACTS.ai.medicalProfileSentToProvider);
   return (
-    <section
-      aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-6"
-    >
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2
           id={`${id}-title`}
@@ -43,7 +40,7 @@ export function ConsentField({
       </div>
       <dl
         id={`${id}-notice`}
-        className="flex flex-col divide-y divide-hairline"
+        className="flex flex-col divide-y divide-hairline border-y border-hairline"
       >
         {NOTICES.map((notice) => (
           <div key={notice} className="flex flex-col gap-0.5 py-3">
@@ -86,7 +83,7 @@ export function ConsentField({
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={`${id}-notice${error ? ` ${id}-error` : ''}`}
-          className="touch-target mt-0.5 size-5 shrink-0 accent-primary"
+          className="touch-target mt-0.5 size-5 shrink-0 accent-primary aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-danger"
           {...props}
         />
         <label htmlFor={id} className="text-body">

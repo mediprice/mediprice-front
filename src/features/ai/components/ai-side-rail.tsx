@@ -89,7 +89,7 @@ function RailLink({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150 ease-standard hover:bg-surface"
+      className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150 ease-standard hover:bg-surface active:bg-surface"
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-label-bold">{title}</span>

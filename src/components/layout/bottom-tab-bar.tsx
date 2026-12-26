@@ -20,7 +20,7 @@ export function BottomTabBar({ items }: { items: NavItem[] }) {
           <li key={item.href} className="flex-1">
             <NavLink
               href={item.href}
-              className="flex h-full flex-col items-center justify-center gap-1 text-caption-strong text-text-tertiary -outline-offset-2 aria-[current=page]:text-caption-bold aria-[current=page]:text-primary-text [&_svg]:size-[24px] aria-[current=page]:[&_svg]:fill-current"
+              className="flex h-full flex-col items-center justify-center gap-1 text-caption-strong text-text-tertiary -outline-offset-2 nav-on:text-caption-bold nav-on:text-primary-text [&_svg]:size-[24px] nav-on:[&_svg]:fill-current"
             >
               {item.icon}
               {item.label}

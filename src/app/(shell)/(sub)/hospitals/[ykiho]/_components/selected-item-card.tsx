@@ -213,7 +213,7 @@ export function SelectedItemCard({
                     <label
                       key={`${name}-${index}`}
                       className={cn(
-                        'flex min-h-12 cursor-pointer items-center gap-3 border-b border-border px-3.5 py-2.5 last:border-b-0 hover:bg-surface',
+                        'flex min-h-12 cursor-pointer items-center gap-3 border-b border-border px-3.5 py-2.5 last:border-b-0 hover:bg-surface active:bg-surface',
                         'has-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus-ring',
                       )}
                     >
@@ -310,7 +310,7 @@ const DIRECTION_STYLE = {
 } as const;
 
 /**
- * "서울·경기 평균보다 12% 저렴해요" 한 문장과, 같은 지역 최저–평균–최고 막대 위의 이 병원 점.
+ * "서울·경기 평균보다 12% 낮아요" 한 문장과, 같은 지역 최저–평균–최고 막대 위의 이 병원 점.
  * 평균의 1/3~3배 밖이면 % 대신 단위·구성이 달라 비교하기 어렵다고 쓴다(목록 행의 꼬리표와 같은 규칙).
  */
 function RegionComparison({

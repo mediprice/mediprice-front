@@ -68,9 +68,9 @@ function ProfileSkeleton() {
   const t = useTranslations('common.status');
   return (
     <div role="status" className="flex flex-col gap-4">
-      <Skeleton className="h-24 w-full rounded-xl" />
-      <Skeleton className="h-44 w-full rounded-xl" />
-      <Skeleton className="h-40 w-full rounded-xl" />
+      <Skeleton className="h-24 w-full rounded-lg" />
+      <Skeleton className="h-44 w-full rounded-lg" />
+      <Skeleton className="h-40 w-full rounded-lg" />
       <span className="sr-only">{t('loading')}</span>
     </div>
   );

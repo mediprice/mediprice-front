@@ -112,7 +112,7 @@ export function Composer({
             size="icon"
             aria-label={t('mic')}
             onClick={onMic}
-            className="rounded-full lg:rounded-lg"
+            className="rounded-full"
           >
             <Mic aria-hidden="true" />
           </Button>
@@ -123,7 +123,7 @@ export function Composer({
           aria-label={t('send')}
           isLoading={isSending}
           disabled={!canSubmit}
-          className="rounded-full lg:w-auto lg:rounded-lg lg:px-5"
+          className="rounded-full lg:w-auto lg:px-5"
         >
           <SendHorizontal aria-hidden="true" className="lg:hidden" />
           <span aria-hidden="true" className="hidden lg:inline">

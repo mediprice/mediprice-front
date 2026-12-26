@@ -7,6 +7,25 @@ import { cn } from '@/lib/utils';
 
 import { activeSection, type SectionId, SECTIONS } from './active-section';
 
+/** 시트 안에서는 그 스크롤 영역만 움직인다. scrollIntoView는 시트를 감싼 상자까지 밀어 시트 머리가 화면 밖으로 나간다. */
+export function scrollWithin(
+  root: HTMLElement | null,
+  target: HTMLElement,
+  block: 'start' | 'center',
+) {
+  if (!root || getComputedStyle(root).overflowY === 'visible') {
+    target.scrollIntoView({ block });
+    return;
+  }
+  const rootBox = root.getBoundingClientRect();
+  const box = target.getBoundingClientRect();
+  const offset =
+    block === 'start'
+      ? parseFloat(getComputedStyle(target).scrollMarginTop) || 0
+      : (rootBox.height - box.height) / 2;
+  root.scrollTop += box.top - rootBox.top - offset;
+}
+
 /**
  * 구역 바로가기. 상단 바 아래에 붙어 있고, 화면 위쪽에 걸친 구역을 현재 위치로 표시한다.
  * 누르면 기록을 쌓지 않고 그 구역으로 스크롤과 포커스만 옮긴다(뒤로 가기가 이전 화면으로 바로 가게).
@@ -74,7 +93,7 @@ export function SectionNav({
     const section = document.getElementById(id);
     if (!section) return;
     event.preventDefault();
-    section.scrollIntoView({ block: 'start' });
+    scrollWithin(scrollRoot, section, 'start');
     if (!section.hasAttribute('tabindex'))
       section.setAttribute('tabindex', '-1');
     section.focus({ preventScroll: true });

@@ -36,7 +36,7 @@ export function AccountView() {
         <MySideNav />
         <LoginRequired reason="account">
           {(user) => (
-            <div className="flex max-w-2xl flex-col gap-8">
+            <div className="flex max-w-2xl flex-col gap-7">
               <AccountInfoCard
                 user={user}
                 footer={
@@ -44,7 +44,9 @@ export function AccountView() {
                     variant="neutral"
                     size="md"
                     isLoading={logout.isPending}
-                    onClick={() => logout.mutate()}
+                    onClick={(event) => {
+                      if (event.detail < 2) logout.mutate();
+                    }}
                     className="w-full md:w-fit"
                   >
                     {t('logout')}

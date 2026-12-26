@@ -7,11 +7,13 @@ import {
 } from 'react-hook-form';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { MY_SECTION_BAND } from '@/features/auth/components/my-sub-page-header';
 import {
   type Gender,
   medicalProfileErrorKey,
   type MedicalProfileForm,
 } from '@/features/medical-profile/schemas';
+import { cn } from '@/lib/utils';
 
 const GENDERS = ['', 'MALE', 'FEMALE'] as const satisfies readonly Gender[];
 
@@ -32,7 +34,7 @@ export function BasicInfoFields({
   return (
     <section
       aria-labelledby={`${id}-basic`}
-      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-6"
+      className={cn('flex flex-col gap-4', MY_SECTION_BAND)}
     >
       <h2 id={`${id}-basic`} className="text-subheading">
         {t('basicTitle')}

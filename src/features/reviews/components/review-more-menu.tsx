@@ -19,6 +19,7 @@ import {
   reviewClaimHref,
   reviewWriteHref,
 } from '@/features/reviews/write-href';
+import { startNavigation } from '@/lib/navigation/start-navigation';
 
 import { DeleteReviewDialog } from './delete-review-dialog';
 import { preloadReportForm, ReportDialog } from './report-dialog';
@@ -68,7 +69,8 @@ export function ReviewMoreMenu({
     setIsMenuOpen(false);
     if (action === 'edit') {
       queryClient.setQueryData(reviewKeys.myReview(review.id), review);
-      router.push(reviewWriteHref(review.ykiho, { edit: review.id, from }));
+      const href = reviewWriteHref(review.ykiho, { edit: review.id, from });
+      if (startNavigation(href)) router.push(href);
     } else if (action === 'delete') {
       setIsDeleting(true);
     } else if (action === 'report') {

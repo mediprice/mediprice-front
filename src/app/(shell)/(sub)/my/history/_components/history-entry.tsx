@@ -11,7 +11,7 @@ import {
 import type { ViewHistory } from '@/features/history/queries';
 import { cn } from '@/lib/utils';
 
-/** 줄 전체가 다시 보기 링크다(제목 링크를 카드 크기로 넓힌다). 삭제는 링크 위에 따로 놓인 아이콘 버튼이다. */
+/** 줄 전체가 다시 보기 링크다(제목 링크를 줄 크기로 넓힌다). 삭제는 링크 위에 따로 놓인 아이콘 버튼이다. */
 export function HistoryEntry({
   entry,
   onRemove,
@@ -36,16 +36,14 @@ export function HistoryEntry({
   return (
     <article
       className={cn(
-        'relative flex items-start gap-2 rounded-xl py-4 pr-1 pl-4 lg:items-center lg:gap-4 lg:py-5 lg:pr-3 lg:pl-6',
-        href
-          ? 'pressable bg-bg shadow-card'
-          : 'border border-dashed border-border-strong bg-bg',
+        'relative -mx-2 flex items-center gap-2 rounded-xl px-2 py-3.5 lg:gap-4',
+        href && 'hover:bg-surface has-[a:active]:bg-surface',
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3
           className={cn(
-            'text-subheading break-all',
+            'text-body font-semibold break-all',
             isGone && 'text-text-secondary',
           )}
         >
@@ -88,8 +86,11 @@ export function HistoryEntry({
         variant="ghost"
         size="icon"
         aria-label={t('removeLabel', { title })}
-        onClick={onRemove}
-        className="relative z-10 -my-2.5 shrink-0 text-text-tertiary hover:bg-danger-tint hover:text-danger active:bg-danger-tint lg:my-0"
+        /** 지운 뒤 아래 줄이 올라오므로, 두 번 누른 둘째 누름이 다음 기록까지 지우지 않게 한다. */
+        onClick={(event) => {
+          if (event.detail < 2) onRemove();
+        }}
+        className="relative z-10 -mr-2.5 shrink-0 text-text-tertiary hover:bg-danger-tint hover:text-danger active:bg-danger-tint"
       >
         <X aria-hidden="true" />
       </Button>

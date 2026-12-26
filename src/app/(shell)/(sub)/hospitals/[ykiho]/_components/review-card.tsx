@@ -30,7 +30,7 @@ export function ReviewCard({
   ].filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-2 rounded-xl bg-surface px-5 py-4 lg:px-6">
+    <article className="flex flex-col gap-2 py-4">
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
           <p className="text-label-bold text-text-primary">{author}</p>

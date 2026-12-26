@@ -36,7 +36,7 @@ import { OperatingSection } from './operating-section';
 import { PriceList, priceRowKey } from './price-list';
 import { PriceTrend } from './price-trend';
 import { ReviewSection } from './review-section';
-import { SectionNav } from './section-nav';
+import { scrollWithin, SectionNav } from './section-nav';
 import { SelectedItemCard } from './selected-item-card';
 import {
   useItemPrices,
@@ -138,7 +138,7 @@ export function HospitalDetail({
       setListRow(nextVariant ? priceRowKey(code, nextVariant) : null);
       requestAnimationFrame(() => {
         const card = document.getElementById('selected-item');
-        card?.scrollIntoView({ block: 'start' });
+        if (card) scrollWithin(scrollRoot, card, 'start');
         card?.focus({ preventScroll: true });
       });
     } else {
@@ -155,7 +155,7 @@ export function HospitalDetail({
             `[data-price-row="${CSS.escape(row)}"]`,
           )) ||
         document.getElementById('prices');
-      target?.scrollIntoView({ block: 'center' });
+      if (target) scrollWithin(scrollRoot, target, 'center');
       target?.focus({ preventScroll: true });
     });
   }

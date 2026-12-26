@@ -40,7 +40,7 @@ export function SortSheet({
         {currentLabel}
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent title={t('title')}>
-        <ul className="-mx-4 flex flex-col">
+        <ul className="-mx-page flex flex-col">
           {SORTS.map((sort) => {
             const isSelected = sort === filters.sort;
             return (
@@ -52,7 +52,7 @@ export function SortSheet({
                     if (!isSelected) applyFilters({ ...filters, sort });
                     setIsOpen(false);
                   }}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 px-4 text-left text-body text-text-primary active:bg-surface aria-pressed:text-label-bold aria-pressed:text-primary-text"
+                  className="flex min-h-14 w-full items-center justify-between gap-3 px-page text-left text-body text-text-primary active:bg-surface aria-pressed:text-label-bold aria-pressed:text-primary-text"
                 >
                   {t(SORT_LABEL_KEY[sort])}
                   {isSelected && (

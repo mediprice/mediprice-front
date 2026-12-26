@@ -35,7 +35,7 @@ export function CommonItemRows({
       <tbody>
         <tr className="border-b border-hairline bg-bg">
           <th scope="colgroup" colSpan={columnCount} className="p-0">
-            <span className="sticky left-0 inline-flex items-baseline gap-1.5 px-3 pt-5 pb-2.5 text-label-bold text-text-primary lg:px-6">
+            <span className="sticky left-0 inline-flex items-baseline gap-1.5 pt-5 px-page pb-2.5 text-label-bold text-text-primary lg:px-6">
               {t('title')}
               <span className="text-caption text-text-tertiary tabular-nums">
                 {t('count', { count: total })}
@@ -47,7 +47,7 @@ export function CommonItemRows({
           <tr>
             <td
               colSpan={columnCount}
-              className="px-3 py-4 text-body-sm text-text-secondary lg:px-6"
+              className="py-4 px-page text-body-sm text-text-secondary lg:px-6"
             >
               {t('empty')}
             </td>
@@ -58,7 +58,7 @@ export function CommonItemRows({
         <tbody key={group.category ?? ''}>
           <tr className="border-b border-hairline bg-surface">
             <th scope="rowgroup" colSpan={columnCount} className="p-0">
-              <span className="sticky left-0 inline-block px-3 py-2 text-caption-strong text-text-secondary lg:px-6">
+              <span className="sticky left-0 inline-block py-2 px-page text-caption-strong text-text-secondary lg:px-6">
                 {group.category ?? t('other')}
               </span>
             </th>

@@ -16,7 +16,7 @@ export function useNavItems(): NavItem[] {
       icon: (
         <HouseIcon
           {...icon}
-          className="in-aria-[current=page]:[&>path:last-child]:fill-bg"
+          className="in-nav-on:[&>path:last-child]:fill-bg"
         />
       ),
     },

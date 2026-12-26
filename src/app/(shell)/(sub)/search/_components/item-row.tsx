@@ -32,7 +32,7 @@ export function ItemRow({
   return (
     <Link
       href={{ pathname: `/items/${item.code}`, query: regionQuery(region) }}
-      className="group -mx-4 flex items-center gap-3 py-4 pr-2 pl-4 transition-colors hover:bg-surface active:bg-surface lg:-mx-6 lg:gap-6 lg:px-6 lg:py-5"
+      className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3.5 hover:bg-surface active:bg-surface"
     >
       <div className="min-w-0 flex-1 space-y-1">
         <p className="text-subheading">
@@ -50,16 +50,9 @@ export function ItemRow({
       </div>
       <ChevronRight
         aria-hidden="true"
-        className="m-3 size-5 shrink-0 text-text-secondary lg:hidden"
+        className="size-5 shrink-0 text-text-tertiary"
         strokeWidth={1.75}
       />
-      <span
-        aria-hidden="true"
-        className="hidden shrink-0 items-center gap-0.5 rounded-lg bg-primary-tint px-5 py-2.5 text-label-bold text-primary-text transition-colors group-hover:bg-primary-tint-hover lg:inline-flex"
-      >
-        {t('viewPrices')}
-        <ChevronRight className="size-4" strokeWidth={2} />
-      </span>
     </Link>
   );
 }

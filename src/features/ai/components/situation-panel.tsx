@@ -133,7 +133,7 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
         </p>
         {/** 나이대는 몇 개 안 돼 목록을 여는 대신 알약 칩으로 바로 고른다. 다시 누르면 선택이 풀린다. */}
         <div
-          role="radiogroup"
+          role="group"
           aria-labelledby={ageId}
           className="flex flex-wrap gap-2"
         >
@@ -143,8 +143,6 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
               <Chip
                 key={band}
                 type="button"
-                role="radio"
-                aria-checked={isChecked}
                 selected={isChecked}
                 onClick={() => update({ ageBand: isChecked ? null : band })}
               >

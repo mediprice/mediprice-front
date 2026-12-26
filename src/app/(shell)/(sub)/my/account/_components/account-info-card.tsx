@@ -28,7 +28,7 @@ export function AccountInfoCard({
       className="flex flex-col gap-3"
     >
       <SectionHeader id="account-info-title" title={t('infoTitle')} />
-      <dl className="divide-y divide-hairline rounded-xl bg-bg px-4 py-2 shadow-card lg:px-5">
+      <dl className="divide-y divide-hairline border-b border-hairline">
         <div className="flex min-h-13 items-center justify-between gap-4 py-2">
           <dt className="shrink-0 text-body-sm text-text-secondary">
             {t('email')}

@@ -14,7 +14,10 @@ export type NaverMap = {
   fitBounds(bounds: NaverLatLngBounds): void;
   getSize(): NaverSize;
   setSize(size: NaverSize): void;
-  getProjection(): { fromCoordToOffset(latlng: NaverLatLng): NaverPoint };
+  getProjection(): {
+    fromCoordToOffset(latlng: NaverLatLng): NaverPoint;
+    fromOffsetToCoord(point: NaverPoint): NaverLatLng;
+  };
   destroy(): void;
 };
 

@@ -32,9 +32,9 @@ export function MyReviewCard({
   }[temporaryMeasure ? 'TEMPORARILY_HIDDEN' : status];
 
   return (
-    <article className="flex flex-col gap-2.5 rounded-xl bg-bg px-4 py-4 shadow-card lg:px-6 lg:py-5">
+    <article className="flex flex-col gap-2.5 py-5">
       <div className="flex items-start gap-2">
-        <h3 className="min-w-0 flex-1 text-subheading">
+        <h3 className="min-w-0 flex-1 text-body font-semibold">
           <Link
             href={`/hospitals/${encodeURIComponent(review.ykiho)}`}
             aria-label={t('viewHospital', { name: hospitalName })}

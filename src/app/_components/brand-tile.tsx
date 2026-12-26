@@ -5,7 +5,7 @@ import {
 
 /** globals.css 토큰 값. ImageResponse(satori)는 CSS 변수를 읽지 못해 hex로 옮겨 둔다. 토큰을 바꾸면 함께 바꾼다. */
 export const BRAND_COLORS = {
-  primary: '#2f6bff',
+  primary: '#2f6aff',
   primaryTint: '#edf2ff',
   onPrimary: '#ffffff',
   bg: '#ffffff',

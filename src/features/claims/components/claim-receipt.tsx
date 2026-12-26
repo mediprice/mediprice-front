@@ -27,7 +27,7 @@ export function ClaimReceipt<T extends string>({
   return (
     <section
       aria-labelledby="claim-receipt-title"
-      className="flex flex-col gap-5 rounded-xl bg-surface p-5 max-[22rem]:p-4 lg:p-6"
+      className="flex flex-col gap-5"
     >
       <div className="flex items-start gap-2">
         <CircleCheck

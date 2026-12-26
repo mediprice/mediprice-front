@@ -9,26 +9,11 @@
   "topBar": {
     "title": "지도에서 찾기"
   },
-  "header": {
-    "title": "내 주변 병원",
-    "itemTitle": "{item} 주변 병원",
-    "itemLoading": "항목 이름을 불러오는 중",
-    "backToList": "목록"
-  },
-  "view": {
-    "label": "보기 방식",
-    "list": "목록",
-    "map": "지도",
-    "showList": "목록으로 보기"
-  },
-  "radius": {
-    "label": "검색 반경",
-    "option": "{km, number}km"
-  },
   "mapControls": {
     "label": "병원 위치 지도. 같은 병원을 목록에서도 볼 수 있어요.",
     "zoomIn": "지도 확대",
     "zoomOut": "지도 축소",
+    "legal": "네이버 지도 법적 고지",
     "unavailableTitle": "지도를 불러오지 못했어요",
     "unavailableDescription": "병원 목록은 그대로 볼 수 있어요.",
     "groupLabel": "{label} 외 {count, number}곳"
@@ -36,36 +21,15 @@
   "actions": {
     "searchHere": "이 지역에서 다시 찾기",
     "myLocation": "내 위치로 이동",
+    "myLocationLogin": "내 위치로 이동 (로그인 필요)",
     "locating": "내 위치를 찾는 중"
-  },
-  "list": {
-    "title": "병원 {count, number}곳",
-    "titleLoading": "병원을 찾는 중",
-    "sortNote": "가까운 순 · 반경 약 {km, number}km",
-    "priceNote": "가격은 병원마다 공개한 세부 항목 중 평균과 견줄 수 있는(평균의 1/3~3배) 가장 낮은 값이고, 평균은 {region} 공개 가격 기준이에요.",
-    "progress": "{total, number}곳 중 {shown, number}곳",
-    "noPosition": "위치 정보가 없는 {count, number}곳은 지도에 없고 목록에만 있어요.",
-    "loadMoreError": "더 불러오지 못했어요.",
-    "emptyTitle": "이 근처에서 병원을 찾지 못했어요",
-    "emptyItemTitle": "이 근처에 이 항목 가격을 공개한 병원이 없어요",
-    "emptyDescription": "반경을 넓히거나 지도를 옮긴 뒤 다시 찾아보세요.",
-    "widen": "반경 {km, number}km로 넓히기",
-    "emptyMaxDescription": "가장 넓은 반경({km, number}km)에서도 찾지 못했어요. 지도를 옮긴 뒤 \"이 지역에서 다시 찾기\"를 눌러 보세요.",
-    "emptyMaxItemDescription": "가장 넓은 반경({km, number}km)에서도 찾지 못했어요. 가격 목록에서 지역 전체의 병원을 볼 수 있어요.",
-    "openPriceList": "가격 목록으로 보기",
-    "results": "병원 {count, number}곳을 찾았어요."
   },
   "card": {
     "distance": "직선 {distance}",
     "classAndDistance": "{className} · 직선 {distance}",
     "meters": "{value, number}m",
     "kilometers": "{value, number, ::.#}km",
-    "showOnMap": "지도에서 보기",
-    "showOnMapLabel": "{name} 지도에서 보기",
-    "noPosition": "지도 위치 정보 없음",
     "selected": "지도에서 선택됨",
-    "selectedHeading": "선택한 병원",
-    "clearSelection": "선택 해제",
     "priceLabel": "가장 낮은 가격"
   },
   "location": {
@@ -74,8 +38,10 @@
     "deferredTitle": "{place} 기준으로 보여 드려요",
     "deferredDescription": "현재 위치를 쓰면 내 주변 병원을 가까운 순으로 볼 수 있어요.",
     "useLocation": "내 위치 사용",
+    "loginDescription": "로그인하면 현재 위치로 내 주변 병원을 가까운 순으로 볼 수 있어요.",
+    "loginAndUseLocation": "로그인하고 내 위치 사용",
     "unavailableTitle": "현재 위치를 찾지 못했어요",
-    "unavailableDescription": "{place} 기준으로 보여 드려요. 잠시 뒤 다시 시도해 주세요.",
+    "unavailableDescription": "{place} 기준으로 보여 드려요. 잠시 후 다시 시도해 주세요.",
     "outsideTitle": "현재 위치가 서비스 지역 밖이에요",
     "outsideDescription": "{place} 기준으로 보여 드려요. 지도를 옮겨 원하는 지역을 찾아보세요.",
     "retry": "다시 시도",
@@ -109,10 +75,10 @@
     "searchPlaceholder": "병원·항목 이름으로 찾기",
     "fieldsLabel": "분야로 거르기",
     "allFields": "전체",
-    "clearItem": "{name} 조건 지우기",
+    "clearItem": "{name} 조건 해제",
     "itemFallback": "고른 항목",
     "headTitle": "반경 {km, number}km 안 병원 {count, number}곳{more, select, yes { 이상} other {}}",
-    "headLoading": "병원을 찾는 중",
+    "headLoading": "병원을 찾고 있어요",
     "radiusLabel": "반경",
     "radius": "{km, number}km",
     "sortLabel": "정렬",
@@ -120,6 +86,7 @@
     "sortPrice": "가격 낮은 순",
     "itemCount": "가격 공개 항목 {count, number}개",
     "more": "더 보기",
+    "moreError": "다음 목록을 불러오지 못했어요.",
     "empty": "이 반경에 가격을 공개한 병원이 없어요",
     "emptyField": "이 반경에 이 분야 가격을 공개한 병원이 없어요",
     "widen": "반경 {km, number}km로 넓히기",
@@ -128,24 +95,26 @@
     "base": {
       "myLocation": "내 위치 기준",
       "mapCenter": "지도 중심 기준",
-      "seoulCityHall": "서울시청 기준 · 내 위치를 쓰려면 오른쪽 위 버튼",
-      "gyeonggiOffice": "경기도청 기준 · 내 위치를 쓰려면 오른쪽 위 버튼"
+      "district": "{name} 기준",
+      "seoulCityHall": "서울시청 기준 · {hint, select, login {내 위치는 로그인 후 사용} denied {브라우저 위치 권한이 꺼져 있어요} other {\"내 위치로 이동\" 버튼으로 변경}}",
+      "gyeonggiOffice": "경기도청 기준 · {hint, select, login {내 위치는 로그인 후 사용} denied {브라우저 위치 권한이 꺼져 있어요} other {\"내 위치로 이동\" 버튼으로 변경}}"
     }
   },
   "hospital": {
     "close": "닫기",
     "moreOfferings": "외 {count, number}개",
-    "showOfferings": "받을 수 있는 것 보기",
+    "showOfferings": "공개 가격 보기",
     "back": "목록으로",
-    "offeringsTitle": "받을 수 있는 것 {count, number}개",
+    "offeringsTitle": "공개 가격 항목 {count, number}개",
     "fieldOnly": "{field}만 보는 중",
     "showAllFields": "다른 분야도 보기",
     "showFewer": "접기",
     "showMore": "{count, number}개 더 보기",
     "noOfferings": "이 병원은 공개한 비급여 가격이 없어요",
-    "offeringsError": "받을 수 있는 것을 불러오지 못했어요",
-    "backToOfferings": "받을 수 있는 것으로",
-    "detail": "병원 자세히 보기",
+    "noItemPrice": "이 병원은 {item} 공개 가격이 없어요",
+    "offeringsError": "공개 가격을 불러오지 못했어요",
+    "backToOfferings": "공개 가격 목록으로",
+    "detail": "병원 상세 보기",
     "call": "전화",
     "distance": "{className} · {distance}"
   },

@@ -2,7 +2,7 @@
 
 import { Check, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { type MouseEvent, useId, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { isNpayCode, MAX_COMPARE } from '@/features/comparison/compare-params';
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 /**
  * 병원을 비교함에 담거나 뺀다. 3곳이 차면 담지 않은 병원의 버튼은 비활성으로 보이되(aria-disabled) 포커스와 누름은 남겨,
  * 눌렀을 때 CompareTray가 이유를 보여 주고 읽어 준다. 어느 병원과 바꿀지는 사용자가 비교함에서 고른다.
- * 목록에 같은 버튼이 여럿이라 접근성 이름에 병원 이름을 넣는다(보이는 문구를 그대로 포함).
+ * 보이는 문구는 줄에 맞게 짧고(비교/비교 중), 목록에 같은 버튼이 여럿이라 접근성 이름에는 병원 이름과 동작을 온전히 넣는다.
  */
 export function CompareToggle({
   ykiho,
@@ -38,7 +38,12 @@ export function CompareToggle({
   const add = useCompareStore((state) => state.add);
   const remove = useCompareStore((state) => state.remove);
 
-  function handleClick() {
+  /** 빠르게 두 번 누르면 담았다가 바로 빠지지 않게 한다. */
+  const lastClickRef = useRef(0);
+
+  function handleClick(event: MouseEvent) {
+    if (event.timeStamp - lastClickRef.current < 500) return;
+    lastClickRef.current = event.timeStamp;
     if (isAdded) {
       remove(ykiho);
       return;

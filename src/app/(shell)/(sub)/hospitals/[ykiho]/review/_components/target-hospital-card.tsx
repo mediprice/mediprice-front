@@ -39,7 +39,7 @@ export function TargetHospitalCard({
   return (
     <section
       aria-labelledby="review-target-title"
-      className="flex items-center gap-3 rounded-xl bg-bg px-4 py-4 shadow-card max-[22rem]:px-3 lg:bg-surface lg:px-6 lg:shadow-none"
+      className="flex items-center gap-3 border-b border-hairline pb-6"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2

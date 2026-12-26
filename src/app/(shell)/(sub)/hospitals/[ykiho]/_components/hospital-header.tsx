@@ -85,9 +85,7 @@ export function HospitalHeader<T extends string>({
               titleInSheet && 'max-lg:hidden',
             )}
           >
-            {hospital.className && (
-              <Tag tone="onBand">{hospital.className}</Tag>
-            )}
+            {hospital.className && <Tag>{hospital.className}</Tag>}
             {region && <span>{region}</span>}
           </p>
         )}
@@ -178,7 +176,7 @@ export function HospitalSheetTitle({ hospital }: { hospital: Hospital }) {
     <div className="flex flex-col gap-1 px-page pb-3">
       {(hospital.className || region) && (
         <p className="flex flex-wrap items-center gap-2 text-caption-strong text-text-secondary">
-          {hospital.className && <Tag tone="onBand">{hospital.className}</Tag>}
+          {hospital.className && <Tag>{hospital.className}</Tag>}
           {region && <span>{region}</span>}
         </p>
       )}

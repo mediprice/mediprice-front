@@ -114,7 +114,7 @@ export function HospitalSearchView({
       {header}
       <ResultsLayout aside={aside}>
         {notice}
-        <ul className="space-y-3 lg:space-y-4">
+        <ul className="divide-y divide-hairline">
           {hospitals.map((hospital) => (
             <li key={hospital.ykiho}>
               <HospitalCard hospital={hospital} />

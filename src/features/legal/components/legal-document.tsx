@@ -48,7 +48,7 @@ export function LegalDocument({
           <h1 id="legal-title" className="text-display text-text-primary">
             {t(`${name}.title`)}
           </h1>
-          <p className="mt-3 text-body-lg text-text-secondary">{intro}</p>
+          <p className="mt-3 text-body text-text-primary">{intro}</p>
           <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <dt className="text-label text-text-secondary">

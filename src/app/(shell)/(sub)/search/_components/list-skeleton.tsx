@@ -21,25 +21,33 @@ export function ListSkeleton({
           <div className="flex min-h-6 items-center pt-2">
             <Skeleton className="h-4 w-40" />
           </div>
-          <ul className="divide-y divide-hairline bg-bg lg:rounded-xl lg:px-6 lg:shadow-card">
+          <ul className="divide-y divide-hairline">
             {Array.from({ length: rows }, (_, index) => (
-              <li key={index} className="space-y-1 py-4 lg:py-5">
-                <Skeleton className="h-6 w-1/2" />
-                <PriceSkeleton />
+              <li key={index} className="flex items-center gap-3 py-3.5">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <Skeleton className="h-6 w-1/2" />
+                  <PriceSkeleton />
+                </div>
+                <Skeleton className="size-5 shrink-0 rounded-full" />
               </li>
             ))}
           </ul>
         </>
       ) : (
-        <ul className="space-y-3 lg:space-y-4">
+        <ul className="divide-y divide-hairline">
           {Array.from({ length: rows }, (_, index) => (
-            <li
-              key={index}
-              className="space-y-1 rounded-xl bg-bg p-4 shadow-card lg:p-6"
-            >
-              <Skeleton className="h-6 w-1/2" />
-              <Skeleton className="h-5.75 w-1/3" />
-              <Skeleton className="h-5.75 w-3/4" />
+            <li key={index} className="flex items-center gap-2 py-3.5">
+              <div className="min-w-0 flex-1 space-y-1">
+                <Skeleton className="h-6.5 w-1/2" />
+                <Skeleton className="h-5.75 w-1/3" />
+                {/** 주소는 모바일에서 대개 두 줄이다. */}
+                <div className="space-y-1">
+                  <Skeleton className="h-4.25 w-full lg:h-4.75 lg:w-3/4" />
+                  <Skeleton className="h-4.25 w-1/3 lg:hidden" />
+                </div>
+              </div>
+              <Skeleton className="mx-2.5 size-6 shrink-0 rounded-full" />
+              <Skeleton className="size-5 shrink-0 rounded-full" />
             </li>
           ))}
         </ul>

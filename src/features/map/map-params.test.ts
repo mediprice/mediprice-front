@@ -168,4 +168,10 @@ describe('mapQueryWithoutItem', () => {
       ),
     ).toBe('region=seoul&lat=37.55&lng=126.99&radius=5000');
   });
+
+  it('주소에 반경이 없었으면 항목용 기본 반경을 남기지 않는다', () => {
+    expect(mapQueryWithoutItem('?item=MX1220000&region=seoul')).toBe(
+      'region=seoul',
+    );
+  });
 });

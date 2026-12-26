@@ -35,6 +35,10 @@ export function MapOverlayBar({
     'flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-label whitespace-nowrap',
     isFloating ? 'bg-bg shadow-float' : 'border border-border bg-bg',
   );
+  /** 지도 위에서는 연파랑이 묻혀 진한 파랑으로 채우고, 패널 안에서는 Chip과 같은 연파랑이다. */
+  const on = isFloating
+    ? 'bg-primary text-label-bold text-on-primary'
+    : 'border-primary bg-primary-tint text-label-bold text-primary-text';
   const chips: { id: HomeCategoryId | null; label: string }[] = [
     { id: null, label: t('allFields') },
     ...HOME_CATEGORIES.map(({ id }) => ({ id, label: tField(id) })),
@@ -58,9 +62,7 @@ export function MapOverlayBar({
       </Link>
       {item ? (
         <div className="flex">
-          <span
-            className={cn(pill, 'bg-text-primary pr-1 text-label-bold text-bg')}
-          >
+          <span className={cn(pill, on, 'pr-1')}>
             {itemName ?? t('itemFallback')}
             <button
               type="button"
@@ -68,7 +70,10 @@ export function MapOverlayBar({
               aria-label={t('clearItem', {
                 name: itemName ?? t('itemFallback'),
               })}
-              className="flex size-8 items-center justify-center rounded-full hover:bg-bg/15"
+              className={cn(
+                'flex size-8 items-center justify-center rounded-full',
+                isFloating ? 'hover:bg-bg/15' : 'hover:bg-primary-tint-pressed',
+              )}
             >
               <X aria-hidden="true" className="size-4" strokeWidth={2} />
             </button>
@@ -91,11 +96,7 @@ export function MapOverlayBar({
                 type="button"
                 aria-pressed={isOn}
                 onClick={() => onFieldChange(chip.id)}
-                className={cn(
-                  pill,
-                  isOn &&
-                    'border-text-primary bg-text-primary text-label-bold text-bg',
-                )}
+                className={cn(pill, isOn && on)}
               >
                 {chip.label}
               </button>

@@ -11,7 +11,7 @@ import { HospitalIdentity } from '@/features/hospitals/components/hospital-ident
 import { toTelHref } from '@/features/hospitals/detail-links';
 import { cn } from '@/lib/utils';
 
-/** 카드 전체가 병원 상세 링크다(이름 링크를 카드 크기로 넓힌다). 하트·비교 담기·전화는 링크 위에 따로 놓인다. */
+/** 줄 전체가 병원 상세 링크다(이름 링크를 줄 크기로 넓힌다). 하트·비교 담기·전화는 링크 위에 따로 놓인다. */
 export function FavoriteCard({
   favorite,
   onRemove,
@@ -31,10 +31,8 @@ export function FavoriteCard({
   return (
     <article
       className={cn(
-        'relative flex h-full flex-col gap-3 rounded-xl bg-bg py-4 pr-1 pl-4 lg:py-5 lg:pl-5',
-        isAvailable
-          ? 'pressable shadow-card'
-          : 'border border-dashed border-border-strong',
+        'relative -mx-2 flex flex-col gap-2.5 rounded-xl px-2 py-3.5',
+        isAvailable && 'hover:bg-surface has-[a:active]:bg-surface',
       )}
     >
       <div className="flex flex-1 items-start gap-1">
@@ -72,11 +70,11 @@ export function FavoriteCard({
           onToggle={(isFavorite) => {
             if (!isFavorite) onRemove();
           }}
-          className="relative -mt-2.5 shrink-0"
+          className="relative -mt-2.5 -mr-2.5 shrink-0"
         />
       </div>
       {isAvailable && (
-        <div className="flex flex-wrap gap-2 pr-3">
+        <div className="relative z-10 flex w-fit flex-wrap gap-2">
           <CompareToggle
             ykiho={favorite.ykiho}
             name={name}

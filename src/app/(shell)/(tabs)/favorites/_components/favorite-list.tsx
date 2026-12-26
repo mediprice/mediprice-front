@@ -53,6 +53,8 @@ export function FavoriteList() {
     favorite.name ?? t('unavailableName');
 
   function handleRemove(favorite: FavoriteHospital, index: number) {
+    /** 빠르게 두 번 눌러도 같은 병원을 두 번 빼지 않는다. */
+    if (undo?.favorite.ykiho === favorite.ykiho) return;
     setFailure(null);
     setUndo({ favorite, index });
     toggle.mutate({ ykiho: favorite.ykiho, isFavorite: false });
@@ -150,7 +152,7 @@ export function FavoriteList() {
           }
         />
       ) : (
-        <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:mt-4 lg:gap-4">
+        <ul className="mt-1 flex flex-col divide-y divide-hairline">
           {items.map((favorite, index) => (
             <Fragment key={favorite.ykiho}>
               {undoRow && index === undoIndex && renderUndo(undoRow)}

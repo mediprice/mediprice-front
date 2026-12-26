@@ -15,11 +15,13 @@ import {
 } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
+import type { ComparisonBasis } from '@/features/comparison/compare-basis';
 import { CompareNumber } from '@/features/comparison/components/compare-number';
 import type {
   ComparisonHospital,
   ComparisonItem,
 } from '@/features/comparison/queries';
+import { DirectionsButton } from '@/features/hospitals/components/directions-button';
 import { toTelHref } from '@/features/hospitals/detail-links';
 import { formatLocation } from '@/features/regions/format-location';
 
@@ -28,11 +30,11 @@ import { LABEL_CELL, PriceRow } from './price-row';
 import { StickyNames } from './sticky-names';
 
 const TABLE_CLASS =
-  'w-full min-w-[calc(5rem+var(--cols)*var(--col-min))] table-fixed border-collapse text-left lg:min-w-0';
+  'w-full min-w-[calc(6rem+var(--cols)*7.5rem)] table-fixed border-collapse text-left lg:min-w-0';
 
 /**
  * 병원 비교표. 데스크톱은 190px 이름 열 + 같은 폭의 병원 열 3개(빈 칸은 "병원 추가"),
- * 모바일은 이름 열을 붙여 둔 채 옆으로 밀어 보는 표다(2곳이면 390px 화면에 맞는 폭). 행끼리 비교하는 것이 목적이라 카드로 쪼개지 않는다.
+ * 모바일은 이름 열을 붙여 둔 채 화면 끝까지 넓혀 옆으로 밀어 보는 표다(2곳이면 390px 화면에 맞고, 3곳이면 셋째 열이 걸쳐 보인다). 행끼리 비교하는 것이 목적이라 카드로 쪼개지 않는다.
  * 이름 행이 화면 위로 지나가면 StickyNames가 병원 이름을 상단 바 아래에 붙여 둔다.
  */
 export function CompareTable<T extends string>({
@@ -42,6 +44,7 @@ export function CompareTable<T extends string>({
   item,
   itemRow,
   itemLowest,
+  itemBasis,
   itemName,
   dates,
   commonItems,
@@ -58,6 +61,8 @@ export function CompareTable<T extends string>({
   itemRow: ComparisonItem | null;
   /** 선택 항목 줄의 "최저" 병원. 머리 결론과 같은 기준(같은 세부 항목 또는 가장 낮은 공개 가격)이다. */
   itemLowest?: ReadonlySet<string>;
+  /** 머리 결론의 기준. 정해지면 선택 항목 줄이 결론과 같은 가격을 보인다. */
+  itemBasis?: ComparisonBasis | null;
   itemName: string | null;
   /** 병원 순서대로의 적용일. undefined는 불러오는 중이다. */
   dates: readonly (string | null | undefined)[];
@@ -79,17 +84,14 @@ export function CompareTable<T extends string>({
   const detailQuery = item ? `?item=${item}` : '';
   const headRowRef = useRef<HTMLTableRowElement>(null);
   const isOverflowing = useIsOverflowing(regionRef);
-  const tableStyle = {
-    '--cols': hospitals.length,
-    '--col-min': hospitals.length <= 2 ? '7.5rem' : '9.5rem',
-  } as CSSProperties;
+  const tableStyle = { '--cols': hospitals.length } as CSSProperties;
 
   return (
     <div className="flex flex-col gap-2">
       {isOverflowing && (
-        <p className="text-caption text-text-tertiary">{t('scrollHint')}</p>
+        <p className="text-caption text-text-secondary">{t('scrollHint')}</p>
       )}
-      <div>
+      <div className="-mx-page lg:mx-0">
         <StickyNames
           hospitals={hospitals}
           slots={slots}
@@ -105,14 +107,14 @@ export function CompareTable<T extends string>({
           role="region"
           aria-labelledby={headingId}
           tabIndex={0}
-          className="overflow-x-auto overscroll-x-contain rounded-xl border border-hairline bg-bg outline-offset-2"
+          className="overflow-x-auto overscroll-x-contain border-y border-hairline bg-bg -outline-offset-2"
         >
           <table style={tableStyle} className={TABLE_CLASS}>
             <caption id={captionId} className="sr-only">
               {itemName ? t('caption', { item: itemName }) : t('captionNoItem')}
             </caption>
             <colgroup>
-              <col className="w-20 md:w-32 lg:w-47.5" />
+              <col className="w-24 md:w-32 lg:w-47.5" />
               {hospitals.map((hospital) => (
                 <col key={hospital.ykiho} />
               ))}
@@ -127,7 +129,7 @@ export function CompareTable<T extends string>({
                   <th
                     key={hospital.ykiho}
                     scope="col"
-                    className="p-3 align-top lg:px-6 lg:py-5"
+                    className="px-2.5 py-3 align-top lg:px-6 lg:py-5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <CompareNumber
@@ -199,6 +201,7 @@ export function CompareTable<T extends string>({
                     hospitals={hospitals}
                     row={itemRow}
                     lowest={itemLowest}
+                    basis={itemBasis}
                     label={t('price')}
                     sublabel={itemName}
                     isEmphasized
@@ -238,7 +241,17 @@ export function CompareTable<T extends string>({
                 }
               </InfoRow>
               <InfoRow label={t('address')} hospitals={hospitals}>
-                {(hospital) => hospital.address || <None />}
+                {(hospital) => (
+                  <div className="flex flex-col items-start gap-2">
+                    {hospital.address || <None />}
+                    <DirectionsButton
+                      name={hospital.name}
+                      query={hospital.address ?? hospital.name}
+                      position={null}
+                      className="z-0"
+                    />
+                  </div>
+                )}
               </InfoRow>
               <InfoRow label={t('phone')} hospitals={hospitals}>
                 {(hospital) => {
@@ -312,7 +325,7 @@ function InfoRow({
       {hospitals.map((hospital, index) => (
         <td
           key={hospital.ykiho}
-          className="p-3 align-top text-body-sm text-text-primary lg:px-6 lg:py-4"
+          className="px-2.5 py-3 align-top text-body-sm text-text-primary lg:px-6 lg:py-4"
         >
           {children(hospital, index)}
         </td>
