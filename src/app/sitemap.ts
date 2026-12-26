@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 import { env } from '@/env';
 import { parseItemParam } from '@/features/hospitals/detail-links';
@@ -25,22 +26,29 @@ const MAX_HOSPITALS = 40_000;
 /** 항목 목록과 같은 주기로 하루에 한 번 다시 만든다. */
 export const revalidate = 86400;
 
-/** 백엔드가 답하지 않으면(빌드 중 장애 등) 인기 항목만 넣는다. */
+/** 빌드는 백엔드 장애로 멈추지 않게 대체 목록을 쓰고, 실행 중 재생성은 던져서 이전 사이트맵을 남긴다. */
+function rethrowUnlessBuilding(error: unknown) {
+  if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
+}
+
+/** 빌드 중에 백엔드가 답하지 않으면 인기 항목만 넣는다. */
 async function itemCodes() {
   const popular = POPULAR_ITEMS.map(({ code }) => code);
   try {
     return [...new Set([...popular, ...(await listItemCodes(MAX_ITEMS))])];
   } catch (error) {
+    rethrowUnlessBuilding(error);
     console.warn('sitemap: item list unavailable, using popular items', error);
     return popular;
   }
 }
 
-/** 가격이 있는 병원만 넣는다. 목록 API가 아직 없거나 장애면 병원 없이 만든다. */
+/** 가격이 있는 병원만 넣는다. 빌드 중 장애면 병원 없이 만든다. */
 async function hospitalEntries(): Promise<HospitalSitemapEntry[]> {
   try {
     return await listHospitalEntries(MAX_HOSPITALS);
   } catch (error) {
+    rethrowUnlessBuilding(error);
     console.warn(
       'sitemap: hospital list unavailable, skipping hospitals',
       error,
