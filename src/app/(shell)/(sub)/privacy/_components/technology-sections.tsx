@@ -10,6 +10,7 @@ import { PendingFact } from '@/features/legal/components/pending-fact';
 const COOKIES = [
   { name: '__Secure-mp_access', key: 'access' },
   { name: '__Secure-mp_refresh', key: 'refresh' },
+  { name: '__Secure-mp_signed_in', key: 'signedIn' },
 ] as const;
 
 /** 로그인하는 동안만 쓰는 쿠키. 이름은 server/bff/login-state.ts와 같아야 한다. */

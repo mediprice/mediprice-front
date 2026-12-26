@@ -6,6 +6,7 @@ import { BFF_BASE } from '@/lib/api/paths';
 
 const ACCESS_NAME = 'mp_access';
 const REFRESH_NAME = 'mp_refresh';
+const SIGNED_IN_NAME = 'mp_signed_in';
 
 /** 백엔드 Refresh Token의 수명(14일). 백엔드가 응답으로 알려주지 않아 상수로 맞춘다. */
 const REFRESH_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
@@ -32,6 +33,7 @@ export function sessionCookieNames() {
   return {
     access: `${prefix}${ACCESS_NAME}`,
     refresh: `${prefix}${REFRESH_NAME}`,
+    signedIn: `${prefix}${SIGNED_IN_NAME}`,
   };
 }
 
@@ -55,6 +57,12 @@ export function setSessionCookies(response: NextResponse, tokens: Tokens) {
     path: REFRESH_PATH,
     maxAge: REFRESH_MAX_AGE_SECONDS,
   });
+  /** Refresh는 일반 API 요청에 실리지 않으므로, Access가 만료된 회원과 비회원을 구별할 표시를 같은 수명으로 둔다. */
+  response.cookies.set(names.signedIn, '1', {
+    ...baseOptions(),
+    path: ACCESS_PATH,
+    maxAge: REFRESH_MAX_AGE_SECONDS,
+  });
 }
 
 /** 쿠키는 설정할 때와 같은 Path로 지워야 브라우저에서 실제로 삭제된다. */
@@ -62,6 +70,7 @@ export function clearSessionCookies(response: NextResponse) {
   const names = sessionCookieNames();
   expire(response, names.access, ACCESS_PATH);
   expire(response, names.refresh, REFRESH_PATH);
+  expire(response, names.signedIn, ACCESS_PATH);
 }
 
 export function readTokens(request: NextRequest) {
@@ -70,4 +79,8 @@ export function readTokens(request: NextRequest) {
     accessToken: request.cookies.get(names.access)?.value,
     refreshToken: request.cookies.get(names.refresh)?.value,
   };
+}
+
+export function hasSignedInMark(request: NextRequest) {
+  return request.cookies.has(sessionCookieNames().signedIn);
 }

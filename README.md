@@ -39,6 +39,7 @@ pnpm dev
 - 로그인 토큰은 **httpOnly 쿠키**에만 있다. 브라우저의 JavaScript는 토큰을 읽을 수 없고, 컴포넌트와 쿼리에서 토큰을 다룰 일이 없다.
 - 브라우저는 같은 출처의 `/bff/**`만 호출한다(백엔드 CORS 설정 불필요).
 - Access가 만료되면(401) API 클라이언트가 `/bff/session/refresh`를 한 번만 호출하고 원래 요청을 다시 보낸다. Refresh까지 거부되면 `subscribeSessionExpired`로 알린다.
+- Access 쿠키는 토큰과 함께 만료돼 사라지므로, 비밀이 없는 `mp_signed_in` 표시(Refresh와 같은 수명)로 만료된 회원과 비회원을 구별한다. 표시만 있으면 중계가 401로 답해 재발급을 거치게 한다. 익명 요청과 누구에게나 답이 같은 조회는 그대로 보낸다.
 - 재발급은 `POST /bff/session/refresh` 한 곳에서만 한다. 브라우저의 모든 클라이언트와 `getSession`이 refresher 하나(`sharedRefresher`)를 함께 쓰고, `GET /bff/session`은 재발급하지 않고 `refreshable`만 알린다. BFF는 같은 Refresh로 동시에 온 재발급을 인스턴스 안에서 합치고, 회전 직후 3초 동안 이전 Refresh로 늦게 온 요청에는 새 토큰 없이 쿠키를 건드리지 않는 200을 돌려준다(늦게 온 요청이 새 쿠키를 지우지 않게). 다른 탭이 다른 인스턴스에서 방금 회전해 백엔드가 401 `REFRESH_TOKEN_ALREADY_ROTATED`를 주면 같은 200으로 답하고, 브라우저는 그 탭이 받은 새 쿠키로 원래 요청을 한 번 다시 보낸다. 로그아웃은 진행 중인 재발급이 끝난 뒤 보내고, 그동안 새 재발급은 요청 없이 실패시킨다. 브라우저 재발급 요청은 40초가 지나면 끊는다.
 - `GET /bff/session`은 Access가 있으면 서버에서 `/api/users/me`까지 읽어 `{ authenticated: true, user }`로 답한다. 로그인 확인이 왕복 한 번으로 끝난다. 내 정보를 읽지 못하면(401·장애) `user` 없이 답하고, 브라우저가 `/bff/api/users/me`로 따로 읽는다(401이면 거기서 재발급).
 
@@ -97,6 +98,6 @@ const { data: hospital } = useQuery(hospitalQueries.detail(ykiho));
 
 ## 알아둘 점
 
-- `apiClient`는 상대 주소(`/bff`)를 쓰는 **브라우저 전용**이다. 검색에 노출할 화면(항목·병원 상세)은 같은 쿼리 옵션에 `publicApi`(`src/server/api/public-client.ts`, 쿠키 없는 익명 호출)를 넘겨 서버 컴포넌트에서 채우고 `HydrationBoundary`로 넘긴다. 로그인 사용자의 데이터를 서버에서 미리 읽는 경로는 없다(코딩 컨벤션 7.2).
+- `apiClient`는 상대 주소(`/bff`)를 쓰는 **브라우저 전용**이다. 검색에 노출할 화면(항목·병원 상세)은 같은 쿼리 옵션에 `publicApi`(`src/server/api/public-client.ts`, 쿠키 없는 익명 호출, BFF 비밀값만 싣고 사용자 IP는 싣지 않음)를 넘겨 서버 컴포넌트에서 채우고 `HydrationBoundary`로 넘긴다. 로그인 사용자의 데이터를 서버에서 미리 읽는 경로는 없다(코딩 컨벤션 7.2).
 - `NEXT_PUBLIC_API_URL`·`NEXT_PUBLIC_SITE_URL`은 빌드에도 필요하다. 배포(Vercel)의 Production에는 둘 다, Preview에는 `NEXT_PUBLIC_API_URL`을 설정한다(Preview의 `NEXT_PUBLIC_SITE_URL`은 비우면 브랜치 주소). 로컬에서 `pnpm build`를 하려면 `.env`에 `NEXT_PUBLIC_SITE_URL`을 넣는다.
 - 로그인이 끝나면 백엔드가 돌려보낼 기본 주소(`OAUTH2_REDIRECT_URI`)는 이 앱의 `/oauth/callback`이어야 한다. 다른 주소(로컬, 프리뷰)에서 로그인하려면 그 origin을 백엔드 `OAUTH2_ALLOWED_REDIRECT_ORIGINS`와 `CORS_ALLOWED_ORIGINS`에 넣는다.

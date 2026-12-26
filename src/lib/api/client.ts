@@ -1,7 +1,7 @@
 import createClient from 'openapi-fetch';
 
 import { toApiError } from './errors';
-import { BFF_BASE } from './paths';
+import { ANONYMOUS_REQUEST_HEADER, BFF_BASE } from './paths';
 import { serializeQuery } from './query';
 import { type createRefresher, sharedRefresher } from './refresh';
 import type { paths } from './schema';
@@ -36,7 +36,10 @@ export function createApiFetch({
     const outcome = await refresh();
     if (outcome === 'ok') return fetch(retry);
     if (outcome === 'unauthenticated') onSessionExpired?.();
-    return response;
+    if (retry.method !== 'GET') return response;
+    /** 재발급하지 못해도 공개 조회는 보이게 로그인 없이 한 번만 다시 읽는다. */
+    retry.headers.set(ANONYMOUS_REQUEST_HEADER, '1');
+    return fetch(retry);
   }
 
   return async function apiFetch(input: Request) {

@@ -319,7 +319,7 @@ describe('DELETE /bff/session', () => {
 
     expect(response.status).toBe(204);
     expect(received).toEqual({ refreshToken: 'r1' });
-    expect(setCookies(response)).toHaveLength(2);
+    expect(setCookies(response)).toHaveLength(3);
     expect(setCookies(response).every((c) => /Max-Age=0/i.test(c))).toBe(true);
   });
 
@@ -334,7 +334,7 @@ describe('DELETE /bff/session', () => {
     );
 
     expect(response.status).toBe(204);
-    expect(setCookies(response)).toHaveLength(2);
+    expect(setCookies(response)).toHaveLength(3);
   });
 
   it('쿠키가 없어도 204다', async () => {

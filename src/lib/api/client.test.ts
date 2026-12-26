@@ -180,6 +180,81 @@ describe('401 처리', () => {
     expect(onSessionExpired).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['거부', 401],
+    ['장애', 502],
+  ])(
+    '재발급이 %s돼도 공개 조회는 로그인 없이 한 번 더 읽어 보여 준다',
+    async (_name, status) => {
+      const anonymous: (string | null)[] = [];
+      server.use(
+        http.get(SIDO, ({ request }) => {
+          const mark = request.headers.get('x-mediprice-anonymous');
+          anonymous.push(mark);
+          return mark ? HttpResponse.json(sido) : expired();
+        }),
+        http.post(REFRESH, () => new HttpResponse(null, { status })),
+      );
+      const { client } = setup();
+
+      const result = await client.GET('/api/regions/sido');
+
+      expect(result.data).toEqual(sido);
+      expect(anonymous).toEqual([null, '1']);
+    },
+  );
+
+  it('재발급이 거부된 쓰기 요청은 비회원으로 다시 보내지 않는다', async () => {
+    let calls = 0;
+    server.use(
+      http.post(`${BASE}/api/ai/chat/turn`, () => {
+        calls += 1;
+        return expired();
+      }),
+      http.post(REFRESH, () => new HttpResponse(null, { status: 401 })),
+    );
+    const untyped = createUntypedRequest({ baseUrl: BASE });
+
+    await expect(
+      untyped.json('/api/ai/chat/turn', z.object({}), {
+        method: 'POST',
+        body: '{}',
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(calls).toBe(1);
+  });
+
+  it('음성(Blob) 본문도 재발급 뒤 그대로 다시 보낸다', async () => {
+    const audio = new Uint8Array(200_000).map((_, index) => index % 251);
+    const received: { type: string | null; bytes: Uint8Array }[] = [];
+    server.use(
+      http.post(`${BASE}/api/ai/speech/transcribe`, async ({ request }) => {
+        received.push({
+          type: request.headers.get('content-type'),
+          bytes: new Uint8Array(await request.arrayBuffer()),
+        });
+        return received.length === 1
+          ? expired()
+          : HttpResponse.json({ text: '허리' });
+      }),
+      http.post(REFRESH, () => HttpResponse.json({ authenticated: true })),
+    );
+    const untyped = createUntypedRequest({ baseUrl: BASE });
+
+    await untyped.json(
+      '/api/ai/speech/transcribe',
+      z.object({ text: z.string() }),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'audio/webm' },
+        body: new Blob([audio], { type: 'audio/webm' }),
+      },
+    );
+
+    expect(received).toHaveLength(2);
+    expect(received[1]).toEqual({ type: 'audio/webm', bytes: audio });
+  });
+
   it('세션 요청의 401은 재발급을 시도하지 않는다', async () => {
     let refreshes = 0;
     server.use(

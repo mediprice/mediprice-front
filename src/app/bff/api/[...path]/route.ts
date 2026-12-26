@@ -1,9 +1,13 @@
 import type { NextRequest } from 'next/server';
 
-import { cacheControlFor } from '@/server/bff/cache-policy';
-import { readTokens } from '@/server/bff/cookies';
+import { cacheControlFor, isPublicGet } from '@/server/bff/cache-policy';
+import { hasSignedInMark, readTokens } from '@/server/bff/cookies';
 import { relayedContentType } from '@/server/bff/relay-headers';
-import { errorResponse, forbidden } from '@/server/bff/responses';
+import {
+  errorResponse,
+  forbidden,
+  unauthenticated,
+} from '@/server/bff/responses';
 import {
   callBackend,
   forwardHeaders,
@@ -32,9 +36,17 @@ async function relay(
   const url = resolveBackendUrl(backendPath, request.nextUrl.search);
   if (!url) return errorResponse(404, 'NOT_FOUND', '존재하지 않는 경로입니다.');
 
-  const { accessToken } = isAnonymousRequest(request.headers)
-    ? { accessToken: undefined }
-    : readTokens(request);
+  const isAnonymous = isAnonymousRequest(request.headers);
+  const accessToken = isAnonymous ? undefined : readTokens(request).accessToken;
+  /** Access가 만료된 회원을 비회원으로 처리하지 않고 401로 재발급을 거치게 한다. 누구에게나 답이 같은 조회는 그대로 보낸다. */
+  if (
+    !isAnonymous &&
+    !accessToken &&
+    hasSignedInMark(request) &&
+    !isPublicGet(request.method, url.pathname)
+  ) {
+    return unauthenticated();
+  }
   const init: StreamingInit = {
     method: request.method,
     headers: forwardHeaders(request.headers, accessToken),
