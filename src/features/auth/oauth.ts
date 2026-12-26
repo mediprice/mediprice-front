@@ -14,6 +14,21 @@ export function loginStartHref(returnTo: string | null) {
     : LOGIN_START_PATH;
 }
 
+/** 백엔드가 로그인 실패를 돌려줄 때와 같은 모양의 콜백 주소. */
+export function loginErrorUrl(
+  origin: string,
+  error: string,
+  returnTo: string | null,
+) {
+  const url = new URL(CALLBACK_PATH, origin);
+  const safeReturnTo = sanitizeReturnPath(returnTo);
+  url.hash = new URLSearchParams({
+    error,
+    ...(safeReturnTo && { returnTo: safeReturnTo }),
+  }).toString();
+  return url.href;
+}
+
 /** 백엔드의 구글 로그인 시작 주소. 백엔드가 허용한 출처면 이 앱의 콜백으로, 안전한 return_to면 그 경로로 돌려보낸다(모르는 값은 백엔드가 무시한다). */
 export function loginUrl({
   origin,

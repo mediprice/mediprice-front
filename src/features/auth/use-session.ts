@@ -1,10 +1,13 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useCallback, useSyncExternalStore } from 'react';
 
+import { showToast } from '@/features/feedback/toast-store';
+
 import { type LoginReason, openLoginDialog } from './login-dialog-store';
-import { type CurrentUser, sessionQueries } from './queries';
+import { type CurrentUser, sessionKeys, sessionQueries } from './queries';
 
 export type SessionStatus = 'pending' | 'authenticated' | 'anonymous' | 'error';
 
@@ -44,16 +47,36 @@ export function useSession(): Session {
   };
 }
 
-/** 로그인이 필요한 행동을 감싼다. 로그인했으면 실행하고, 아니면 로그인 다이얼로그를 연다(확인 중에는 무시). */
+/** 세션 확인에 실패했으면 이미 로그인한 회원일 수 있어 로그인을 권하지 않고 다시 확인한다. 확인 중에는 아무것도 하지 않는다. */
+export function runWithLogin(
+  status: SessionStatus,
+  handlers: Record<'action' | 'login' | 'recheck', () => void>,
+) {
+  if (status === 'authenticated') handlers.action();
+  else if (status === 'anonymous') handlers.login();
+  else if (status === 'error') handlers.recheck();
+}
+
+/** 로그인이 필요한 행동을 감싼다. 로그인했으면 실행하고, 아니면 로그인 다이얼로그를 연다. */
 export function useLoginGuard() {
   const { status } = useSession();
+  const queryClient = useQueryClient();
+  const t = useTranslations('errors');
   return useCallback(
     <A extends unknown[]>(reason: LoginReason, action: (...args: A) => void) =>
       (...args: A) => {
-        if (status === 'authenticated') action(...args);
-        else if (status !== 'pending') openLoginDialog({ reason });
+        runWithLogin(status, {
+          action: () => action(...args),
+          login: () => openLoginDialog({ reason }),
+          recheck: () => {
+            showToast(t('serverUnavailable'));
+            void queryClient.invalidateQueries({
+              queryKey: sessionKeys.current(),
+            });
+          },
+        });
       },
-    [status],
+    [status, queryClient, t],
   );
 }
 
