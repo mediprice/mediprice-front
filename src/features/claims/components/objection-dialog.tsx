@@ -9,6 +9,7 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { DialogConfirmButton } from '@/components/ui/dialog-confirm-button';
+import { FIELD_CLASS } from '@/components/ui/field';
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -22,6 +23,7 @@ import {
 } from '@/features/claims/schemas';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
+import { cn } from '@/lib/utils';
 
 type Outcome = 'done' | 'already' | 'closed';
 
@@ -66,13 +68,11 @@ export function ObjectionDialog({
                 <CircleCheck
                   aria-hidden="true"
                   className="mt-0.5 size-5 shrink-0 text-positive"
-                  strokeWidth={1.75}
                 />
               ) : (
                 <Info
                   aria-hidden="true"
                   className="mt-0.5 size-5 shrink-0 text-primary-text"
-                  strokeWidth={1.75}
                 />
               )}
               {t(`${outcome}Description`)}
@@ -138,7 +138,7 @@ function ObjectionForm({
           placeholder={t('placeholder')}
           aria-invalid={error ? true : undefined}
           aria-describedby={`${id}-count${error ? ` ${id}-error` : ''}`}
-          className="min-h-32 w-full resize-y rounded-xl border border-border-strong bg-bg px-4 py-3 text-field placeholder:text-text-tertiary aria-invalid:border-danger"
+          className={cn(FIELD_CLASS, 'min-h-32 resize-y py-3')}
           {...register('content')}
         />
         <div className="flex items-start justify-between gap-3">

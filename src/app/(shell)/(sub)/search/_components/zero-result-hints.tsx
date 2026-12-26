@@ -14,11 +14,12 @@ import {
 } from '@/features/regions/service-region';
 import { searchQueries, totalCount } from '@/features/search/queries';
 
+import { SuggestionButtons } from './suggestion-buttons';
 import { suggestionHref } from './suggestion-href';
 
 /**
- * 항목이 0건일 때 먼저 권할 길: 같은 말로 찾은 병원이 있으면 병원 결과, 검색어가 홈 분야 이름과 맞으면 그 분야.
- * 둘 다 없으면 아무것도 그리지 않는다.
+ * 항목이 0건일 때의 다음 행동. 주 버튼은 하나만 둔다: 같은 말로 찾은 병원이 있으면 병원 결과, 없고 검색어가 홈 분야 이름과 맞으면 그 분야.
+ * 나머지는 글자 버튼으로 쌓고, 주 버튼과 같은 곳으로 가는 '병원 이름으로 검색'은 뺀다.
  */
 export function ZeroResultHints({
   keyword,
@@ -42,31 +43,45 @@ export function ZeroResultHints({
       .split('·')
       .some((part) => part.includes(compact) || compact.includes(part));
   });
-  if (hospitalCount === 0 && !category) return null;
+  const categoryLink = category && (
+    <Link
+      href={{
+        pathname: '/search',
+        query: { category: category.id, ...regionQuery(region) },
+      }}
+    >
+      <LayoutGrid aria-hidden="true" />
+      {t('category', { name: tCategory(category.id) })}
+    </Link>
+  );
 
   return (
-    <div className="flex flex-wrap justify-center gap-2">
-      {hospitalCount > 0 && (
+    <>
+      {hospitalCount > 0 ? (
         <Button asChild variant="primary" size="md">
           <Link href={suggestionHref('hospital', keyword, region)}>
             <Building2 aria-hidden="true" />
             {t('hospitals', { count: hospitalCount })}
           </Link>
         </Button>
+      ) : (
+        categoryLink && (
+          <Button asChild variant="tint" size="md">
+            {categoryLink}
+          </Button>
+        )
       )}
-      {category && (
-        <Button asChild variant="tint" size="md">
-          <Link
-            href={{
-              pathname: '/search',
-              query: { category: category.id, ...regionQuery(region) },
-            }}
-          >
-            <LayoutGrid aria-hidden="true" />
-            {t('category', { name: tCategory(category.id) })}
-          </Link>
+      {hospitalCount > 0 && categoryLink && (
+        <Button asChild variant="ghost" size="md">
+          {categoryLink}
         </Button>
       )}
-    </div>
+      <SuggestionButtons
+        links={hospitalCount > 0 ? ['category'] : ['category', 'hospital']}
+        keyword={keyword}
+        region={region}
+        hasMain={hospitalCount > 0 || Boolean(category)}
+      />
+    </>
   );
 }

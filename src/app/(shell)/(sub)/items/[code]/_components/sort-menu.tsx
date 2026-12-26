@@ -31,7 +31,7 @@ export function SortMenu({
         className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border-strong bg-bg px-4 text-label text-text-primary hover:bg-surface active:bg-surface data-[state=open]:bg-surface"
       >
         {currentLabel}
-        <ChevronDown aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        <ChevronDown aria-hidden="true" className="size-4" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
@@ -56,11 +56,7 @@ export function SortMenu({
               >
                 {t(SORT_LABEL_KEY[sort])}
                 <DropdownMenu.ItemIndicator>
-                  <Check
-                    aria-hidden="true"
-                    className="size-4"
-                    strokeWidth={2}
-                  />
+                  <Check aria-hidden="true" className="size-4" />
                 </DropdownMenu.ItemIndicator>
               </DropdownMenu.RadioItem>
             ))}

@@ -133,7 +133,6 @@ export function NearbyMapPanel({
           <MapPin
             aria-hidden="true"
             className="size-5 shrink-0 text-primary-text"
-            strokeWidth={1.75}
           />
           {t('title', { place: near.place })}
         </h4>

@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { FIELD_CLASS } from '@/components/ui/field';
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -80,7 +81,7 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
         )}
       >
         <p className="flex items-center gap-2 text-label-bold">
-          <MapPin aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <MapPin aria-hidden="true" className="size-4" />
           {t('location.title')}
         </p>
         {context.location ? (
@@ -128,7 +129,7 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
 
       <div className="flex flex-col gap-2 py-3">
         <p id={ageId} className="flex items-center gap-2 text-label-bold">
-          <UserRound aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <UserRound aria-hidden="true" className="size-4" />
           {t('age.title')}
         </p>
         {/** 나이대는 몇 개 안 돼 목록을 여는 대신 알약 칩으로 바로 고른다. 다시 누르면 선택이 풀린다. */}
@@ -158,11 +159,7 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
           htmlFor={allergyId}
           className="flex items-center gap-2 text-label-bold"
         >
-          <ShieldAlert
-            aria-hidden="true"
-            className="size-4"
-            strokeWidth={1.75}
-          />
+          <ShieldAlert aria-hidden="true" className="size-4" />
           {t('allergy.title')}
         </label>
         <input
@@ -171,7 +168,7 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
           maxLength={ALLERGIES_MAX}
           onChange={(event) => update({ allergies: event.target.value })}
           placeholder={t('allergy.placeholder')}
-          className="h-11 rounded-lg border border-border-strong bg-bg px-3 text-field placeholder:text-text-tertiary"
+          className={cn(FIELD_CLASS, 'h-11 px-3')}
         />
         {loadState === 'ready' && profile.data && (
           <Button
@@ -235,7 +232,7 @@ export function SituationPanel({
     return (
       <section
         aria-labelledby="ai-situation-title"
-        className="flex flex-col rounded-2xl bg-bg px-6 pt-5 pb-2 shadow-card"
+        className="flex flex-col pb-4"
       >
         <h2 id="ai-situation-title" className="text-label-bold">
           {t('title')}

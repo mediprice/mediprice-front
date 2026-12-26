@@ -30,7 +30,7 @@ export function LocationChip({
         className,
       )}
     >
-      <MapPin aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      <MapPin aria-hidden="true" className="size-4" />
       <span className={cn(isNearMe && 'text-text-primary')}>
         {isNearMe ? t('nearMe') : t('set')}
       </span>

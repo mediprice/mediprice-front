@@ -22,9 +22,8 @@ export function RatingStars({
         <Star
           key={index}
           aria-hidden="true"
-          strokeWidth={1.5}
           className={cn(
-            'size-3.5',
+            'size-4',
             index < filled
               ? 'fill-current text-text-primary'
               : 'text-border-strong',

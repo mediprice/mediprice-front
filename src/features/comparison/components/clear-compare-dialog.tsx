@@ -2,9 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { AlertDialog } from 'radix-ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useDialogHistory } from '@/components/ui/dialog-history';
 
 /** 비교함 비우기 확인. 확인 다이얼로그는 모든 화면 크기에서 가운데 320px 모달이다(docs 13.3). */
 export function ClearCompareDialog({
@@ -19,9 +20,11 @@ export function ClearCompareDialog({
 }) {
   const t = useTranslations('comparison.clearDialog');
   const tActions = useTranslations('common.actions');
+  const [isOpen, setIsOpen] = useState(false);
+  useDialogHistory(isOpen, () => setIsOpen(false));
 
   return (
-    <AlertDialog.Root>
+    <AlertDialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <AlertDialog.Trigger asChild>{children}</AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-(--z-overlay) bg-overlay duration-200 ease-standard data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />

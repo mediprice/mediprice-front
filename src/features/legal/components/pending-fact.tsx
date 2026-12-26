@@ -21,11 +21,7 @@ export function PendingFact({
         className,
       )}
     >
-      <CircleAlert
-        aria-hidden="true"
-        className="mt-0.75 size-4 shrink-0"
-        strokeWidth={2}
-      />
+      <CircleAlert aria-hidden="true" className="mt-0.75 size-4 shrink-0" />
       {item ? t('pendingItem', { item }) : t('pending')}
     </span>
   );

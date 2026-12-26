@@ -1,7 +1,9 @@
 import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
+import { FIELD_CLASS } from '@/components/ui/field';
 import { claimFormErrorKey } from '@/features/claims/schemas';
+import { cn } from '@/lib/utils';
 
 /** 한 줄 입력 칸. 안내 문구는 항상 보이고, 오류는 그 아래에 붙는다. */
 export function ClaimTextField({
@@ -30,7 +32,7 @@ export function ClaimTextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="h-12 w-full min-w-0 rounded-xl border border-border-strong bg-bg px-4 text-field transition-colors duration-200 ease-standard hover:border-text-tertiary aria-invalid:border-danger"
+        className={cn(FIELD_CLASS, 'h-12')}
         {...props}
       />
       {hint && (

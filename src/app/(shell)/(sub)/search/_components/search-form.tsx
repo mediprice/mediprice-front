@@ -14,7 +14,7 @@ import {
 import { useSearchSubmit } from '@/features/search/use-search-submit';
 
 /**
- * JS 없이도 동작하는 GET 폼이고, JS가 있으면 문서를 다시 읽지 않고 옮긴다. 모바일은 입력 줄 아래에 대상·지역 두 칸, lg부터 한 줄 검색 바다.
+ * JS 없이도 동작하는 GET 폼이고, JS가 있으면 문서를 다시 읽지 않고 옮긴다. 모바일은 회색 입력 줄 아래에 대상·지역 한 줄, md부터 한 줄 검색 바다.
  * 검색어가 있으면 대상·지역을 바꾸는 즉시 다시 찾는다(바꾼 것처럼 보이는데 결과가 그대로인 일이 없게).
  */
 export function SearchForm({
@@ -51,15 +51,14 @@ export function SearchForm({
       }}
       role="search"
       aria-label={t('label')}
-      className="w-full overflow-hidden rounded-xl bg-bg shadow-card md:flex md:flex-wrap md:items-center md:gap-2 md:overflow-visible md:p-2"
+      className="flex w-full flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-2"
     >
-      <div className="flex min-h-13 items-center gap-2 pr-2 pl-3.5 md:order-2 md:min-h-11 md:flex-1 md:pr-0 md:pl-2">
+      <div className="flex min-h-12 items-center gap-2 rounded-full bg-surface-strong pr-1.5 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring md:order-2 md:flex-1 md:pr-4">
         <label className="flex min-w-0 flex-1 items-center gap-2.5">
           <span className="sr-only">{t('keyword')}</span>
           <Search
             aria-hidden="true"
             className="size-5 shrink-0 text-text-tertiary"
-            strokeWidth={1.75}
           />
           <input
             name="q"
@@ -71,7 +70,7 @@ export function SearchForm({
             enterKeyHint="search"
             autoComplete="off"
             placeholder={t('keywordPlaceholder')}
-            className="min-h-11 w-full min-w-0 rounded-md bg-transparent text-field text-text-primary -outline-offset-2 placeholder:text-text-tertiary"
+            className="min-h-11 w-full min-w-0 bg-transparent text-field text-text-primary outline-none placeholder:text-text-tertiary"
           />
         </label>
         <Button
@@ -88,21 +87,15 @@ export function SearchForm({
         <p
           id={errorId}
           role="alert"
-          className="px-3.5 pb-2.5 text-caption text-danger md:order-5 md:basis-full md:px-2 md:pb-0"
+          className="px-4 text-caption text-danger md:order-5 md:basis-full"
         >
           {t('keywordRequired')}
         </p>
       )}
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-px border-t border-hairline bg-hairline md:contents">
-        <fieldset className="flex min-w-0 flex-col gap-1 bg-bg px-3.5 py-2.5 md:order-1 md:p-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 md:contents">
+        <fieldset className="min-w-0 md:order-1">
           <legend className="sr-only">{t('target')}</legend>
-          <span
-            aria-hidden="true"
-            className="text-caption text-text-tertiary md:hidden"
-          >
-            {t('target')}
-          </span>
           <div className="flex w-fit rounded-md bg-surface-strong p-1">
             {(['item', 'hospital'] as const).map((value) => (
               <label key={value} className="touch-target cursor-pointer">
@@ -113,7 +106,7 @@ export function SearchForm({
                   defaultChecked={value === type}
                   className="peer sr-only"
                 />
-                <span className="flex min-h-9 items-center rounded-md px-3.5 text-label text-text-secondary peer-checked:bg-bg peer-checked:text-label-bold peer-checked:text-primary-text peer-checked:shadow-card peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
+                <span className="flex min-h-10 items-center rounded-md px-4 text-label text-text-secondary peer-checked:bg-bg peer-checked:text-label-bold peer-checked:text-primary-text peer-checked:shadow-card peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
                   {value === 'item' ? t('targetItem') : t('targetHospital')}
                 </span>
               </label>
@@ -121,22 +114,18 @@ export function SearchForm({
           </div>
         </fieldset>
 
-        <label className="flex min-w-0 flex-col bg-bg px-3.5 pt-2.5 pb-1 md:order-3 md:w-36 md:border-l md:border-hairline md:p-0 md:pl-3.5">
-          <span className="text-caption text-text-tertiary md:sr-only">
-            {t('region')}
-          </span>
+        <div className="w-36 min-w-0 md:order-3">
           <Select
             name="region"
             aria-label={t('region')}
             defaultValue={region}
-            variant="bare"
-            className="min-h-11"
+            className="rounded-full"
             options={SERVICE_REGIONS.map((value) => ({
               value,
               label: tRegion(value),
             }))}
           />
-        </label>
+        </div>
       </div>
 
       <Button

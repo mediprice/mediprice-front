@@ -70,13 +70,13 @@ export function HospitalPanelHeader({
         onClick={onBack}
         className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
       >
-        <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <ChevronLeft aria-hidden="true" className="size-5" />
         {t('back')}
       </button>
       <h2
         data-hospital-title
         tabIndex={-1}
-        className="text-title break-keep outline-none"
+        className="text-heading break-keep outline-none"
       >
         {hospital ? hospital.name : <Skeleton className="h-7 w-56" />}
       </h2>
@@ -318,7 +318,6 @@ function OfferingGroup({
               <ChevronRight
                 aria-hidden="true"
                 className="size-5 shrink-0 text-text-tertiary"
-                strokeWidth={1.75}
               />
             </button>
           </li>
@@ -364,7 +363,7 @@ function ItemPriceView({
         onClick={onBack}
         className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
       >
-        <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <ChevronLeft aria-hidden="true" className="size-5" />
         {t('backToOfferings')}
       </button>
       <SelectedItemCard

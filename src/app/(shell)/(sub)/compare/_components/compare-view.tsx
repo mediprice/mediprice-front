@@ -302,7 +302,12 @@ export function CompareView({
         <SectionHeader
           id={headingId}
           title={t('page.sectionTitle')}
-          description={t('page.notice')}
+          /** 머리 요약이 같은 조건이 아니라고 이미 말했으면 표 앞에서 되풀이하지 않는다. */
+          description={
+            summary && summary.basis !== 'sameVariant'
+              ? undefined
+              : t('page.notice')
+          }
           action={<ShareButton dropParams={['dropped']} />}
           className="max-lg:flex-wrap"
         />
@@ -323,7 +328,6 @@ export function CompareView({
               <CircleAlert
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0"
-                strokeWidth={1.75}
               />
               {t('page.single')}
             </span>
@@ -415,11 +419,7 @@ export function CompareView({
 function Notice({ children }: { children: string }) {
   return (
     <p className="flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
-      <Info
-        aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0"
-        strokeWidth={1.75}
-      />
+      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       {children}
     </p>
   );

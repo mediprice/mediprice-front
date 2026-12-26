@@ -33,8 +33,7 @@ export function LoadMore({
         <p className="flex items-start gap-2 text-body-sm text-danger">
           <TriangleAlert
             aria-hidden="true"
-            className="mt-0.5 size-4.5 shrink-0"
-            strokeWidth={1.75}
+            className="mt-0.5 size-5 shrink-0"
           />
           <span>
             <span className="block">{t('search.loadMore.error')}</span>

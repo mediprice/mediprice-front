@@ -95,7 +95,6 @@ export function MyDataSection() {
             <ChevronRight
               aria-hidden="true"
               className="size-5 shrink-0 text-text-tertiary"
-              strokeWidth={1.75}
             />
           </Link>
           {officerRows.length > 0 && (

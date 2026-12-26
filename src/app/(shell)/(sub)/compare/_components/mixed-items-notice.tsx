@@ -39,11 +39,7 @@ export function MixedItemsNotice({
 
   return (
     <div className="flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
-      <Info
-        aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0"
-        strokeWidth={1.75}
-      />
+      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="flex min-w-0 flex-col gap-1.5">
         <p>{t('mixedItems', { item: nameOf(item) })}</p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1">

@@ -32,7 +32,6 @@ function Row({
       <ChevronRight
         aria-hidden="true"
         className="size-5 shrink-0 text-text-tertiary"
-        strokeWidth={1.75}
       />
     </Link>
   );
@@ -44,7 +43,7 @@ export function FieldList() {
   const ids = [...HOME_CATEGORIES.map(({ id }) => id), 'all' as const];
   return (
     <section aria-labelledby="home-categories" className="flex flex-col">
-      <h2 id="home-categories" className="text-subheading">
+      <h2 id="home-categories" className="text-heading">
         {t('title')}
       </h2>
       <ul className="mt-2 flex flex-col divide-y divide-hairline">

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
+import { FIELD_CLASS } from '@/components/ui/field';
 import {
   medicalProfileErrorKey,
   TEXT_MAX_LENGTH,
@@ -36,7 +37,7 @@ export function ProfileTextField({
         rows={3}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-count${error ? ` ${id}-error` : ''}`}
-        className="min-h-24 w-full resize-y rounded-lg border border-border-strong bg-bg px-4 py-3 text-field aria-invalid:border-danger"
+        className={cn(FIELD_CLASS, 'min-h-24 resize-y py-3')}
         {...props}
       />
       <div className="flex items-start justify-between gap-3">

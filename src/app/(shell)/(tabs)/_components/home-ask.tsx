@@ -7,6 +7,7 @@ import { useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { PageTitle } from '@/components/ui/page-title';
 import { MAX_INPUT_LENGTH } from '@/features/ai/limits';
 import { queueAsk } from '@/features/ai/queued-ask';
 import { LocationChip } from '@/features/map/components/location-chip';
@@ -58,9 +59,7 @@ export function HomeAsk() {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 id="home-title" className="text-title lg:text-hero">
-            {t('title')}
-          </h1>
+          <PageTitle id="home-title">{t('title')}</PageTitle>
           <p className="text-body-sm text-text-secondary lg:text-body-lg">
             {t('subtitle')}
           </p>

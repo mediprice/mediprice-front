@@ -32,6 +32,7 @@
   "item": {
     "viewPrices": "병원별 가격 보기",
     "priceError": "가격을 불러오지 못했어요",
+    "avgIn": "{region} 평균",
     "unpricedTitle": "가격 정보 없는 항목 {count, plural, other {#개}}",
     "unpricedHint": "<nb>{region}</nb>에 공개된 가격이 아직 없는 항목이에요."
   },

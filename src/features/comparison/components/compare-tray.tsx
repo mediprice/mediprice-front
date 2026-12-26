@@ -90,7 +90,6 @@ export function CompareTray() {
                     <CircleAlert
                       aria-hidden="true"
                       className="mt-0.5 size-4 shrink-0"
-                      strokeWidth={1.75}
                     />
                     {t('full', { max: MAX_COMPARE })}
                   </p>
@@ -126,7 +125,6 @@ export function CompareTray() {
                       <ChevronUp
                         aria-hidden="true"
                         className="size-4 text-text-secondary"
-                        strokeWidth={2}
                       />
                     </button>
                   </CompareTraySheet>
@@ -164,11 +162,7 @@ export function CompareTray() {
                           onClick={() => handleRemove(hospital.ykiho)}
                           className="touch-target flex size-7 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface active:bg-surface-strong"
                         >
-                          <X
-                            aria-hidden="true"
-                            className="size-4"
-                            strokeWidth={1.75}
-                          />
+                          <X aria-hidden="true" className="size-4" />
                         </button>
                       </li>
                     ))}
@@ -178,7 +172,6 @@ export function CompareTray() {
                       <CircleAlert
                         aria-hidden="true"
                         className="size-4 shrink-0"
-                        strokeWidth={1.75}
                       />
                       {t('full', { max: MAX_COMPARE })}
                     </p>

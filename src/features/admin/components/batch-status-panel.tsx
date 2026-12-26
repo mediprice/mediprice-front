@@ -23,7 +23,7 @@ export function BatchStatusPanel() {
     <section aria-labelledby={HEADING_ID} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={HEADING_ID} className="text-section">
+          <h2 id={HEADING_ID} className="text-heading">
             {t('title')}
           </h2>
           <p className="text-body-sm text-text-secondary">{t('description')}</p>

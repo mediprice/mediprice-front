@@ -22,17 +22,15 @@ import { ResultsError } from './results-error';
 import { ResultsLayout } from './results-layout';
 import { ZeroResultHints } from './zero-result-hints';
 
-/** S-02 A 항목 결과. 결과 없음·조회 실패에서는 오른쪽 열 대신 안내 패널의 버튼으로 이어 준다. */
+/** S-02 A 항목 결과. 결과 없음·조회 실패에서는 오른쪽 열 대신 안내 패널의 버튼으로 이어 준다. 0건이면 고를 항목이 없으므로 부제를 숨긴다. */
 export function ItemSearchView({
   keyword,
   region,
   aside,
-  emptyActions,
 }: {
   keyword: string;
   region: ServiceRegion;
   aside: ReactNode;
-  emptyActions: ReactNode;
 }) {
   const t = useTranslations('search');
   const sidoCodes = sidoCodesOf(region);
@@ -67,7 +65,7 @@ export function ItemSearchView({
               em: (chunks) => <em>{chunks}</em>,
             })
       }
-      description={t('header.itemDescription')}
+      description={total === 0 ? undefined : t('header.itemDescription')}
       status={
         total === undefined ? '' : t('header.itemStatus', { count: total })
       }
@@ -102,17 +100,12 @@ export function ItemSearchView({
     return (
       <>
         {header}
-        <PageContainer className="pb-section">
+        <PageContainer className="-mt-2 pb-section lg:mt-2">
           <EmptyState
             icon={<Search />}
             title={t('empty.itemTitle', { query: keyword })}
             description={t('empty.description')}
-            action={
-              <div className="flex flex-col items-center gap-3">
-                <ZeroResultHints keyword={keyword} region={region} />
-                {emptyActions}
-              </div>
-            }
+            action={<ZeroResultHints keyword={keyword} region={region} />}
           />
         </PageContainer>
       </>

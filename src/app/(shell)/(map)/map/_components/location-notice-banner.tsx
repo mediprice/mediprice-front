@@ -69,7 +69,6 @@ export function LocationNoticeBanner({
               'mt-0.5 size-5 shrink-0 @max-[20rem]:hidden',
               isDeferred ? 'text-primary-text' : 'text-warning',
             )}
-            strokeWidth={1.75}
           />
           <p className="min-w-0 flex-1 text-label-bold break-keep text-text-primary">
             {t(TITLE_KEY[notice], { place })}
@@ -80,7 +79,7 @@ export function LocationNoticeBanner({
             onClick={onDismiss}
             className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-bg/60"
           >
-            <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <X aria-hidden="true" className="size-5" />
           </button>
         </div>
         <div className="flex min-w-0 flex-col gap-1 @min-[20rem]:pl-8">

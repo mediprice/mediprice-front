@@ -80,7 +80,7 @@
     },
     "stats": {
       "label": "지금 볼 수 있는 가격",
-      "hospitals": "병·의원",
+      "hospitals": "가격을 공개한 병·의원",
       "hospitalsValue": "{count, number}곳",
       "items": "비급여 항목",
       "itemsValue": "{count, number}개",

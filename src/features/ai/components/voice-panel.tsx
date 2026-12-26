@@ -244,7 +244,7 @@ function ConfirmBody({
           id={hintId}
           className="flex items-center gap-1.5 text-caption text-text-tertiary"
         >
-          <Pencil aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+          <Pencil aria-hidden="true" className="size-4" />
           {t('hint')}
         </p>
       </div>

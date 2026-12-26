@@ -117,6 +117,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
     <MapOverlayBar
       item={item}
       itemName={itemName}
+      isItemPending={itemDetail.isPending}
       field={field}
       onFieldChange={changeField}
       onClearItem={clearItem}
@@ -139,7 +140,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   );
 
   const map = (
-    <div className="relative size-full">
+    <div className="relative size-full bg-surface">
       {state.search && (
         <LazyHospitalMap
           search={state.search}
@@ -237,6 +238,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
         <MapOverlayBar
           item={item}
           itemName={itemName}
+          isItemPending={itemDetail.isPending}
           field={field}
           onFieldChange={changeField}
           onClearItem={clearItem}

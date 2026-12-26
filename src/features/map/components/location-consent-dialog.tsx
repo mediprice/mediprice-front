@@ -147,11 +147,7 @@ export function LocationConsentDialog({
             className="inline-flex min-h-11 w-fit items-center gap-1 text-body-sm text-primary-text underline underline-offset-4 hover:decoration-2"
           >
             {t('termsLink')}
-            <ChevronRight
-              aria-hidden="true"
-              className="size-4 shrink-0"
-              strokeWidth={1.75}
-            />
+            <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
           </Link>
           <div className="rounded-xl border border-border p-4 max-[22rem]:p-3">
             <ConsentCheck

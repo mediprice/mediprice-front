@@ -9,6 +9,7 @@ import { useEffect, useId, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
+import { FIELD_CLASS } from '@/components/ui/field';
 import {
   isReviewAlreadyExists,
   type Review,
@@ -33,6 +34,7 @@ import {
 } from '@/features/reviews/schemas';
 import { reviewWriteHref } from '@/features/reviews/write-href';
 import { errorMessageKey } from '@/lib/api/error-message';
+import { cn } from '@/lib/utils';
 
 import { FieldError } from './field-error';
 import { StarRatingInput } from './star-rating-input';
@@ -204,7 +206,7 @@ export function ReviewForm({
           placeholder={t('contentPlaceholder')}
           aria-invalid={contentError ? true : undefined}
           aria-describedby={`${id}-content-hint${contentError ? ` ${id}-content-error` : ''}`}
-          className="min-h-44 w-full resize-y rounded-xl border border-border-strong bg-bg px-4 py-3.5 text-field placeholder:text-text-tertiary aria-invalid:border-danger"
+          className={cn(FIELD_CLASS, 'min-h-44 resize-y py-3.5')}
           {...register('content')}
         />
         <div
@@ -248,11 +250,7 @@ export function ReviewForm({
           role="alert"
           className="flex items-start gap-2 rounded-xl bg-danger-tint px-4 py-4 text-danger"
         >
-          <CircleAlert
-            aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0"
-            strokeWidth={1.75}
-          />
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           <div className="flex flex-col gap-0.5">
             <p className="text-label-bold">
               {isEdit ? t('failedTitleEdit') : t('failedTitle')}

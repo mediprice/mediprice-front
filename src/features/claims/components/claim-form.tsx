@@ -165,7 +165,7 @@ export function ClaimForm({
             aria-labelledby={`${id}-after`}
             className="flex flex-col gap-2"
           >
-            <h2 id={`${id}-after`} className="text-subheading">
+            <h2 id={`${id}-after`} className="text-heading">
               {t('afterTitle')}
             </h2>
             <ul className="list-disc space-y-1.5 pl-5 text-body text-text-secondary marker:text-text-tertiary">

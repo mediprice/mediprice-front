@@ -84,7 +84,6 @@ export function FavoriteList() {
     return (
       <EmptyState
         icon={<Heart />}
-        className="rounded-xl bg-bg"
         title={t('errorTitle')}
         description={tErrors(errorMessageKey(favorites.error))}
         action={
@@ -124,7 +123,7 @@ export function FavoriteList() {
         ref={headingRef}
         tabIndex={-1}
         className={cn(
-          'text-subheading outline-none',
+          'text-heading outline-none',
           items.length === 0 && !undoRow && 'sr-only',
         )}
       >
@@ -142,7 +141,6 @@ export function FavoriteList() {
       {items.length === 0 && !undoRow ? (
         <EmptyState
           icon={<Heart />}
-          className="rounded-xl bg-bg"
           title={t('emptyTitle')}
           description={t('emptyDescription')}
           action={

@@ -4,11 +4,11 @@ import { usePrefetchInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Building2, CircleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
 import { SiteFooter } from '@/components/layout/site-footer';
-import { BottomSheet } from '@/components/ui/bottom-sheet';
+import { BottomSheet, type SheetSnap } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useRecordView } from '@/features/history/use-record-view';
@@ -86,6 +86,7 @@ export function HospitalDetail({
   const [listRow, setListRow] = useState<string | null>(null);
   /** 모바일 시트의 스크롤 영역. 구역 탭이 이 안의 스크롤을 따라간다. */
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
+  const [snap, setSnap] = useState<SheetSnap>(initialItem ? 'full' : 'half');
   const detail = useQuery(hospitalQueries.detail(ykiho));
   useRecordView(hospitalQueries.detail(ykiho));
   /** 선택 항목의 상세도 서버가 채우므로, 로그인했으면 항목도 최근 본 기록에 남긴다(서버 렌더 전과 같은 동작). */
@@ -119,6 +120,21 @@ export function HospitalDetail({
   if (!pinned && initialItem && item === initialItem && prices.rows) {
     setPinned({ npayCode: initialItem, rows: prices.rows });
   }
+
+  /** 구역 주소(#reviews 등)로 들어오면 시트를 다 편 뒤 그 구역으로 간다. 반만 열린 채 브라우저가 스크롤하면 구역이 잘려 보인다. */
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    const target = id && hasSettled ? document.getElementById(id) : null;
+    if (!scrollRoot || !target) return;
+    // 데스크톱(창 스크롤)은 브라우저가 이미 그 구역으로 옮겼다.
+    if (getComputedStyle(scrollRoot).overflowY === 'visible') return;
+    const frame = requestAnimationFrame(() => {
+      setSnap('full');
+      window.scrollTo({ top: 0 });
+      scrollWithin(scrollRoot, target, 'start');
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [scrollRoot, hasSettled]);
 
   const failure = useStickyError(detail.error, () => detail.refetch());
   const isNotFound =
@@ -285,7 +301,8 @@ export function HospitalDetail({
     >
       <BottomSheet
         label={hospital.name}
-        defaultSnap={initialItem ? 'full' : 'half'}
+        snap={snap}
+        onSnapChange={setSnap}
         bottomInset="action-bar"
         scrollRef={setScrollRoot}
         header={<HospitalSheetTitle hospital={hospital} />}
@@ -304,7 +321,7 @@ export function HospitalDetail({
           map: 'lg:sticky lg:inset-auto lg:top-top-nav lg:col-start-2 lg:row-start-1 lg:h-[calc(100dvh-var(--spacing-top-nav))] lg:border-l lg:border-hairline',
           section:
             'lg:static lg:col-start-1 lg:row-start-1 lg:min-h-[calc(100dvh-var(--spacing-top-nav))] lg:rounded-none lg:shadow-none',
-          head: 'lg:hidden',
+          head: 'border-b border-hairline lg:hidden',
           inset: 'lg:hidden',
           scroller: 'lg:overflow-visible',
         }}

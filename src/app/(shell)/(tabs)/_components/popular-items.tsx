@@ -45,7 +45,7 @@ export function PopularItems({
       className="inline-flex min-h-11 items-center gap-1 text-label-bold text-text-primary hover:text-primary-text"
     >
       {t('popular.viewAll')}
-      <ChevronRight aria-hidden="true" className="size-4" strokeWidth={2} />
+      <ChevronRight aria-hidden="true" className="size-4" />
     </Link>
   );
 
@@ -94,7 +94,6 @@ export function PopularItems({
                 <ChevronRight
                   aria-hidden="true"
                   className="size-5 shrink-0 text-text-tertiary"
-                  strokeWidth={1.75}
                 />
               </Link>
             </li>

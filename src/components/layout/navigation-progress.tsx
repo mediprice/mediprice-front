@@ -26,8 +26,11 @@ export function NavigationProgress() {
         setPendingFrom(current);
       }
     }
+    /** window에 건 리스너는 캡처 여부와 상관없이 건 순서대로 불린다. 연결 안내가 막았는지는 모두 불린 뒤에 본다. */
     function onNavigate(event: Event) {
-      if (!event.defaultPrevented) setPendingFrom(current);
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) setPendingFrom(current);
+      });
     }
     /** Link가 자기 처리에서 기본 동작을 막기 전에 보려고 캡처 단계에서 듣는다. */
     document.addEventListener('click', onClick, true);

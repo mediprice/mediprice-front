@@ -25,7 +25,7 @@ export function ClaimPrivacyNotice({
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id={`${id}-title`} className="text-subheading">
+        <h2 id={`${id}-title`} className="text-heading">
           {t('title')}
         </h2>
         <p className="text-body text-text-secondary">{t('description')}</p>
@@ -58,11 +58,7 @@ export function ClaimPrivacyNotice({
         className="inline-flex min-h-11 w-fit items-center gap-1 text-body-sm text-primary-text underline underline-offset-4 hover:decoration-2"
       >
         {t('privacyLink')}
-        <ExternalLink
-          aria-hidden="true"
-          className="size-4 shrink-0"
-          strokeWidth={1.75}
-        />
+        <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
         <span className="sr-only">{tPage('newTab')}</span>
       </a>
       <label

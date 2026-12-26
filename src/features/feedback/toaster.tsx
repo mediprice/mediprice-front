@@ -101,17 +101,16 @@ export function Toaster() {
             onClick={() => dismiss(toast.id)}
             className="flex size-11 shrink-0 items-center justify-center rounded-full text-on-primary/80 hover:text-on-primary focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-focus-ring-inverse"
           >
-            <X aria-hidden="true" className="size-4" strokeWidth={2} />
+            <X aria-hidden="true" className="size-4" />
           </button>
         </div>
       )}
       {!isOnline && (
-        <p className={`${SURFACE} flex min-h-11 items-center gap-2 px-5 py-2`}>
-          <WifiOff
-            aria-hidden="true"
-            className="size-4 shrink-0"
-            strokeWidth={1.75}
-          />
+        /** 시트·대화상자가 열린 동안에는 그 맨 아래 줄을 가리지 않게 숨긴다. */
+        <p
+          className={`${SURFACE} flex min-h-11 items-center gap-2 px-5 py-2 [body:has([role=dialog])_&]:hidden`}
+        >
+          <WifiOff aria-hidden="true" className="size-4 shrink-0" />
           {t('connection.offline')}
         </p>
       )}

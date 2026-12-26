@@ -42,7 +42,7 @@ export function FloatingToc({
     <ResponsiveDialog open={isOpen} onOpenChange={setIsOpen}>
       {(isShown || isOpen) && (
         <ResponsiveDialogTrigger className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-(--z-bottom-cta) inline-flex min-h-12 items-center gap-1.5 rounded-full border border-border bg-bg px-4 text-label-bold text-text-primary shadow-float active:bg-surface lg:hidden">
-          <List aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <List aria-hidden="true" className="size-5" />
           {t('toc')}
         </ResponsiveDialogTrigger>
       )}

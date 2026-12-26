@@ -131,7 +131,7 @@ function NearbyRow({
           ykiho={hospital.ykiho}
           name={hospital.name}
           itemCode={code}
-          className="ml-auto"
+          className="ml-auto min-w-[5.75rem]"
         />
       </div>
     </article>
@@ -258,7 +258,7 @@ export function NearbyView({
               {formatItemPath(item.data.name, item.data.mdivName)}
             </p>
           )}
-          <h2 className="text-subheading break-keep">
+          <h2 className="text-heading break-keep">
             {query.data
               ? t('titleWithCount', {
                   count: hospitals.length,

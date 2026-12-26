@@ -91,7 +91,7 @@ export function HospitalHeader<T extends string>({
         )}
         <h1
           className={cn(
-            'min-w-0 text-hero text-balance wrap-break-word break-keep @5xl:col-start-1',
+            'min-w-0 text-title text-balance wrap-break-word break-keep @5xl:col-start-1',
             titleInSheet && 'max-lg:sr-only',
           )}
         >
@@ -102,7 +102,6 @@ export function HospitalHeader<T extends string>({
             <MapPin
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0 text-text-tertiary"
-              strokeWidth={1.75}
             />
             <span className="min-w-0 wrap-break-word">{hospital.address}</span>
           </p>
@@ -115,7 +114,7 @@ export function HospitalHeader<T extends string>({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 @5xl:col-start-1">
             {tel && hospital.phone && (
               <a href={tel} className={META_LINK}>
-                <Phone aria-hidden="true" strokeWidth={1.75} />
+                <Phone aria-hidden="true" />
                 <PhoneNumber label={t('call', { phone: hospital.phone })} />
               </a>
             )}
@@ -126,12 +125,12 @@ export function HospitalHeader<T extends string>({
                 rel="noopener noreferrer"
                 className={META_LINK}
               >
-                <Globe aria-hidden="true" strokeWidth={1.75} />
+                <Globe aria-hidden="true" />
                 {t('homepage')}
                 <span className="text-caption text-text-tertiary">
                   {t('newWindow')}
                 </span>
-                <ExternalLink aria-hidden="true" strokeWidth={1.75} />
+                <ExternalLink aria-hidden="true" />
               </a>
             )}
             {hospital.doctorCount != null && hospital.doctorCount > 0 && (
@@ -139,7 +138,6 @@ export function HospitalHeader<T extends string>({
                 <Stethoscope
                   aria-hidden="true"
                   className="size-4 shrink-0 text-text-tertiary"
-                  strokeWidth={1.75}
                 />
                 {t('doctors', { count: hospital.doctorCount })}
               </span>

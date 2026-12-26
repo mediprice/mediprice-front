@@ -43,8 +43,7 @@ export function MyReviewCard({
             {hospitalName}
             <ChevronRight
               aria-hidden="true"
-              className="size-4.5 shrink-0 text-text-secondary"
-              strokeWidth={1.75}
+              className="size-5 shrink-0 text-text-secondary"
             />
           </Link>
         </h3>
@@ -68,7 +67,7 @@ export function MyReviewCard({
         >
           {t('meta', {
             rating: review.rating,
-            date: format.dateTime(new Date(review.createdAt), 'dateShort'),
+            date: format.dateTime(new Date(review.createdAt), 'date'),
           })}
         </span>
         <time dateTime={review.createdAt} className="sr-only">

@@ -98,13 +98,9 @@ export function CompareHeader({
           )}
           <BreadcrumbCurrent>{t('breadcrumbCurrent')}</BreadcrumbCurrent>
         </Breadcrumb>
-        <h1 className="text-display">{title}</h1>
+        <h1 className="text-title max-lg:sr-only">{title}</h1>
         <p className="flex items-center gap-1.5 text-body-sm text-text-tertiary">
-          <Info
-            aria-hidden="true"
-            className="size-4 shrink-0"
-            strokeWidth={1.75}
-          />
+          <Info aria-hidden="true" className="size-4 shrink-0" />
           {t('source')}
         </p>
         {isSummaryLoading && (

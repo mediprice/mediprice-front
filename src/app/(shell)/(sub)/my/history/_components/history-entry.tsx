@@ -29,7 +29,7 @@ export function HistoryEntry({
       : (entry.title ?? t(`goneTitle.${entry.type}`));
   const viewedAt = (
     <time dateTime={entry.viewedAt}>
-      {format.dateTime(new Date(entry.viewedAt), 'dateShort')}
+      {format.dateTime(new Date(entry.viewedAt), 'date')}
     </time>
   );
 
@@ -78,7 +78,7 @@ export function HistoryEntry({
           className="hidden w-22 shrink-0 items-center justify-end gap-0.5 text-label-bold text-primary-text lg:inline-flex"
         >
           {t('revisit')}
-          <ChevronRight className="size-4" strokeWidth={2} />
+          <ChevronRight className="size-4" />
         </span>
       )}
       {!href && <span aria-hidden="true" className="hidden w-22 lg:block" />}
@@ -86,10 +86,8 @@ export function HistoryEntry({
         variant="ghost"
         size="icon"
         aria-label={t('removeLabel', { title })}
-        /** 지운 뒤 아래 줄이 올라오므로, 두 번 누른 둘째 누름이 다음 기록까지 지우지 않게 한다. */
-        onClick={(event) => {
-          if (event.detail < 2) onRemove();
-        }}
+        /** 지운 뒤 아래 줄이 올라오지만, 같은 자리의 둘째 누름은 Button이 버려 다음 기록까지 지우지 않는다. */
+        onClick={onRemove}
         className="relative z-10 -mr-2.5 shrink-0 text-text-tertiary hover:bg-danger-tint hover:text-danger active:bg-danger-tint"
       >
         <X aria-hidden="true" />

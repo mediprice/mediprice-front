@@ -20,11 +20,16 @@ import {
   reviewWriteHref,
 } from '@/features/reviews/write-href';
 import { startNavigation } from '@/lib/navigation/start-navigation';
+import { cn } from '@/lib/utils';
 
 import { DeleteReviewDialog } from './delete-review-dialog';
 import { preloadReportForm, ReportDialog } from './report-dialog';
 
 type Action = 'edit' | 'delete' | 'report' | 'claim';
+
+/** 모바일 시트의 줄. 정렬 시트와 같은 줄 목록이고, 닫기는 시트의 X가 맡는다. */
+const SHEET_ROW =
+  '-mx-2 flex min-h-13 w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 text-left text-body transition-colors duration-150 ease-standard hover:bg-surface active:bg-surface [&_svg]:size-5 [&_svg]:shrink-0';
 
 /** 후기의 수정·삭제(내 후기)와 신고·권리침해 신고(남의 후기). 모바일은 ⋯ 시트, 데스크톱은 카드 안의 작은 버튼이다. 권리침해 신고는 로그인 없이 쓰는 별도 화면이고, 서버에 기능이 없으면 숨긴다. */
 export function ReviewMoreMenu({
@@ -42,7 +47,6 @@ export function ReviewMoreMenu({
 }) {
   const t = useTranslations('reviews.menu');
   const tClaim = useTranslations('claims.entry');
-  const tActions = useTranslations('common.actions');
   const router = useRouter();
   const queryClient = useQueryClient();
   const guard = useLoginGuard();
@@ -176,39 +180,33 @@ export function ReviewMoreMenu({
 
       <ResponsiveDialog open={isMenuOpen} onOpenChange={setIsMenuOpen}>
         <ResponsiveDialogContent title={t('title')}>
-          <div className="flex flex-col gap-2">
-            {actions.map((action) =>
-              action === 'claim' ? (
-                <Button
-                  key={action}
-                  asChild
-                  variant="neutral"
-                  size="lg"
-                  className="w-full"
-                >
-                  <Link href={claimHref}>{labels.claim.long}</Link>
-                </Button>
-              ) : (
-                <Button
-                  key={action}
-                  variant={action === 'delete' ? 'dangerText' : 'neutral'}
-                  size="lg"
-                  onClick={() => run(action)}
-                  className="w-full"
-                >
-                  {labels[action].long}
-                </Button>
-              ),
-            )}
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => setIsMenuOpen(false)}
-              className="w-full text-text-secondary"
-            >
-              {tActions('cancel')}
-            </Button>
-          </div>
+          <ul className="-mt-1 flex flex-col divide-y divide-hairline">
+            {actions.map((action) => (
+              <li key={action}>
+                {action === 'claim' ? (
+                  <Link
+                    href={claimHref}
+                    className={cn(SHEET_ROW, 'text-text-primary')}
+                  >
+                    {labels.claim.icon}
+                    {labels.claim.long}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => run(action)}
+                    className={cn(
+                      SHEET_ROW,
+                      action === 'delete' ? 'text-danger' : 'text-text-primary',
+                    )}
+                  >
+                    {labels[action].icon}
+                    {labels[action].long}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
 

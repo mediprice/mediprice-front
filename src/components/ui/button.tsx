@@ -3,7 +3,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
 import { Slot } from 'radix-ui';
-import { type ComponentProps, type MouseEvent, useRef } from 'react';
+import type { ComponentProps, MouseEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -13,7 +13,7 @@ const buttonVariants = cva(
     'relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center text-label-bold text-balance',
     'transition-[color,background-color,border-color,box-shadow] duration-150 ease-standard motion-reduce:transition-none',
     'data-loading:pointer-events-none inactive:pointer-events-none inactive:text-text-disabled inactive:shadow-none',
-    '[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:[stroke-width:1.75]',
+    '[&_svg]:size-5 [&_svg]:shrink-0',
   ],
   {
     variants: {
@@ -47,6 +47,23 @@ const buttonVariants = cva(
   },
 );
 
+type Click = { at: number; x: number; y: number };
+
+/**
+ * 마지막으로 받아들인 누름. 버튼이 아니라 화면 자리로 견준다. 줄이 지워져 올라온 다음 줄의 버튼이나 그 자리에 새로 뜬 버튼에
+ * 닿은 둘째 누름도 같은 두 번 누름이다.
+ */
+let lastClick: Click = { at: -Infinity, x: 0, y: 0 };
+
+/** 같은 자리(손가락 폭 안)를 0.3초 안에 다시 누른 것인지. */
+export function isRepeatClick(last: Click, next: Click) {
+  return (
+    next.at - last.at < 300 &&
+    Math.abs(next.x - last.x) < 24 &&
+    Math.abs(next.y - last.y) < 24
+  );
+}
+
 export function Button({
   className,
   variant,
@@ -65,7 +82,6 @@ export function Button({
     isLoading?: boolean;
   }) {
   const classes = cn(buttonVariants({ variant, size, elevated }), className);
-  const lastClickRef = useRef(-Infinity);
 
   if (asChild) {
     return (
@@ -82,14 +98,15 @@ export function Button({
 
   /**
    * disabled로 막으면 포커스가 사라지므로 로딩 중에는 aria-disabled와 클릭 차단을 쓴다.
-   * isLoading은 다음 그리기에야 반영되므로, 연달아 누른 둘째 누름(0.3초 안)도 여기서 버려 중복 전송을 막는다.
+   * isLoading은 다음 그리기에야 반영되므로, 같은 자리를 연달아 누른 둘째 누름(0.3초 안)도 여기서 버려 중복 전송을 막는다.
    */
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    if (isLoading || event.timeStamp - lastClickRef.current < 300) {
+    const click = { at: event.timeStamp, x: event.clientX, y: event.clientY };
+    if (isLoading || isRepeatClick(lastClick, click)) {
       event.preventDefault();
       return;
     }
-    lastClickRef.current = event.timeStamp;
+    lastClick = click;
     onClick?.(event);
   }
 

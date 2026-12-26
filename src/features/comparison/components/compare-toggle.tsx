@@ -2,7 +2,7 @@
 
 import { Check, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type MouseEvent, useId, useRef } from 'react';
+import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { isNpayCode, MAX_COMPARE } from '@/features/comparison/compare-params';
@@ -38,12 +38,8 @@ export function CompareToggle({
   const add = useCompareStore((state) => state.add);
   const remove = useCompareStore((state) => state.remove);
 
-  /** 빠르게 두 번 누르면 담았다가 바로 빠지지 않게 한다. */
-  const lastClickRef = useRef(0);
-
-  function handleClick(event: MouseEvent) {
-    if (event.timeStamp - lastClickRef.current < 500) return;
-    lastClickRef.current = event.timeStamp;
+  /** 빠르게 두 번 누른 둘째 누름은 Button이 버린다. 담았다가 바로 빠지지 않는다. */
+  function handleClick() {
     if (isAdded) {
       remove(ykiho);
       return;

@@ -8,7 +8,7 @@ import { HouseIcon } from './house-icon';
 /** 데스크톱 TopNav와 모바일 BottomTabBar가 같은 목록과 이름을 쓴다. 활성 탭은 아이콘을 채우므로 집은 문을 비워 모양을 지킨다. */
 export function useNavItems(): NavItem[] {
   const t = useTranslations('nav');
-  const icon = { 'aria-hidden': true, strokeWidth: 2 } as const;
+  const icon = { 'aria-hidden': true } as const;
   return [
     {
       href: '/',

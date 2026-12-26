@@ -30,7 +30,7 @@ export function SubTopBar<T extends string>({
           aria-label={t('back')}
           className="flex size-11 shrink-0 items-center justify-center rounded-lg text-text-primary active:bg-surface"
         >
-          <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={2} />
+          <ChevronLeft aria-hidden="true" className="size-6" />
         </BackLink>
         <p className="min-w-0 flex-1 truncate text-subheading">{title}</p>
         {actions}
@@ -40,7 +40,7 @@ export function SubTopBar<T extends string>({
             aria-label={tNav('search')}
             className="flex size-11 shrink-0 items-center justify-center rounded-lg text-text-primary active:bg-surface"
           >
-            <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <Search aria-hidden="true" className="size-5" />
           </Link>
         )}
       </div>

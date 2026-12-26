@@ -66,7 +66,7 @@ export function HospitalPeekCard({
           <h2
             data-hospital-title
             tabIndex={-1}
-            className="text-title break-keep outline-none"
+            className="text-heading break-keep outline-none"
           >
             {hospital ? hospital.name : <Skeleton className="h-7 w-48" />}
           </h2>
@@ -84,7 +84,7 @@ export function HospitalPeekCard({
           aria-label={t('close')}
           className="-mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface active:bg-surface"
         >
-          <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <X aria-hidden="true" className="size-5" />
         </button>
       </div>
       {offerings.isPending ? (

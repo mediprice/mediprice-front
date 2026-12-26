@@ -25,7 +25,7 @@ export function RouteError({
   }, [error]);
 
   return (
-    <PageContainer className="flex flex-1 items-center justify-center py-section">
+    <PageContainer className="flex-1 pt-4 pb-section lg:pt-10">
       <EmptyState
         titleAs="h1"
         icon={<CircleAlert />}

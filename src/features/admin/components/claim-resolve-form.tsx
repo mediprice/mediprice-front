@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { FIELD_CLASS } from '@/components/ui/field';
 import { RadioList } from '@/components/ui/radio-list';
 import {
   type AdminClaim,
@@ -22,6 +23,7 @@ import {
   claimResolveSchema,
 } from '@/features/admin/schemas';
 import { errorMessageKey } from '@/lib/api/error-message';
+import { cn } from '@/lib/utils';
 
 /** 처리 방법·사유·알림 기록을 받고, 확인을 한 번 더 받은 뒤 보낸다. 제출 버튼은 다이얼로그 바닥에 있어 formId로 잇는다. */
 export function ClaimResolveForm({
@@ -86,7 +88,7 @@ export function ClaimResolveForm({
           maxLength={CLAIM_NOTE_MAX}
           aria-invalid={errors.note ? true : undefined}
           aria-describedby={`${formId}-note-hint ${formId}-note-count${errors.note ? ` ${formId}-note-error` : ''}`}
-          className="min-h-28 w-full resize-y rounded-xl border border-border-strong bg-bg px-4 py-3 text-field aria-invalid:border-danger"
+          className={cn(FIELD_CLASS, 'min-h-28 resize-y py-3')}
           {...register('note')}
         />
         <div className="flex items-start justify-between gap-3">

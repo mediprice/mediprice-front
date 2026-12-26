@@ -143,11 +143,7 @@ export function CompareTable<T extends string>({
                         onClick={() => onRemove(hospital.ykiho)}
                         className="touch-target -mt-1 -mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface active:bg-surface-strong"
                       >
-                        <X
-                          aria-hidden="true"
-                          className="size-4.5"
-                          strokeWidth={1.75}
-                        />
+                        <X aria-hidden="true" className="size-5" />
                       </button>
                     </div>
                     <p
@@ -166,11 +162,7 @@ export function CompareTable<T extends string>({
                       className="-mb-2 inline-flex min-h-11 items-center gap-0.5 text-label text-primary-text hover:underline"
                     >
                       {t('detail')}
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="size-4"
-                        strokeWidth={2}
-                      />
+                      <ChevronRight aria-hidden="true" className="size-4" />
                     </Link>
                   </th>
                 ))}
@@ -184,11 +176,7 @@ export function CompareTable<T extends string>({
                       href={addHref}
                       className="absolute inset-4 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-primary-tint text-label-bold text-primary-text hover:bg-primary-tint-hover active:bg-primary-tint-pressed"
                     >
-                      <Plus
-                        aria-hidden="true"
-                        className="size-5"
-                        strokeWidth={2}
-                      />
+                      <Plus aria-hidden="true" className="size-5" />
                       {tPage('addHospital')}
                     </Link>
                   </td>
@@ -213,7 +201,7 @@ export function CompareTable<T extends string>({
                         return <Skeleton className="h-5 w-24" />;
                       return date ? (
                         <span className="whitespace-nowrap tabular-nums">
-                          {format.dateTime(new Date(date), 'dateShort')}
+                          {format.dateTime(new Date(date), 'date')}
                         </span>
                       ) : (
                         <>
@@ -243,7 +231,13 @@ export function CompareTable<T extends string>({
               <InfoRow label={t('address')} hospitals={hospitals}>
                 {(hospital) => (
                   <div className="flex flex-col items-start gap-2">
-                    {hospital.address || <None />}
+                    {hospital.address ? (
+                      <span title={hospital.address} className="line-clamp-2">
+                        {hospital.address}
+                      </span>
+                    ) : (
+                      <None />
+                    )}
                     <DirectionsButton
                       name={hospital.name}
                       query={hospital.address ?? hospital.name}
@@ -286,14 +280,17 @@ export function CompareTable<T extends string>({
   );
 }
 
-/** 표가 상자보다 넓어 옆으로 밀어야 하는지. 2곳·큰 글자·화면 폭에 따라 달라서 잰다. */
+/** 표가 상자보다 넓어 옆으로 밀어야 하는지. 2곳·큰 글자·화면 폭에 따라 달라서 잰다. 버튼의 숨은 누름 영역이 scrollWidth를 몇 px 늘리므로 표의 폭으로 잰다. */
 function useIsOverflowing(ref: RefObject<HTMLElement | null>) {
   const [isOverflowing, setIsOverflowing] = useState(false);
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
     const measure = () =>
-      setIsOverflowing(element.scrollWidth > element.clientWidth + 1);
+      setIsOverflowing(
+        (element.querySelector('table')?.offsetWidth ?? 0) >
+          element.clientWidth + 1,
+      );
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);

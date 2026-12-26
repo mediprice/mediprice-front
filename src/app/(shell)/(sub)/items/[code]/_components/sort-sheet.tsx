@@ -36,7 +36,7 @@ export function SortSheet({
         aria-label={t('current', { label: currentLabel })}
         className="touch-target inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border-strong bg-bg px-3 text-label text-text-primary active:bg-surface"
       >
-        <ArrowDownUp aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        <ArrowDownUp aria-hidden="true" className="size-4" />
         {currentLabel}
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent title={t('title')}>
@@ -56,11 +56,7 @@ export function SortSheet({
                 >
                   {t(SORT_LABEL_KEY[sort])}
                   {isSelected && (
-                    <Check
-                      aria-hidden="true"
-                      className="size-5"
-                      strokeWidth={2}
-                    />
+                    <Check aria-hidden="true" className="size-5" />
                   )}
                 </button>
               </li>

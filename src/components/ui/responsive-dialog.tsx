@@ -3,17 +3,11 @@
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Dialog } from 'radix-ui';
-import {
-  type ComponentProps,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ComponentProps, type ReactNode, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { holdDialogHistory, syncDialogHistory } from './dialog-history';
+import { useDialogHistory } from './dialog-history';
 
 /** Radix Dialog에 뒤로 가기를 잇는다. 열려 있는 동안 뒤로 가기는 화면을 떠나지 않고 이 대화상자만 닫는다. */
 export function ResponsiveDialog({
@@ -28,17 +22,7 @@ export function ResponsiveDialog({
     setIsInnerOpen(next);
     onOpenChange?.(next);
   };
-  const changeRef = useRef(change);
-  useEffect(() => {
-    changeRef.current = change;
-  });
-  useEffect(() => {
-    if (!isOpen) {
-      syncDialogHistory();
-      return;
-    }
-    return holdDialogHistory(() => changeRef.current(false));
-  }, [isOpen]);
+  useDialogHistory(isOpen, () => change(false));
   return <Dialog.Root open={isOpen} onOpenChange={change} {...props} />;
 }
 export const ResponsiveDialogTrigger = Dialog.Trigger;
@@ -115,7 +99,7 @@ export function ResponsiveDialogContent({
             aria-label={t('close')}
             className="flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface active:bg-surface-strong"
           >
-            <X aria-hidden="true" className="size-6" strokeWidth={2} />
+            <X aria-hidden="true" className="size-6" />
           </Dialog.Close>
         </div>
         {description && (

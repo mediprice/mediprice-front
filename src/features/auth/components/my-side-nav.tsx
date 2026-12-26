@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useMyMenuItems } from './use-my-menu-items';
 
 const itemClass =
-  'flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-label [&_svg]:size-4.5 [&_svg]:shrink-0';
+  'flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-label [&_svg]:size-5 [&_svg]:shrink-0';
 
 /** 데스크톱(lg 이상) 내 정보 화면의 옆 메뉴. 마이 홈은 하위 화면에서 함께 활성화되지 않게 경로가 같을 때만 현재 항목이다. */
 export function MySideNav() {

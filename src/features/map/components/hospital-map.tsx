@@ -90,11 +90,7 @@ export function HospitalMap({
         role="status"
         className="flex size-full flex-col items-center justify-center gap-2 bg-surface px-6 text-center"
       >
-        <MapPinOff
-          aria-hidden="true"
-          className="size-7 text-text-tertiary"
-          strokeWidth={1.75}
-        />
+        <MapPinOff aria-hidden="true" className="size-7 text-text-tertiary" />
         <p className="text-subheading">{t('unavailableTitle')}</p>
         <p className="text-body-sm text-text-secondary">
           {t('unavailableDescription')}
@@ -132,7 +128,7 @@ export function HospitalMap({
               }
               className="flex size-11 items-center justify-center text-text-primary hover:bg-surface active:bg-surface-strong"
             >
-              <Plus aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              <Plus aria-hidden="true" className="size-5" />
             </button>
             <span aria-hidden="true" className="h-px bg-hairline" />
             <button
@@ -143,7 +139,7 @@ export function HospitalMap({
               }
               className="flex size-11 items-center justify-center text-text-primary hover:bg-surface active:bg-surface-strong"
             >
-              <Minus aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              <Minus aria-hidden="true" className="size-5" />
             </button>
           </div>
         </div>

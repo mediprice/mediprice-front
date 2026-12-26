@@ -53,11 +53,7 @@ export function ItemGroupList({
                   </span>
                 )}
                 {heading.major && heading.minor && (
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-3.5"
-                    strokeWidth={1.5}
-                  />
+                  <ChevronRight aria-hidden="true" className="size-4" />
                 )}
                 {heading.minor && <span>{heading.minor.name}</span>}
               </Heading>

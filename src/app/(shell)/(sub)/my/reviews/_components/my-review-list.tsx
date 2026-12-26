@@ -77,7 +77,6 @@ export function MyReviewList() {
           icon={<MessageSquareText />}
           title={t('emptyTitle')}
           description={t('emptyDescription')}
-          className="py-16"
           action={
             <Button asChild variant="tint" size="md">
               <Link href="/">{t('browse')}</Link>

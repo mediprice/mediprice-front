@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { PageTitle } from '@/components/ui/page-title';
 import { consentMutations, consentQueries } from '@/features/auth/queries';
 import {
   checkAllConsents,
@@ -91,9 +92,9 @@ export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-2">
-        <h1 id="consent-title" className="text-title">
+        <PageTitle id="consent-title">
           {isReconsent(status.data) ? t('reconsentTitle') : t('title')}
-        </h1>
+        </PageTitle>
         <p className="text-body text-text-secondary">
           {isReconsent(status.data)
             ? t('reconsentDescription')

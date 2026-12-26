@@ -130,11 +130,7 @@ export function PriceRow({
               )}
               {isLowest && (
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-positive-tint py-0.5 pr-2 pl-1.5 text-caption-bold text-positive">
-                  <ArrowDown
-                    aria-hidden="true"
-                    className="size-3"
-                    strokeWidth={2}
-                  />
+                  <ArrowDown aria-hidden="true" className="size-4" />
                   {t('lowest')}
                 </span>
               )}

@@ -77,7 +77,7 @@ export function ResultItemCard({
   if (scope.near) {
     const average = summary.data?.avgPrice;
     return (
-      <article className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-5">
+      <article className="flex flex-col gap-4 py-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
           <div className="flex min-w-0 flex-col gap-1">{heading}</div>
           <div className="flex shrink-0 flex-col gap-0.5 md:items-end md:text-right">
@@ -114,7 +114,7 @@ export function ResultItemCard({
   }
 
   return (
-    <article className="flex flex-col gap-3 rounded-xl bg-bg p-4 shadow-card lg:p-5 xl:flex-row xl:items-end xl:gap-6">
+    <article className="flex flex-col gap-3 py-5 xl:flex-row xl:items-end xl:gap-6">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {heading}
         <div className="mt-2 flex flex-col gap-0.5">

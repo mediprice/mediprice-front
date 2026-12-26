@@ -83,11 +83,7 @@ export function ClaimPanel<T extends string>({
           role="status"
           className="flex items-start gap-2 rounded-xl bg-warning-tint px-4 py-3 text-warning"
         >
-          <Info
-            aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0"
-            strokeWidth={1.75}
-          />
+          <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           <div className="flex flex-col gap-1">
             <p className="text-label-bold">{t('closedTitle')}</p>
             <p className="text-body-sm">{t('closedDescription')}</p>

@@ -23,11 +23,7 @@ function PendingReportsCard() {
   return (
     <article className="flex flex-col gap-3 rounded-xl bg-bg p-5 shadow-card">
       <div className="flex items-center gap-2">
-        <Flag
-          aria-hidden="true"
-          className="size-5 text-text-secondary"
-          strokeWidth={1.75}
-        />
+        <Flag aria-hidden="true" className="size-5 text-text-secondary" />
         <h3 className="text-subheading">{t('reportsTitle')}</h3>
       </div>
       {count.isPending ? (
@@ -40,7 +36,7 @@ function PendingReportsCard() {
           </p>
         </div>
       ) : (
-        <p className="text-title tabular-nums">
+        <p className="text-heading tabular-nums">
           {count.data > 0
             ? t('pendingCount', { count: count.data })
             : t('pendingNone')}
@@ -70,11 +66,7 @@ function PendingClaimsCard() {
   return (
     <article className="flex flex-col gap-3 rounded-xl bg-bg p-5 shadow-card">
       <div className="flex items-center gap-2">
-        <Scale
-          aria-hidden="true"
-          className="size-5 text-text-secondary"
-          strokeWidth={1.75}
-        />
+        <Scale aria-hidden="true" className="size-5 text-text-secondary" />
         <h3 className="text-subheading">{t('claimsTitle')}</h3>
       </div>
       {pending.isPending || overdue.isPending ? (
@@ -87,10 +79,10 @@ function PendingClaimsCard() {
           </p>
         </div>
       ) : total === 0 ? (
-        <p className="text-title">{t('claimsNone')}</p>
+        <p className="text-heading">{t('claimsNone')}</p>
       ) : (
         <div className="flex flex-col gap-0.5">
-          <p className="text-title tabular-nums">
+          <p className="text-heading tabular-nums">
             {t('claimsPending', { count: total })}
           </p>
           {(overdue.data ?? 0) > 0 && (
@@ -129,7 +121,7 @@ export function AdminOverview() {
         aria-labelledby={QUEUES_HEADING_ID}
         className="flex flex-col gap-3"
       >
-        <h2 id={QUEUES_HEADING_ID} className="text-section">
+        <h2 id={QUEUES_HEADING_ID} className="text-heading">
           {t('queues')}
         </h2>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

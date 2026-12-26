@@ -6,6 +6,7 @@ import {
   type UseFormRegister,
 } from 'react-hook-form';
 
+import { FIELD_CLASS } from '@/components/ui/field';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { MY_SECTION_BAND } from '@/features/auth/components/my-sub-page-header';
 import {
@@ -36,7 +37,7 @@ export function BasicInfoFields({
       aria-labelledby={`${id}-basic`}
       className={cn('flex flex-col gap-4', MY_SECTION_BAND)}
     >
-      <h2 id={`${id}-basic`} className="text-subheading">
+      <h2 id={`${id}-basic`} className="text-heading">
         {t('basicTitle')}
       </h2>
       <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
@@ -52,7 +53,7 @@ export function BasicInfoFields({
             maxLength={4}
             aria-invalid={birthYearError ? true : undefined}
             aria-describedby={`${id}-birthYear-hint${birthYearError ? ` ${id}-birthYear-error` : ''}`}
-            className="h-12 w-full rounded-lg border border-border-strong bg-bg px-4 text-field tabular-nums aria-invalid:border-danger lg:w-40"
+            className={cn(FIELD_CLASS, 'h-12 tabular-nums lg:w-40')}
             {...register('birthYear')}
           />
           <p

@@ -66,7 +66,6 @@ export function HomeSearchForm() {
             <Search
               aria-hidden="true"
               className="size-5 shrink-0 text-text-tertiary"
-              strokeWidth={1.75}
             />
             <input
               name="q"

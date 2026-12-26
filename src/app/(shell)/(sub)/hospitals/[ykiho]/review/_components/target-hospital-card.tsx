@@ -60,11 +60,7 @@ export function TargetHospitalCard({
         {meta && <p className="text-caption text-text-secondary">{meta}</p>}
       </div>
       <p className="flex max-w-[40%] shrink-0 flex-col items-center gap-1 text-center text-caption break-keep text-text-secondary lg:max-w-full lg:flex-row lg:rounded-full lg:border lg:border-border lg:bg-bg lg:px-3.5 lg:py-1.5 lg:text-body-sm">
-        <Lock
-          aria-hidden="true"
-          className="size-4 shrink-0 lg:hidden"
-          strokeWidth={1.75}
-        />
+        <Lock aria-hidden="true" className="size-4 shrink-0 lg:hidden" />
         {t('locked')}
       </p>
     </section>

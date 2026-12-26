@@ -34,7 +34,6 @@ export function SectionError({
         <CircleAlert
           aria-hidden="true"
           className="mt-0.5 size-4 shrink-0 text-danger"
-          strokeWidth={1.75}
         />
         {t(errorMessageKey(error))}
       </p>

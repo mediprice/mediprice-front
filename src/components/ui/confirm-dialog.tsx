@@ -6,6 +6,7 @@ import { type ComponentProps, type ReactNode, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 import { Button } from './button';
+import { useDialogHistory } from './dialog-history';
 
 type ButtonVariant = ComponentProps<typeof Button>['variant'];
 
@@ -47,13 +48,12 @@ export function ConfirmDialog({
 }) {
   /** Trigger 없이 여닫으므로 Radix가 포커스를 돌려줄 곳을 모른다. 열 때의 포커스를 기억했다가 돌려준다. */
   const openerRef = useRef<HTMLElement | null>(null);
+  const change = (next: boolean) => {
+    if (!isPending) onOpenChange(next);
+  };
+  useDialogHistory(open, () => change(false));
   return (
-    <AlertDialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        if (!isPending) onOpenChange(next);
-      }}
-    >
+    <AlertDialog.Root open={open} onOpenChange={change}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-(--z-overlay) bg-overlay duration-200 ease-standard data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <AlertDialog.Content

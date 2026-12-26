@@ -6,6 +6,8 @@ import { HospitalIdentity } from '@/features/hospitals/components/hospital-ident
 import { formatLocation } from '@/features/regions/format-location';
 import type { components } from '@/lib/api/schema';
 
+import { KeepNamePrefix } from './keep-phrase';
+
 type HospitalSummary = components['schemas']['HospitalSummaryResponse'];
 
 /**
@@ -21,13 +23,13 @@ export function HospitalCard({ hospital }: { hospital: HospitalSummary }) {
       <HospitalIdentity
         as="h2"
         className="flex-1"
-        nameClassName="text-body font-semibold break-keep"
+        nameClassName="text-body font-semibold wrap-anywhere break-keep"
         name={
           <Link
             href={`/hospitals/${encodeURIComponent(hospital.ykiho)}`}
             className="rounded-sm after:absolute after:inset-0 after:rounded-xl"
           >
-            {hospital.name}
+            <KeepNamePrefix name={hospital.name} />
           </Link>
         }
         meta={meta || undefined}
@@ -50,7 +52,6 @@ export function HospitalCard({ hospital }: { hospital: HospitalSummary }) {
       <ChevronRight
         aria-hidden="true"
         className="size-5 shrink-0 text-text-tertiary"
-        strokeWidth={1.75}
       />
     </article>
   );

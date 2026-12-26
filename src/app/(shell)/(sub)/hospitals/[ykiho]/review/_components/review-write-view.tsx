@@ -15,6 +15,7 @@ import {
 import { PageContainer } from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
 import { Button } from '@/components/ui/button';
+import { PageTitle } from '@/components/ui/page-title';
 import { LoginRequired } from '@/features/auth/components/login-required';
 import { MyPageHeader } from '@/features/auth/components/my-page-header';
 import { MySideNav } from '@/features/auth/components/my-side-nav';
@@ -78,14 +79,14 @@ export function ReviewWriteView({
             <BreadcrumbCurrent>{title}</BreadcrumbCurrent>
           </Breadcrumb>
         )}
-        <h1 className="text-title">{title}</h1>
+        <PageTitle>{title}</PageTitle>
       </MyPageHeader>
       <h1 className="sr-only lg:hidden">{title}</h1>
       <PageContainer
         className={
           isMyContext
-            ? 'pt-4 pb-section lg:grid lg:grid-cols-[14rem_1fr] lg:items-start lg:gap-8 lg:pt-0'
-            : 'pt-4 pb-section lg:pt-0 [&>*]:lg:max-w-3xl'
+            ? 'pt-4 pb-section lg:grid lg:grid-cols-[14rem_minmax(0,42rem)] lg:items-start lg:gap-8 lg:pt-0'
+            : 'pt-4 pb-section lg:pt-0 [&>*]:lg:max-w-2xl'
         }
       >
         {isMyContext && <MySideNav />}
@@ -93,9 +94,7 @@ export function ReviewWriteView({
           /** 로그인 전에도 어느 병원의 후기인지와 돌아갈 길을 보여 준다. */
           <div className="flex flex-col gap-6">
             <TargetHospitalCard ykiho={ykiho} />
-            <div className="rounded-xl bg-surface">
-              <LoginRequired reason="review">{null}</LoginRequired>
-            </div>
+            <LoginRequired reason="review">{null}</LoginRequired>
             <Button asChild variant="ghost" size="md" className="w-fit">
               <Link href={backHref}>
                 <ChevronLeft aria-hidden="true" />

@@ -59,7 +59,7 @@ export function NearbyHead({
     <div className={cn('flex flex-col gap-2 px-page pb-3', className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="map-tab-list-title" className="text-subheading break-keep">
+          <h2 id="map-tab-list-title" className="text-heading break-keep">
             {isError
               ? t('error')
               : isLoading
@@ -251,7 +251,6 @@ function NearbyRow({
       <ChevronRight
         aria-hidden="true"
         className="size-5 shrink-0 text-text-tertiary"
-        strokeWidth={1.75}
       />
     </button>
   );

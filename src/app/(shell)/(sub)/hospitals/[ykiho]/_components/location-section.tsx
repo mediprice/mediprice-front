@@ -35,7 +35,7 @@ export function LocationSection({ hospital }: { hospital: Hospital }) {
           aria-hidden="true"
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-float max-[22rem]:hidden"
         >
-          <MapPin className="size-5" strokeWidth={1.75} />
+          <MapPin className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1 pt-0.5">
           <p className="text-body wrap-break-word text-text-primary">

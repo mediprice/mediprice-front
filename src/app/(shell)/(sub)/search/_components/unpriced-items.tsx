@@ -41,7 +41,6 @@ export function UnpricedItems({
         <ChevronDown
           aria-hidden="true"
           className="size-5 shrink-0 text-text-tertiary transition-transform group-open:rotate-180"
-          strokeWidth={1.75}
         />
       </summary>
       <p className="px-4 text-body-sm text-text-tertiary lg:px-6">

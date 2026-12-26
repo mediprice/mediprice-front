@@ -48,16 +48,15 @@ export function WithdrawDialog({
     >
       <CenteredDialogContent title={t('title')}>
         <div className="flex flex-col gap-4">
-          <div className="rounded-lg bg-warning-tint p-4">
+          <div className="border-y border-hairline py-4 text-pretty break-keep">
             <p className="flex items-center gap-2 text-label-bold text-text-primary">
               <TriangleAlert
                 aria-hidden="true"
                 className="size-5 shrink-0 text-warning"
-                strokeWidth={1.75}
               />
               {t('deletedTitle')}
             </p>
-            <ul className="mt-2 flex list-disc flex-col gap-1 pl-12 text-body-sm text-text-secondary">
+            <ul className="mt-2 flex list-disc flex-col gap-1 pl-11 text-body-sm text-text-secondary">
               {DELETED_ITEMS.map((item) => (
                 <li key={item}>{t(`items.${item}`)}</li>
               ))}
@@ -69,7 +68,9 @@ export function WithdrawDialog({
               {t('locationRecords')}
             </p>
           </div>
-          <p className="text-body-sm text-text-secondary">{t('note')}</p>
+          <p className="text-body-sm text-pretty break-keep text-text-secondary">
+            {t('note')}
+          </p>
           {withdraw.isError && (
             <p role="alert" className="text-body-sm text-danger">
               {tErrors(errorMessageKey(withdraw.error))}

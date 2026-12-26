@@ -29,7 +29,7 @@ export function ConsentField({
       <div className="flex flex-col gap-1">
         <h2
           id={`${id}-title`}
-          className="flex flex-wrap items-center gap-2 text-subheading"
+          className="flex flex-wrap items-center gap-2 text-heading"
         >
           {t('consent.title')}
           <Tag tone="outline">{t('consent.optional')}</Tag>
@@ -70,11 +70,7 @@ export function ConsentField({
         className="inline-flex min-h-11 w-fit items-center gap-1 text-body-sm text-primary-text underline underline-offset-4 hover:decoration-2"
       >
         {t('consent.policyLink')}
-        <ExternalLink
-          aria-hidden="true"
-          className="size-4 shrink-0"
-          strokeWidth={1.75}
-        />
+        <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
         <span className="sr-only">{t('consent.newTab')}</span>
       </a>
       <div className="flex items-start gap-3">

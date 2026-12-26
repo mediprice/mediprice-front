@@ -15,6 +15,7 @@ export function MapOverlayBar({
   variant,
   item,
   itemName,
+  isItemPending = false,
   field,
   onFieldChange,
   onClearItem,
@@ -23,6 +24,8 @@ export function MapOverlayBar({
   variant: 'floating' | 'panel';
   item: string | null;
   itemName: string | null;
+  /** 항목 이름을 받는 중이면 자리표시 문구 대신 빈 줄을 보인다. */
+  isItemPending?: boolean;
   field: HomeCategoryId | null;
   onFieldChange: (field: HomeCategoryId | null) => void;
   onClearItem: () => void;
@@ -53,17 +56,23 @@ export function MapOverlayBar({
           isFloating ? 'bg-bg shadow-float' : 'border border-border bg-bg',
         )}
       >
-        <Search
-          aria-hidden="true"
-          className="size-5 shrink-0"
-          strokeWidth={1.75}
-        />
+        <Search aria-hidden="true" className="size-5 shrink-0" />
         {t('searchPlaceholder')}
       </Link>
       {item ? (
         <div className="flex">
           <span className={cn(pill, on, 'pr-1')}>
-            {itemName ?? t('itemFallback')}
+            {isItemPending ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-16 animate-pulse rounded-full bg-current opacity-30"
+                />
+                <span className="sr-only">{t('itemFallback')}</span>
+              </>
+            ) : (
+              (itemName ?? t('itemFallback'))
+            )}
             <button
               type="button"
               onClick={onClearItem}
@@ -75,7 +84,7 @@ export function MapOverlayBar({
                 isFloating ? 'hover:bg-bg/15' : 'hover:bg-primary-tint-pressed',
               )}
             >
-              <X aria-hidden="true" className="size-4" strokeWidth={2} />
+              <X aria-hidden="true" className="size-4" />
             </button>
           </span>
         </div>

@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
+import { PageTitle } from '@/components/ui/page-title';
 import { parseLegalDate } from '@/features/legal/legal-date';
 
 import { FloatingToc } from './floating-toc';
@@ -45,10 +46,10 @@ export function LegalDocument({
       <LegalToc entries={toc} variant="sidebar" />
       <article aria-labelledby="legal-title" className="max-w-4xl min-w-0">
         <header className="max-w-prose">
-          <h1 id="legal-title" className="text-display text-text-primary">
+          <PageTitle inBar id="legal-title">
             {t(`${name}.title`)}
-          </h1>
-          <p className="mt-3 text-body text-text-primary">{intro}</p>
+          </PageTitle>
+          <p className="text-body text-text-primary lg:mt-3">{intro}</p>
           <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <dt className="text-label text-text-secondary">
@@ -83,7 +84,7 @@ export function LegalDocument({
           aria-labelledby="legal-related"
           className="mt-12 max-w-prose rounded-xl bg-surface p-4 sm:p-5"
         >
-          <h2 id="legal-related" className="text-subheading text-text-primary">
+          <h2 id="legal-related" className="text-heading text-text-primary">
             {t('document.related')}
           </h2>
           <ul className="mt-2 divide-y divide-border">
@@ -97,7 +98,6 @@ export function LegalDocument({
                   <ChevronRight
                     aria-hidden="true"
                     className="size-5 shrink-0 text-text-tertiary"
-                    strokeWidth={1.75}
                   />
                 </Link>
               </li>

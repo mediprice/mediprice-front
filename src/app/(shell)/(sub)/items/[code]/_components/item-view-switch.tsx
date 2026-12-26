@@ -96,7 +96,6 @@ export function ItemViewSwitch({
                   'size-5 shrink-0',
                   isDenied ? 'text-text-tertiary' : 'text-primary-text',
                 )}
-                strokeWidth={1.75}
               />
               <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
                 <span
@@ -124,7 +123,6 @@ export function ItemViewSwitch({
                   <ChevronRight
                     aria-hidden="true"
                     className="size-5 shrink-0 text-text-tertiary"
-                    strokeWidth={1.75}
                   />
                 )
               )}

@@ -33,7 +33,7 @@ export function Select({
   onValueChange?: (value: string) => void;
   options: readonly SelectOption[];
   disabled?: boolean;
-  /** field: 테두리 있는 칸, bare: 검색 띠 안처럼 테두리 없이. */
+  /** field: 입력과 같은 회색 칸(FIELD_CLASS와 같은 모양), bare: 검색 띠 안처럼 테두리 없이. */
   variant?: 'field' | 'bare';
   className?: string;
   'aria-label'?: string;
@@ -57,19 +57,23 @@ export function Select({
         className={cn(
           'flex min-h-12 w-full min-w-0 items-center justify-between gap-2 text-left text-field text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring data-disabled:text-text-disabled data-placeholder:text-text-tertiary',
           variant === 'field'
-            ? 'rounded-2xl border border-border bg-bg px-4 hover:border-border-strong data-disabled:bg-surface data-[state=open]:border-primary'
+            ? 'rounded-lg border border-transparent bg-surface px-4 hover:bg-surface-strong data-[state=open]:border-primary'
             : 'rounded-lg bg-transparent px-0',
           className,
         )}
       >
         <span className="min-w-0 truncate">
-          <RadixSelect.Value />
+          {/** 값을 부모가 쥐고 있으면 이름을 바로 그려, 스크립트가 붙기 전에도 칸이 비어 보이지 않게 한다. */}
+          <RadixSelect.Value>
+            {value === undefined
+              ? undefined
+              : options.find((option) => option.value === value)?.label}
+          </RadixSelect.Value>
         </span>
         <RadixSelect.Icon asChild>
           <ChevronDown
             aria-hidden="true"
             className="size-5 shrink-0 text-text-tertiary"
-            strokeWidth={1.75}
           />
         </RadixSelect.Icon>
       </RadixSelect.Trigger>
@@ -88,7 +92,7 @@ export function Select({
               >
                 <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator className="absolute right-3">
-                  <Check aria-hidden="true" className="size-4.5" />
+                  <Check aria-hidden="true" className="size-5" />
                 </RadixSelect.ItemIndicator>
               </RadixSelect.Item>
             ))}

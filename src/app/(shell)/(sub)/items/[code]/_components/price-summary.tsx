@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { RollingNumber } from '@/components/ui/rolling-number';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { PriceFilters } from '@/features/npay/price-filters';
-import { errorMessageKey } from '@/lib/api/error-message';
 import { cn } from '@/lib/utils';
 
 import { useFilterLabels } from './use-filter-labels';
@@ -26,10 +25,9 @@ export function PriceSummary({
 }) {
   const t = useTranslations('items.summary');
   const tPrice = useTranslations('common.price');
-  const tErrors = useTranslations('errors');
   const { scope } = useFilterLabels(filters);
   const { summary, band, bandSummary } = useComparableSummary(code, filters);
-  const { data, isPending, isError, error } = summary;
+  const { data, isPending, isError } = summary;
   /** 평균은 전체 가격 기준(범위를 정하는 기준)이고, 범위·병원 수는 목록과 같은 "평균과 비슷한 가격" 기준이다. */
   const spread = band ? bandSummary.data : data;
   const isSpreadPending = isPending || (band !== null && bandSummary.isPending);
@@ -46,18 +44,14 @@ export function PriceSummary({
           {t('scope', { scope })}
         </p>
         {isPending ? (
-          <Skeleton className="h-7.5 w-40 max-w-full lg:h-9.5" />
+          <Skeleton className="h-8 w-40 max-w-full" />
         ) : isError ? (
-          /** 다시 시도는 아래 목록 쪽 하나로 모은다(같은 원인으로 버튼이 두 개 생기지 않게). */
-          <p className="text-body-sm text-text-secondary">
-            {tErrors(errorMessageKey(error))}
-          </p>
+          /** 원인과 다시 시도는 아래 목록 쪽 하나로 모은다(같은 문장·버튼이 두 번 나오지 않게). */
+          <p className="text-body-sm text-text-secondary">{t('failed')}</p>
         ) : data.avgPrice == null ? (
-          <p className="text-price-lg text-text-tertiary lg:text-price-xl">
-            {tPrice('none')}
-          </p>
+          <p className="text-price-lg text-text-tertiary">{tPrice('none')}</p>
         ) : (
-          <p className="max-w-full text-price-lg lg:text-price-xl">
+          <p className="max-w-full text-price-lg">
             {/** 아주 큰 글자의 좁은 화면에서만 숫자가 줄을 넘겨 가로 스크롤이 생기지 않게 한다. */}
             <RollingNumber
               value={data.avgPrice}

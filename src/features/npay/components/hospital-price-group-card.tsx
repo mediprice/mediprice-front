@@ -25,7 +25,8 @@ import { AverageTag } from './average-tag';
  * 항목별 가격 목록의 병원 한 줄. 대표 세부 항목(정렬 기준 쪽 끝)의 가격을 쓰고 그 이름("도수치료F 기준")을 3줄째에 둬서,
  * 꼬리표와 가격이 같은 세부 항목을 말하게 한다. 링크도 그 세부 항목을 병원 화면에 넘긴다(hrefFor).
  * 줄 전체는 병원 이름 링크가 덮고, 펼치기·관심·비교함 버튼과 펼친 목록만 그 위(relative z-10)에 올린다.
- * 모바일은 3줄(이름|가격, 종별·지역|꼬리표, 기준·세부|관심·비교), xl부터는 한 줄 격자다.
+ * 모바일은 3줄(이름|가격, 종별·지역|평균 대비, 기준·세부|관심·비교), xl부터는 이름·메타 | 가격·평균 대비 | 관심·비교 격자다.
+ * 비교 버튼은 "비교"와 "비교 중"의 폭이 같아야 담을 때 옆 열이 밀리지 않는다.
  */
 export function HospitalPriceGroupCard<T extends string>({
   group,
@@ -58,7 +59,7 @@ export function HospitalPriceGroupCard<T extends string>({
   const hasVariants = group.variants.length > 1;
 
   return (
-    <article className="relative -mx-2 flex flex-wrap items-center gap-x-3 rounded-xl px-2 pt-3.5 pb-2 hover:bg-surface has-[a:active]:bg-surface xl:grid xl:grid-cols-[minmax(0,1fr)_auto_8.5rem_auto] xl:gap-x-6 xl:py-3">
+    <article className="relative -mx-2 flex flex-wrap items-center gap-x-3 rounded-xl px-2 pt-3.5 pb-2 hover:bg-surface has-[a:active]:bg-surface xl:grid xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:gap-x-6 xl:py-3">
       <h3 className="order-1 min-w-[min(100%,7rem)] flex-1 basis-0 self-start text-body font-semibold wrap-break-word break-keep xl:col-start-1 xl:row-start-1">
         <Link
           href={hrefFor(variant)}
@@ -67,7 +68,7 @@ export function HospitalPriceGroupCard<T extends string>({
           {group.hospitalName}
         </Link>
       </h3>
-      <p className="order-2 ml-auto self-start text-price-md xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-center xl:text-right">
+      <p className="order-2 ml-auto self-start text-price-md xl:col-start-2 xl:row-start-1 xl:text-right">
         {tPrice('won', { amount: variant.price })}
       </p>
       <span aria-hidden="true" className="order-2 basis-full xl:hidden" />
@@ -106,10 +107,9 @@ export function HospitalPriceGroupCard<T extends string>({
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
-                  'size-3.5 transition-transform duration-150 ease-standard',
+                  'size-4 transition-transform duration-150 ease-standard',
                   isExpanded && 'rotate-180',
                 )}
-                strokeWidth={1.75}
               />
             </button>
           )}
@@ -120,13 +120,13 @@ export function HospitalPriceGroupCard<T extends string>({
         <AverageTag
           price={variant.price}
           average={summary.avgPrice}
-          className="order-4 ml-auto xl:col-start-2 xl:row-span-2 xl:row-start-1"
+          className="order-4 ml-auto xl:col-start-2 xl:row-start-2"
         />
       )}
       <span aria-hidden="true" className="order-4 basis-full xl:hidden" />
 
       {/** 버튼 사이 틈을 눌러도 줄 링크로 넘어가지 않게 묶음째 링크 위에 올린다. */}
-      <div className="relative z-10 order-6 ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 xl:col-start-4 xl:row-span-2 xl:row-start-1">
+      <div className="relative z-10 order-6 ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 xl:col-start-3 xl:row-span-2 xl:row-start-1">
         <FavoriteButton
           ykiho={group.ykiho}
           hospital={{
@@ -142,7 +142,7 @@ export function HospitalPriceGroupCard<T extends string>({
           ykiho={group.ykiho}
           name={group.hospitalName}
           itemCode={itemCode}
-          className="min-h-8 gap-1 px-2.5 py-1 text-caption-bold [&_svg]:size-4"
+          className="min-h-8 min-w-[5.25rem] gap-1 px-2.5 py-1 text-caption-bold [&_svg]:size-4"
         />
       </div>
 

@@ -52,7 +52,6 @@ export function PriceTrend({
           aria-hidden="true"
           data-expanded={isExpanded}
           className="size-5 shrink-0 text-text-secondary transition-transform duration-150 ease-standard data-[expanded=true]:rotate-180"
-          strokeWidth={1.75}
         />
       </button>
       <div id={panelId} hidden={!isExpanded}>

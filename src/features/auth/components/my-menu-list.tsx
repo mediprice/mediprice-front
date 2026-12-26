@@ -7,12 +7,12 @@ import { cn } from '@/lib/utils';
 
 import { type MyMenuItem, useMyMenuItems } from './use-my-menu-items';
 
-/** 모든 폭에서 한 줄 목록이다. 데스크톱은 줄이 너무 길어지지 않게 폭을 좁힌다. */
+/** 모든 폭에서 한 줄 목록이다. 폭은 감싼 본문(MySubPageBody)이 정한다. */
 export function MyMenuList() {
   const t = useTranslations('mypage.menu');
   const items = useMyMenuItems().filter((item) => item.key !== 'home');
   return (
-    <ul className="flex flex-col divide-y divide-hairline lg:max-w-160">
+    <ul className="flex flex-col divide-y divide-hairline">
       {items.map((item) => (
         <li key={item.key}>
           {item.href ? (
@@ -24,7 +24,6 @@ export function MyMenuList() {
               <ChevronRight
                 aria-hidden="true"
                 className="size-5 shrink-0 text-text-tertiary"
-                strokeWidth={1.75}
               />
             </Link>
           ) : (

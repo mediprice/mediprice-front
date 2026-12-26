@@ -92,7 +92,6 @@ export function LiveFeeCheck({
               <CircleAlert
                 aria-hidden="true"
                 className="size-4 shrink-0 text-danger"
-                strokeWidth={1.75}
               />
               {t('failure.title')}
             </p>

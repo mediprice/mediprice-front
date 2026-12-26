@@ -122,7 +122,6 @@ export function PriceList({
           <Search
             aria-hidden="true"
             className="size-5 shrink-0 text-text-tertiary"
-            strokeWidth={1.75}
           />
           <input
             type="search"
@@ -224,11 +223,7 @@ export function PriceList({
       )}
 
       <p className="flex items-start gap-1.5 text-caption text-text-secondary">
-        <Info
-          aria-hidden="true"
-          className="mt-0.5 size-3.5 shrink-0"
-          strokeWidth={1.5}
-        />
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {t('source')}
       </p>
     </section>
@@ -271,11 +266,7 @@ function PriceRowButton({
           )}
         >
           {isSelected && (
-            <Check
-              aria-hidden="true"
-              className="size-4 shrink-0"
-              strokeWidth={2}
-            />
+            <Check aria-hidden="true" className="size-4 shrink-0" />
           )}
           <span className="min-w-0">
             <VariantName name={name} />
@@ -290,7 +281,7 @@ function PriceRowButton({
             )}
             {row.startDate &&
               t('appliedOn', {
-                date: format.dateTime(new Date(row.startDate), 'dateShort'),
+                date: format.dateTime(new Date(row.startDate), 'date'),
               })}
           </span>
           <PriceRange
@@ -303,7 +294,6 @@ function PriceRowButton({
       <ChevronRight
         aria-hidden="true"
         className="size-5 shrink-0 text-text-tertiary"
-        strokeWidth={1.75}
       />
     </button>
   );

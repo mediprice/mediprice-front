@@ -51,7 +51,6 @@ export function HistoryList() {
     return (
       <EmptyState
         icon={<Clock />}
-        className="rounded-xl bg-bg"
         title={t('errorTitle')}
         description={tErrors(errorMessageKey(histories.error))}
         action={
@@ -107,7 +106,6 @@ export function HistoryList() {
       {entries.length === 0 ? (
         <EmptyState
           icon={<Clock />}
-          className="rounded-xl bg-bg"
           title={t('emptyTitle')}
           description={t('emptyDescription')}
           action={

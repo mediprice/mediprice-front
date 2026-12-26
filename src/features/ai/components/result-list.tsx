@@ -74,24 +74,23 @@ export function ResultList({
           />
         </div>
       )}
-      <ul className="flex flex-col gap-3" aria-busy={pendingCount > 0}>
+      <ul
+        className="flex flex-col divide-y divide-hairline border-y border-hairline"
+        aria-busy={pendingCount > 0}
+      >
         {entries.map(({ item, detail }) => (
           <li key={item.code}>
             <ResultItemCard item={item} detail={detail} scope={scope} />
           </li>
         ))}
         {Array.from({ length: pendingCount }, (_, index) => (
-          <li key={`pending-${index}`}>
-            <Skeleton className="h-72 w-full rounded-xl xl:h-50" />
+          <li key={`pending-${index}`} className="py-5">
+            <Skeleton className="h-62 w-full rounded-xl xl:h-40" />
           </li>
         ))}
       </ul>
       <p className="flex gap-2 rounded-lg bg-surface-strong px-4 py-3 text-body-sm text-text-secondary">
-        <Info
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0"
-          strokeWidth={1.75}
-        />
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {t('notice')}
       </p>
       {actions && (

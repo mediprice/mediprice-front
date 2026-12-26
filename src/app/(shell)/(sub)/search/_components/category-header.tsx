@@ -8,6 +8,7 @@ import {
   BreadcrumbLink,
 } from '@/components/layout/breadcrumb';
 import { PageContainer } from '@/components/layout/page-container';
+import { PageTitle } from '@/components/ui/page-title';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { HomeCategoryId } from '@/features/npay/catalog';
 import { subHintKey } from '@/features/npay/sub-hints';
@@ -118,11 +119,7 @@ export function CategoryHeader({
               >
                 <KeepPhrase text={crumb.label} />
               </Link>
-              <ChevronRight
-                aria-hidden="true"
-                className="size-3.5"
-                strokeWidth={1.5}
-              />
+              <ChevronRight aria-hidden="true" className="size-4" />
             </li>
           ))}
           <li aria-current="page" className="flex min-h-11 items-center">
@@ -135,13 +132,13 @@ export function CategoryHeader({
         </ol>
       </nav>
 
-      <h1 className="flex min-h-8 items-center text-title lg:min-h-8.5">
+      <PageTitle className="flex min-h-8 items-center lg:min-h-10.5">
         {current ? (
           <KeepPhrase text={current.label} />
         ) : (
           <Skeleton className="h-7 w-40" />
         )}
-      </h1>
+      </PageTitle>
       <p className="min-h-5.75 text-body-sm text-text-secondary">
         {view ? (
           t('category.official', { names: view.scopeNames.join(', ') })

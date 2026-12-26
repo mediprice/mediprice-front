@@ -77,24 +77,14 @@
     system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic',
     sans-serif;
 
-  /* hero·display·title·price-lg·price-xl은 모바일 값이다. lg 이상 값은 아래 @media에서 바꾼다. */
-  --text-hero: 1.75rem;
-  --text-hero--line-height: 2.25rem;
-  --text-hero--letter-spacing: -0.02em;
-  --text-hero--font-weight: 700;
-  --text-display: 1.75rem;
-  --text-display--line-height: 2.25rem;
-  --text-display--letter-spacing: -0.015em;
-  --text-display--font-weight: 700;
+  /*
+   * 글자 단계(모바일 13·15·16·17·20·24px, lg 이상 14·16·17·20·24·32px).
+   * 화면 제목(h1)은 title, 구역 제목(h2)은 heading 하나만 쓴다. title만 lg 이상에서 아래 @media가 키운다.
+   */
   --text-title: 1.5rem;
   --text-title--line-height: 2rem;
-  --text-title--letter-spacing: -0.01em;
+  --text-title--letter-spacing: -0.015em;
   --text-title--font-weight: 700;
-  /* 페이지 안 섹션 제목. 모바일 20px(heading), lg 이상 26px(title). */
-  --text-section: 1.25rem;
-  --text-section--line-height: 1.75rem;
-  --text-section--letter-spacing: -0.005em;
-  --text-section--font-weight: 700;
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.75rem;
   --text-heading--letter-spacing: -0.005em;
@@ -132,14 +122,11 @@
   --text-price-md--line-height: 1.75rem;
   --text-price-md--letter-spacing: -0.005em;
   --text-price-md--font-weight: 700;
-  --text-price-lg: 1.375rem;
-  --text-price-lg--line-height: 1.875rem;
-  --text-price-lg--letter-spacing: -0.008em;
+  /* 화면의 대표 금액(항목 평균, 고른 항목 가격). 목록 줄의 금액은 price-md. */
+  --text-price-lg: 1.5rem;
+  --text-price-lg--line-height: 2rem;
+  --text-price-lg--letter-spacing: -0.01em;
   --text-price-lg--font-weight: 800;
-  --text-price-xl: 1.625rem;
-  --text-price-xl--line-height: 2.125rem;
-  --text-price-xl--letter-spacing: -0.01em;
-  --text-price-xl--font-weight: 800;
   /* 입력창 전용. 16px 미만이면 iOS Safari가 포커스할 때 화면을 확대한다. */
   --text-field: 1rem;
   --text-field--line-height: 1.5rem;
@@ -177,14 +164,8 @@
 
 @media (width >= 64rem) {
   :root {
-    --text-hero: 2.125rem;
-    --text-hero--line-height: 2.75rem;
-    --text-display: 2rem;
-    --text-display--line-height: 2.625rem;
-    --text-title: 1.625rem;
-    --text-title--line-height: 2.125rem;
-    --text-section: 1.625rem;
-    --text-section--line-height: 2.125rem;
+    --text-title: 2rem;
+    --text-title--line-height: 2.625rem;
     /* 데스크톱은 읽는 거리가 멀어 작은 글자를 한 단계 키운다(고령 사용자). */
     --text-caption: 0.875rem;
     --text-caption--line-height: 1.25rem;
@@ -198,10 +179,6 @@
     --text-label--line-height: 1.5rem;
     --text-label-bold: 1rem;
     --text-label-bold--line-height: 1.5rem;
-    --text-price-lg: 1.5rem;
-    --text-price-lg--line-height: 2rem;
-    --text-price-xl: 1.875rem;
-    --text-price-xl--line-height: 2.375rem;
     --spacing-section: 4rem;
   }
 }
@@ -284,9 +261,6 @@
   font-variant-numeric: tabular-nums;
 }
 @utility text-price-lg {
-  font-variant-numeric: tabular-nums;
-}
-@utility text-price-xl {
   font-variant-numeric: tabular-nums;
 }
 
@@ -399,6 +373,11 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+
+  /* 아이콘(lucide) 굵기는 여기 한 곳에서 정한다. 아이콘마다 strokeWidth를 주지 않는다. 크기는 size-4(글 옆)·size-5(기본)·size-6(내비)만 쓴다. */
+  .lucide {
+    stroke-width: 1.75;
   }
 
   :focus-visible {

@@ -23,18 +23,18 @@ export function AiSideRail({
   const t = useTranslations('ai');
   const isMember = sessionStatus === 'authenticated';
   return (
-    <aside className="hidden w-85 shrink-0 flex-col gap-4 lg:flex">
+    <aside className="hidden w-85 shrink-0 flex-col divide-y divide-hairline lg:flex">
       <SituationPanel placement="rail" />
-      <section className="flex min-h-47 flex-col gap-2 rounded-2xl bg-bg px-6 py-5.5 shadow-card">
+      <section className="flex min-h-47 flex-col gap-2 py-6">
         <h2 className="text-label-bold">{t('usage.cardTitle')}</h2>
         {sessionStatus === 'pending' ? (
           <>
-            <Skeleton className="h-8.5 w-32 bg-surface-strong" />
+            <Skeleton className="h-7 w-32 bg-surface-strong" />
             <Skeleton className="h-5 w-56 bg-surface-strong" />
           </>
         ) : (
           <>
-            <p className="text-title text-primary-text">
+            <p className="text-heading text-primary-text">
               {dailyRemaining !== null
                 ? t('usage.remainingToday', { count: dailyRemaining })
                 : t('usage.cardLimit', {
@@ -60,8 +60,8 @@ export function AiSideRail({
           </>
         )}
       </section>
-      <section className="flex flex-col gap-1 rounded-2xl bg-bg px-4 py-5 shadow-card">
-        <h2 className="px-2 text-subheading">{t('rail.title')}</h2>
+      <section className="flex flex-col gap-1 py-6">
+        <h2 className="text-subheading">{t('rail.title')}</h2>
         <RailLink
           href={{ pathname: '/search', query: { category: 'all' } }}
           title={t('rail.category')}
@@ -89,7 +89,7 @@ function RailLink({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150 ease-standard hover:bg-surface active:bg-surface"
+      className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150 ease-standard hover:bg-surface active:bg-surface"
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-label-bold">{title}</span>
@@ -98,7 +98,6 @@ function RailLink({
       <ChevronRight
         aria-hidden="true"
         className="size-5 shrink-0 text-text-tertiary"
-        strokeWidth={1.75}
       />
     </Link>
   );

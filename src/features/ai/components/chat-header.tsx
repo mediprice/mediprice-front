@@ -28,7 +28,7 @@ export function ChatHeader({
   return (
     <div className="@container py-2 px-page lg:px-8 lg:pt-7 lg:pb-0">
       <div className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1">
-        <h1 id={titleId} className="min-w-0 grow basis-32 text-section">
+        <h1 id={titleId} className="min-w-0 grow basis-32 text-title">
           {t('header.title')}
         </h1>
         {usage && (
@@ -40,11 +40,7 @@ export function ChatHeader({
             }
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary-tint py-1.5 pr-3 pl-2 text-caption-strong text-primary-text lg:hidden @max-xs:order-last"
           >
-            <Sparkles
-              aria-hidden="true"
-              className="size-4"
-              strokeWidth={1.75}
-            />
+            <Sparkles aria-hidden="true" className="size-4" />
             {usage}
           </p>
         )}

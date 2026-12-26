@@ -39,7 +39,7 @@ export function TopNav({
             aria-label={t('search')}
             className="flex size-11 items-center justify-center rounded-lg text-text-primary hover:bg-surface active:bg-surface-strong"
           >
-            <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <Search aria-hidden="true" className="size-5" />
           </Link>
           {actions}
         </div>

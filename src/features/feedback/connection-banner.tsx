@@ -35,7 +35,8 @@ export function ConnectionBanner() {
       if (event.defaultPrevented) return;
       if (event instanceof MouseEvent && !appLinkTarget(event)) return;
       event.preventDefault();
-      showToast(t('navBlocked'));
+      /** 끊김 알약이 이미 같은 말을 하고 있다. 알약이 숨는 시트·대화상자 안에서만 따로 알린다. */
+      if (document.querySelector('[role=dialog]')) showToast(t('navBlocked'));
     }
     /** 진행 막대·나가기 확인(document)보다 먼저 막으려고 window의 캡처 단계에서 듣는다. */
     window.addEventListener('click', block, true);

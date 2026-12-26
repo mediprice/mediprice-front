@@ -49,10 +49,10 @@ export function CategoryTile({
     <span
       aria-hidden="true"
       className={cn(
-        'flex shrink-0 items-center justify-center [&_svg]:[stroke-width:2]',
+        'flex shrink-0 items-center justify-center',
         size === 'lg'
           ? 'size-14 rounded-2xl [&_svg]:size-7'
-          : 'size-11 rounded-[0.875rem] [&_svg]:size-5.5',
+          : 'size-11 rounded-[0.875rem] [&_svg]:size-5',
         COLORS[kind],
         className,
       )}

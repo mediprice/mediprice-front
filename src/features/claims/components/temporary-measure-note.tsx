@@ -40,11 +40,7 @@ export function TemporaryMeasureNote({
       className="flex flex-col gap-2 rounded-xl bg-warning-tint px-4 py-3 outline-none max-[22rem]:px-3"
     >
       <p className="flex items-start gap-2 text-label-bold text-warning">
-        <Scale
-          aria-hidden="true"
-          className="mt-0.5 size-4.5 shrink-0"
-          strokeWidth={1.75}
-        />
+        <Scale aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         {phase.kind === 'hiddenUntil'
           ? t('hiddenUntil', {
               date: format.dateTime(phase.until, 'date'),

@@ -29,7 +29,6 @@ export function ReviewNoticeBanner({ kind }: { kind: ReviewNoticeKind }) {
       <CircleCheck
         aria-hidden="true"
         className="size-5 shrink-0 text-positive"
-        strokeWidth={1.75}
       />
       {t(kind)}
     </p>

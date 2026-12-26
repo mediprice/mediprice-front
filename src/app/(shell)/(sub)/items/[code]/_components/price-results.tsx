@@ -166,7 +166,8 @@ export function PriceResults({
       ) : query.isError ? (
         <EmptyState
           icon={<CircleAlert />}
-          title={tErrors(errorMessageKey(query.error))}
+          title={t('loadErrorTitle')}
+          description={tErrors(errorMessageKey(query.error))}
           action={
             <Button
               variant="tint"

@@ -9,6 +9,7 @@ import {
   BreadcrumbLink,
 } from '@/components/layout/breadcrumb';
 import { PageContainer } from '@/components/layout/page-container';
+import { PageTitle } from '@/components/ui/page-title';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HOME_CATEGORIES } from '@/features/npay/catalog';
@@ -56,7 +57,7 @@ export function CategoryRoot({
           <BreadcrumbLink href="/">{tCrumb('home')}</BreadcrumbLink>
           <BreadcrumbCurrent>{t('root')}</BreadcrumbCurrent>
         </Breadcrumb>
-        <h1 className="text-title">{t('root')}</h1>
+        <PageTitle>{t('root')}</PageTitle>
         <p className="text-body-sm text-text-secondary">
           {t('rootDescription')}
         </p>
@@ -91,7 +92,6 @@ export function CategoryRoot({
                     <ChevronRight
                       aria-hidden="true"
                       className="size-5 shrink-0 text-text-tertiary"
-                      strokeWidth={1.75}
                     />
                   </Link>
                 </li>
@@ -145,7 +145,6 @@ export function CategoryRoot({
                           <ChevronRight
                             aria-hidden="true"
                             className="size-5 shrink-0 text-text-tertiary"
-                            strokeWidth={1.75}
                           />
                         </Link>
                       </li>

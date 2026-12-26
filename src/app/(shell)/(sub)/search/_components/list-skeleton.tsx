@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { PriceSkeleton } from './price-skeleton';
+import { ItemPriceSkeleton } from './item-row';
 
 /** 첫 페이지를 불러오는 동안 목록 자리를 잡는다. 묶음 머리와 행은 실제 ItemRow·HospitalCard와 같은 높이다. */
 export function ListSkeleton({
@@ -23,11 +23,12 @@ export function ListSkeleton({
           </div>
           <ul className="divide-y divide-hairline">
             {Array.from({ length: rows }, (_, index) => (
-              <li key={index} className="flex items-center gap-3 py-3.5">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <Skeleton className="h-6 w-1/2" />
-                  <PriceSkeleton />
+              <li key={index} className="flex min-h-18 items-center gap-3 py-3">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-5.5 w-1/2" />
+                  <Skeleton className="h-4.75 w-20 lg:h-5" />
                 </div>
+                <ItemPriceSkeleton />
                 <Skeleton className="size-5 shrink-0 rounded-full" />
               </li>
             ))}

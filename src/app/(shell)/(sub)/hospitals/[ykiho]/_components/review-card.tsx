@@ -24,7 +24,7 @@ export function ReviewCard({
   const meta = [
     review.visitedOn &&
       t('visited', {
-        date: format.dateTime(new Date(review.visitedOn), 'dateShort'),
+        date: format.dateTime(new Date(review.visitedOn), 'date'),
       }),
     review.paidAmount != null && t('paid', { amount: review.paidAmount }),
   ].filter(Boolean);
@@ -40,7 +40,7 @@ export function ReviewCard({
             dateTime={review.createdAt}
             className="text-caption text-text-secondary"
           >
-            {format.dateTime(new Date(review.createdAt), 'dateShort')}
+            {format.dateTime(new Date(review.createdAt), 'date')}
           </time>
         </div>
         {!isHidden && (

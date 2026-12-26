@@ -46,9 +46,9 @@ export function ItemHeader({
     return (
       <div className="flex flex-col gap-2.5">
         <Skeleton className="h-7 w-24 lg:h-11" />
-        <h1 className="text-display">
+        <h1 className="text-title">
           <span className="sr-only">{t('header.loading')}</span>
-          <Skeleton className="h-9 w-48 lg:h-10" />
+          <Skeleton className="h-8 w-48 lg:h-10.5" />
         </h1>
         <SourceLine dataDate={dataDate} className="max-lg:hidden" />
       </div>
@@ -58,7 +58,7 @@ export function ItemHeader({
   if (isError) {
     return (
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-display">{t('header.fallbackTitle')}</h1>
+        <h1 className="text-title">{t('header.fallbackTitle')}</h1>
         <div className="flex flex-wrap items-center gap-2" role="alert">
           <p className="text-body-sm text-text-secondary">
             {tErrors(errorMessageKey(error))}
@@ -96,7 +96,7 @@ export function ItemHeader({
         </Tag>
       )}
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-display">{title}</h1>
+        <h1 className="text-title">{title}</h1>
         <ShareButton className="mt-1 shrink-0" />
       </div>
       {(explanation.path.length > 0 ||

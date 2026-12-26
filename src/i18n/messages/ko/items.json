@@ -25,7 +25,8 @@
     "scopeWithInstitution": "{scope} · {institution}",
     "scope": "{scope} 평균",
     "hospitals": "병원 {hospitals, number}곳",
-    "rangeAndHospitals": "{min, number}~{max, number}원 · 병원 {hospitals, number}곳"
+    "rangeAndHospitals": "가격 범위 {min, number}~{max, number}원 · 병원 {hospitals, number}곳",
+    "failed": "평균을 불러오지 못했어요"
   },
   "filters": {
     "title": "필터",
@@ -59,6 +60,7 @@
     "count": "병원 {count, number}곳",
     "countOf": "가격 공개 {all, number}곳 중 {count, number}곳",
     "progress": "전체 {total, number}곳 중 {shown, number}곳",
+    "loadErrorTitle": "가격을 불러오지 못했어요",
     "loadMoreError": "다음 목록을 불러오지 못했어요.",
     "narrowHint": "병원이 많아 끝까지 넘겨 보기 어려워요. 지역과 시·군·구로 좁혀 보세요.",
     "narrowAction": "시·군·구로 좁히기",
