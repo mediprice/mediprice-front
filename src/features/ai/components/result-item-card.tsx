@@ -58,17 +58,19 @@ export function ResultItemCard({
 
   const href =
     `/items/${encodeURIComponent(item.code)}${query ? `?${query}` : ''}` as const;
+  /** AI가 쉬운 말로 적은 이유가 있으면 그것을 제목으로 올리고, 공개 자료의 항목 이름("근골격계-슬관절 · 일반")은 아래에 작게 둔다. */
+  const plainName = isShownReason(item.reason) ? item.reason : null;
   const heading = (
     <>
       {/** 분야 이름이 항목 이름과 같으면 같은 말이 되풀이되므로 다를 때만 보인다. */}
-      {field && field !== itemName && field !== detail.name && (
+      {!plainName && field && field !== itemName && field !== detail.name && (
         <p className="text-caption-strong text-text-secondary">
           {t('path', { field })}
         </p>
       )}
-      <h3 className="text-heading">{itemName}</h3>
-      {isShownReason(item.reason) && (
-        <p className="text-body-sm text-text-secondary">{item.reason}</p>
+      <h3 className="text-heading">{plainName ?? itemName}</h3>
+      {plainName && (
+        <p className="text-body-sm text-text-secondary">{itemName}</p>
       )}
     </>
   );

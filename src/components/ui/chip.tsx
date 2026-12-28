@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 const chipVariants = cva(
   [
     'touch-target inline-flex h-9 shrink-0 items-center gap-1 rounded-full border px-3.5 whitespace-nowrap',
-    'transition-colors duration-150 ease-standard motion-reduce:transition-none',
+    'transition-[color,background-color,border-color,scale] duration-150 ease-standard active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100',
   ],
   {
     variants: {
