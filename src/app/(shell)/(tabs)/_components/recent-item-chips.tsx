@@ -17,15 +17,24 @@ export function RecentItemChips() {
   return (
     <nav
       aria-labelledby="home-recent-title"
-      className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-2 md:max-w-3xl lg:justify-center"
+      className="flex w-full min-w-0 flex-col gap-2"
     >
-      <h2
-        id="home-recent-title"
-        className="flex items-center gap-1 text-caption-strong text-text-secondary"
-      >
-        <History aria-hidden="true" className="size-4" />
-        {t('title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2 lg:justify-start lg:gap-3">
+        <h2
+          id="home-recent-title"
+          className="flex items-center gap-1 text-caption-strong text-text-secondary"
+        >
+          <History aria-hidden="true" className="size-4" />
+          {t('title')}
+        </h2>
+        <button
+          type="button"
+          onClick={() => clearRecentItems()}
+          className="touch-target inline-flex min-h-9 items-center rounded-md px-1.5 text-caption-strong text-text-secondary underline underline-offset-4 hover:text-text-primary"
+        >
+          {t('clear')}
+        </button>
+      </div>
       <ul className="flex min-w-0 flex-wrap gap-2">
         {items.map((item) => (
           <li key={item.code} className="min-w-0">
@@ -37,13 +46,6 @@ export function RecentItemChips() {
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={() => clearRecentItems()}
-        className="touch-target inline-flex min-h-9 items-center rounded-md px-1.5 text-caption-strong text-text-secondary underline underline-offset-4 hover:text-text-primary"
-      >
-        {t('clear')}
-      </button>
     </nav>
   );
 }
