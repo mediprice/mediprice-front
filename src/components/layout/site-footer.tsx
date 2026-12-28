@@ -60,7 +60,7 @@ const SERVICE_LINKS = [
 ] as const;
 
 const LINK_CLASS =
-  'inline-flex min-h-11 items-center gap-1 text-label text-text-secondary hover:text-text-primary hover:underline lg:min-h-9';
+  'inline-flex min-h-11 items-center gap-1 text-label whitespace-nowrap text-text-secondary hover:text-text-primary hover:underline lg:min-h-9';
 
 function FooterGroup({
   title,
@@ -71,7 +71,7 @@ function FooterGroup({
 }) {
   const id = useId();
   return (
-    <nav aria-labelledby={id} className="min-w-0">
+    <nav aria-labelledby={id} className="shrink-0">
       <h2 id={id} className="text-caption-strong text-text-tertiary">
         {title}
       </h2>
@@ -84,14 +84,21 @@ function FooterGroup({
  * 위는 서비스 소개와 링크 묶음(서비스, 약관·정책, 문의), 아래는 데이터 출처와 운영자 정보다.
  * className은 하단 탭바 높이만큼 아래 여백을 줄 때 쓴다(회색 바탕이 끝까지 이어지게).
  */
-export function SiteFooter({ className }: { className?: string }) {
+export function SiteFooter({
+  className,
+  settings,
+}: {
+  className?: string;
+  /** 설정 묶음의 줄들(화면 모드, 앱 설치). 도메인 코드라 쓰는 쪽이 넘긴다. */
+  settings: ReactNode;
+}) {
   const t = useTranslations('common.footer');
   const tBrand = useTranslations('common');
   const { email } = LEGAL_FACTS.operator;
   return (
     <footer className={cn('border-t border-hairline bg-surface', className)}>
       <PageContainer className="py-10">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] xl:gap-12">
           <div className="flex flex-col gap-2">
             <p className="text-subheading text-text-primary">
               {tBrand('brand')}
@@ -100,7 +107,7 @@ export function SiteFooter({ className }: { className?: string }) {
               {t('tagline')}
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+          <div className="flex flex-wrap gap-x-12 gap-y-8 xl:justify-between">
             <FooterGroup title={t('serviceTitle')}>
               {SERVICE_LINKS.map((link) => (
                 <li key={link.key}>
@@ -128,10 +135,7 @@ export function SiteFooter({ className }: { className?: string }) {
             <FooterGroup title={t('contactTitle')}>
               {email && (
                 <li>
-                  <a
-                    href={`mailto:${email}`}
-                    className={cn(LINK_CLASS, 'wrap-anywhere')}
-                  >
+                  <a href={`mailto:${email}`} className={LINK_CLASS}>
                     {email}
                   </a>
                 </li>
@@ -149,6 +153,7 @@ export function SiteFooter({ className }: { className?: string }) {
                 </a>
               </li>
             </FooterGroup>
+            <FooterGroup title={t('settings.title')}>{settings}</FooterGroup>
           </div>
         </div>
         <div className="mt-8 flex flex-col gap-1 border-t border-hairline pt-6 text-caption text-text-tertiary">

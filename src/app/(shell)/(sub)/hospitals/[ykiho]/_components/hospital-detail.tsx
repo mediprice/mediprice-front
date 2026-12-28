@@ -21,6 +21,7 @@ import {
 import { hospitalQueries } from '@/features/hospitals/queries';
 import { comparableBand } from '@/features/npay/average-verdict';
 import { npayQueries } from '@/features/npay/queries';
+import { FooterSettings } from '@/features/onboarding/components/footer-settings';
 import {
   DEFAULT_REGION,
   parseServiceRegion,
@@ -336,7 +337,7 @@ export function HospitalDetail({
         <div className="flex min-w-0 flex-col gap-8 pt-6 px-page pb-section lg:gap-10 lg:pt-8">
           {sections}
         </div>
-        <SiteFooter className="lg:hidden" />
+        <SiteFooter settings={<FooterSettings />} className="lg:hidden" />
       </BottomSheet>
       <HospitalActionBar hospital={hospital} position={position} />
     </div>

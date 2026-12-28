@@ -44,6 +44,8 @@ export const viewport: Viewport = {
   interactiveWidget: 'resizes-content',
 };
 
+const THEME_SCRIPT = `(function(){var q=matchMedia('(prefers-color-scheme: dark)');function a(){var t;try{t=localStorage.getItem('mediprice:theme')}catch(e){}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:q.matches?'dark':'light'}a();q.addEventListener('change',a)})()`;
+
 export default async function RootLayout({
   children,
 }: {
@@ -51,8 +53,10 @@ export default async function RootLayout({
 }) {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <body>
+        {/** 첫 그림 전에 화면 모드를 정한다: 푸터에서 고른 값이 있으면 그 값, 없으면 기기 설정을 따른다. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <NextIntlClientProvider
           messages={pickMessages(messages, CLIENT_NAMESPACES)}
         >

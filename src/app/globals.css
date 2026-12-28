@@ -4,6 +4,9 @@
 /* disabled 속성이나 aria-disabled(asChild 링크)인 상태. 로딩 중(data-loading)은 색을 유지하므로 뺀다. */
 @custom-variant inactive (&:is(:disabled, [aria-disabled='true']):not([data-loading]));
 
+/* 어두운 화면(data-theme='dark')에서만 쓰는 값. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /* 내비 항목의 선택 상태(NavLink). 누른 항목은 다음 화면이 오기 전부터 선택으로 보이고, 그동안 지금 화면의 항목은 풀린다. */
 @custom-variant nav-on (&:is(:has([data-nav-pending]), [aria-current='page']:not(nav:has([data-nav-pending]) *)));
 
@@ -346,9 +349,10 @@
   }
 }
 
-/* 다크 모드. 기기 설정을 따르고 앱 안에 따로 전환 버튼을 두지 않는다. 글자는 바탕 위 4.5:1 이상, 아이콘·테두리는 3:1 이상으로 골랐다. */
-@media (prefers-color-scheme: dark) {
-  :root {
+/* 다크 모드. 처음에는 기기 설정을 따르고 푸터의 전환 버튼으로 바꿀 수 있다(layout.tsx의 스크립트가 data-theme를 단다). 글자는 바탕 위 4.5:1 이상, 아이콘·테두리는 3:1 이상으로 골랐다. */
+@media all {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
     --color-primary-text: #8db0ff;
     --color-primary-tint: #18233f;
     --color-primary-tint-hover: #1d2b4e;
@@ -396,10 +400,10 @@
   }
 
   /* 겹쳐 뜨는 창(시트·대화상자·메뉴)은 한 단계 밝은 바탕으로 뒤 화면과 구분한다. 안쪽 면·선도 같이 한 단계 올린다. */
-  [role='dialog'],
-  [role='alertdialog'],
-  [role='menu'],
-  [role='listbox'] {
+  [data-theme='dark'] [role='dialog'],
+  [data-theme='dark'] [role='alertdialog'],
+  [data-theme='dark'] [role='menu'],
+  [data-theme='dark'] [role='listbox'] {
     --color-bg: #1c1f25;
     --color-surface: #272b32;
     --color-surface-strong: #31363e;
@@ -411,7 +415,7 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
     -webkit-tap-highlight-color: transparent;
     /* 포커스·앵커 이동이 고정된 상단 바와 하단 탭바 아래로 숨지 않게 한다. */
     scroll-padding-top: calc(
