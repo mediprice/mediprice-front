@@ -386,6 +386,19 @@
     --color-overlay: rgb(0 0 0 / 0.6);
     --color-focus-ring: #6f98ff;
   }
+
+  /* 겹쳐 뜨는 창(시트·대화상자·메뉴)은 한 단계 밝은 바탕으로 뒤 화면과 구분한다. 안쪽 면·선도 같이 한 단계 올린다. */
+  [role='dialog'],
+  [role='alertdialog'],
+  [role='menu'],
+  [role='listbox'] {
+    --color-bg: #1c1f25;
+    --color-surface: #272b32;
+    --color-surface-strong: #31363e;
+    --color-hairline: #31363e;
+    --color-border: #3a404a;
+    --color-border-strong: #858c98;
+  }
 }
 
 @layer base {
