@@ -1,9 +1,8 @@
-import { Search } from 'lucide-react';
+import { Search, TrendingUp } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
-import { RecentItemChips } from '@/app/(shell)/(tabs)/_components/recent-item-chips';
 import { PageContainer } from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
 import { Chip } from '@/components/ui/chip';
@@ -139,16 +138,19 @@ export default async function SearchPage({
         <PageContainer className="pb-section">
           <h1 className="sr-only">{t('topBar.search')}</h1>
           <div className="flex flex-col gap-5 pt-5 empty:hidden">
-            <RecentItemChips />
             {popular.length > 0 && (
-              <section aria-labelledby="search-popular-title">
+              <section
+                aria-labelledby="search-popular-title"
+                className="flex flex-col gap-2"
+              >
                 <h2
                   id="search-popular-title"
-                  className="text-caption-strong text-text-secondary"
+                  className="flex min-h-9 items-center gap-1 text-caption-strong text-text-secondary"
                 >
+                  <TrendingUp aria-hidden="true" className="size-4" />
                   {t('prompt.popularTitle')}
                 </h2>
-                <ul className="flex flex-wrap gap-2 pt-2">
+                <ul className="flex flex-wrap gap-2">
                   {popular.map((item) => (
                     <li key={item.code} className="min-w-0">
                       <Chip asChild className="max-w-full">
