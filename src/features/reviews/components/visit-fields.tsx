@@ -18,11 +18,14 @@ export function VisitFields({
   errors,
   today,
   isEdit,
+  isVisitedEmpty,
 }: {
   register: UseFormRegister<ReviewFormInput>;
   errors: FieldErrors<ReviewFormInput>;
   today: string;
   isEdit: boolean;
+  /** 날짜가 비었으면 브라우저의 "연도. 월. 일."을 자리표시 색으로 낮춘다. */
+  isVisitedEmpty: boolean;
 }) {
   const t = useTranslations('reviews.form');
   const id = useId();
@@ -49,6 +52,7 @@ export function VisitFields({
             className={cn(
               INPUT,
               'appearance-none text-left tabular-nums [&::-webkit-date-and-time-value]:text-left',
+              isVisitedEmpty && 'text-text-tertiary focus:text-text-primary',
             )}
             {...register('visitedOn')}
           />

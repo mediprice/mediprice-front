@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
+import { acceptClick } from '@/components/ui/button';
 import { CompareToggle } from '@/features/comparison/components/compare-toggle';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
 import type { HospitalPriceGroup } from '@/features/npay/group-prices';
@@ -33,6 +34,7 @@ export function HospitalPriceGroupCard<T extends string>({
   hrefFor,
   summary,
   sort = 'price_asc',
+  isTagRepeated = false,
 }: {
   group: HospitalPriceGroup;
   /** 행이 보여 준 세부 항목을 병원 화면이 먼저 고르도록 그 행을 받아 링크를 만든다. */
@@ -41,6 +43,8 @@ export function HospitalPriceGroupCard<T extends string>({
   summary?: Pick<PriceSummary, 'avgPrice'>;
   /** 목록 정렬. 대표 세부 항목을 정렬 기준과 같은 쪽 끝으로 고른다. */
   sort?: PriceSortOrder;
+  /** 바로 앞 줄과 평균 대비 꼬리표가 같은지. 같으면 색을 빼 같은 말이 줄마다 튀지 않게 한다(글과 낭독은 그대로). */
+  isTagRepeated?: boolean;
 }) {
   const t = useTranslations('items.card');
   const tPrice = useTranslations('common.price');
@@ -98,7 +102,10 @@ export function HospitalPriceGroupCard<T extends string>({
               type="button"
               aria-expanded={isExpanded}
               aria-controls={listId}
-              onClick={() => setIsExpanded((value) => !value)}
+              /** 빠르게 두 번 누른 둘째 누름은 버린다(열렸다 바로 닫히지 않게). */
+              onClick={(event) => {
+                if (acceptClick(event)) setIsExpanded((value) => !value);
+              }}
               className="touch-target z-10 inline-flex shrink-0 items-center gap-0.5 rounded-sm text-caption-strong text-primary-text hover:underline"
             >
               {isExpanded
@@ -120,7 +127,10 @@ export function HospitalPriceGroupCard<T extends string>({
         <AverageTag
           price={variant.price}
           average={summary.avgPrice}
-          className="order-4 ml-auto xl:col-start-2 xl:row-start-2"
+          className={cn(
+            'order-4 ml-auto xl:col-start-2 xl:row-start-2',
+            isTagRepeated && 'text-text-tertiary',
+          )}
         />
       )}
       <span aria-hidden="true" className="order-4 basis-full xl:hidden" />

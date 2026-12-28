@@ -42,8 +42,15 @@ export function MyReviewList() {
     return (
       <div role="status" className="flex flex-col gap-4">
         <Skeleton className="h-7 w-40" />
-        <Skeleton className="h-28 rounded-lg" />
-        <Skeleton className="h-28 rounded-lg" />
+        <ul className="-mt-4 divide-y divide-hairline">
+          {[0, 1].map((index) => (
+            <li key={index} className="space-y-1.5 py-4">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-56 max-w-full" />
+              <Skeleton className="h-4 w-full" />
+            </li>
+          ))}
+        </ul>
         <span className="sr-only">{t('title')}</span>
       </div>
     );

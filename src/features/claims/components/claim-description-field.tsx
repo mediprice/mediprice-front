@@ -36,7 +36,7 @@ export function ClaimDescriptionField({
         maxLength={CLAIM_DESCRIPTION_MAX}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-hint ${id}-count${error ? ` ${id}-error` : ''}`}
-        className={cn(FIELD_CLASS, 'min-h-40 resize-y py-3')}
+        className={cn(FIELD_CLASS, 'min-h-40 py-3')}
         {...props}
       />
       <div className="flex items-start justify-between gap-3">

@@ -194,10 +194,11 @@ export function HospitalDetail({
         ) : (
           <EmptyState
             icon={<CircleAlert />}
-            title={tErrors(errorMessageKey(failure.error))}
+            title={t('loadErrorTitle')}
+            description={tErrors(errorMessageKey(failure.error))}
             action={
               <Button
-                variant="outline"
+                variant="tint"
                 size="md"
                 isLoading={failure.isRetrying}
                 onClick={() => void failure.retry()}

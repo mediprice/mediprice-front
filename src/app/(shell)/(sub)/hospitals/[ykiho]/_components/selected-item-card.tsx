@@ -165,7 +165,6 @@ export function SelectedItemCard({
           error={failure.error}
           onRetry={() => void failure.retry()}
           isRetrying={failure.isRetrying}
-          className="bg-surface"
         />
       ) : isLoading || !rows ? (
         <SelectedItemSkeleton rowCount={expectedRows} />
@@ -341,7 +340,6 @@ function RegionComparison({
         error={failure.error}
         onRetry={() => void failure.retry()}
         isRetrying={failure.isRetrying}
-        className="bg-surface"
       />
     );
   }
@@ -434,7 +432,6 @@ function TrendNote({ trend }: { trend: PriceTrendState }) {
         error={failure.error}
         onRetry={() => void failure.retry()}
         isRetrying={failure.isRetrying}
-        className="bg-surface"
       />
     );
   }

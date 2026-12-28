@@ -17,7 +17,10 @@ export function CompareAnnouncer() {
 
   return (
     <div aria-live="polite" aria-atomic="true" className="sr-only">
-      {notice && <p key={notice.id}>{t(notice.kind, values)}</p>}
+      {/** 가득 찼다는 안내는 담기 버튼이 띄운 토스트(role="status")가 읽는다. */}
+      {notice && notice.kind !== 'full' && (
+        <p key={notice.id}>{t(notice.kind, values)}</p>
+      )}
     </div>
   );
 }

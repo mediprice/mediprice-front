@@ -79,12 +79,12 @@ export function ClaimView({
           >
             {t('target')}
           </h2>
-          {/** 내부 후기 번호는 병원 이름을 모를 때만 보인다. 후기는 아래 작성자·별점·작성일로 알아본다. */}
+          {/** 내부 후기 번호는 보이지 않는다(접수에는 주소의 번호를 쓴다). 후기는 병원 이름과 아래 작성자·별점·작성일로 알아본다. */}
           {hospital.isPending ? (
             <Skeleton className="my-0.5 h-5 w-44" />
           ) : (
             <p className="text-label-bold">
-              {hospital.data?.name ?? t('targetNumber', { id: reviewId })}
+              {hospital.data?.name ?? t('targetFallback')}
             </p>
           )}
           {review ? (

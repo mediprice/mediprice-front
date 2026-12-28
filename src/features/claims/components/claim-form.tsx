@@ -137,6 +137,7 @@ export function ClaimForm({
               hint={t('nameHint')}
               type="text"
               autoComplete="name"
+              placeholder={t('namePlaceholder')}
               maxLength={CLAIMANT_NAME_MAX}
               error={errors.claimantName?.message}
               {...register('claimantName')}
@@ -148,6 +149,7 @@ export function ClaimForm({
               type="email"
               inputMode="email"
               autoComplete="email"
+              placeholder={t('emailPlaceholder')}
               spellCheck={false}
               maxLength={CLAIMANT_EMAIL_MAX}
               error={errors.claimantEmail?.message}

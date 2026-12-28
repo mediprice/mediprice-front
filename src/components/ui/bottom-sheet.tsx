@@ -94,6 +94,8 @@ export function BottomSheet({
   const snap = controlledSnap ?? innerSnap;
   const [layout, setLayout] = useState<SheetLayout | null>(null);
   const [dragTop, setDragTop] = useState<number | null>(null);
+  /** 넓은 화면에서 시트가 풀려(static) 지도가 옆에 다 보이는지. 그릴 때 써야 해서 잰 값을 둔다. */
+  const [isMapBeside, setIsMapBeside] = useState(true);
   const container = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const inset = useRef<HTMLDivElement>(null);
@@ -112,6 +114,10 @@ export function BottomSheet({
       const peek =
         (head.current?.offsetHeight ?? 0) + (inset.current?.offsetHeight ?? 0);
       setLayout({ height, peek, halfRatio: HALF_RATIO });
+      setIsMapBeside(
+        section.current !== null &&
+          getComputedStyle(section.current).position === 'static',
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -259,7 +265,8 @@ export function BottomSheet({
   return (
     <div
       ref={container}
-      className={cn('relative min-h-0 flex-1 overflow-hidden', className)}
+      /** hidden이 아니라 clip: `#reviews` 같은 주소로 들어와 브라우저가 스크롤해도 이 상자가 밀려 시트가 위로 잘리지 않는다. */
+      className={cn('relative min-h-0 flex-1 overflow-clip', className)}
     >
       <section
         ref={section}
@@ -338,7 +345,13 @@ export function BottomSheet({
         />
       </section>
       {/** 키보드·스크린 리더가 본문을 먼저 지나도록 지도는 시트 뒤에 둔다(겹침은 z-index로). */}
-      <div className={cn('absolute inset-0', classNames?.map)}>{map}</div>
+      {/** 다 펼친 시트는 지도를 전부 가린다. 보이지 않는 지도 버튼(확대·축소 등)에 키보드 포커스가 가지 않게 그동안 지도를 끈다. */}
+      <div
+        inert={snap === 'full' && !isMapBeside && dragTop === null}
+        className={cn('absolute inset-0', classNames?.map)}
+      >
+        {map}
+      </div>
     </div>
   );
 }

@@ -78,10 +78,15 @@ export function ReviewSection({ ykiho }: { ykiho: string }) {
           onRetry={() => void failure.retry()}
         />
       ) : reviews.isPending ? (
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-24 rounded-xl" />
-          <Skeleton className="h-24 rounded-xl" />
-        </div>
+        <ul aria-busy="true" className="divide-y divide-hairline">
+          {[0, 1].map((index) => (
+            <li key={index} className="space-y-2 py-4">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-56 max-w-full" />
+            </li>
+          ))}
+        </ul>
       ) : items.length === 0 ? (
         <EmptyState
           icon={<MessageSquareText />}

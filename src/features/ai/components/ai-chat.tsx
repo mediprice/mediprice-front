@@ -49,7 +49,6 @@ import { ChatIntro } from './chat-intro';
 import { Composer } from './composer';
 import { DailyLimitNotice } from './daily-limit-notice';
 import { EmergencyBanner } from './emergency-banner';
-import { QuotaDialog } from './quota-dialog';
 import type { DailyUsage } from './send-cost-hint';
 import { SituationPanel } from './situation-panel';
 import { TurnFailure } from './turn-failure';
@@ -73,7 +72,7 @@ function resetMobileScroll() {
 export function AiChat() {
   const t = useTranslations('ai');
   const conversation = useConversation((state) => state);
-  const { messages, status, failure, hasEmergency, requestId } = conversation;
+  const { messages, status, failure, hasEmergency } = conversation;
   const { send: sendTurn, retry, cancel, restart, sentAt } = conversation;
   const queryClient = useQueryClient();
   const { mutate: recordLocationUsage } = useMutation(
@@ -137,7 +136,6 @@ export function AiChat() {
   const notice = useAiNotice();
   const logRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [dismissedQuota, setDismissedQuota] = useState<string | null>(null);
   const [isConfirmingRestart, setIsConfirmingRestart] = useState(false);
   const isRestartConfirmed = useRef(false);
   const [draft, setDraft] = useState<string | null>(null);
@@ -317,9 +315,10 @@ export function AiChat() {
             role="log"
             aria-label={t('log.label')}
             tabIndex={-1}
-            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+            /** 입력창 위에서 내용이 뚝 잘려 보이지 않게 아래 24px를 흐린다. 끝까지 내리면 아래 여백(28px)만 흐려진다. */
+            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%-24px),transparent)] outline-none"
           >
-            <div className="flex min-h-full flex-col justify-end gap-4 py-4 px-page lg:px-8 lg:py-5">
+            <div className="flex min-h-full flex-col justify-end gap-4 pt-4 px-page pb-7 lg:px-8 lg:pt-5">
               <div data-chat-item>
                 <ChatIntro
                   onPick={
@@ -443,19 +442,6 @@ export function AiChat() {
           isRestartConfirmed.current = false;
           event.preventDefault();
           focusComposer();
-        }}
-      />
-      <QuotaDialog
-        open={
-          isOverDaily && failure === 'quota' && dismissedQuota !== requestId
-        }
-        onOpenChange={(open) => {
-          if (!open) setDismissedQuota(requestId);
-        }}
-        isMember={isMember}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          logRef.current?.focus({ preventScroll: true });
         }}
       />
     </PageContainer>

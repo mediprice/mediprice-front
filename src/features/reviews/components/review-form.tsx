@@ -206,7 +206,7 @@ export function ReviewForm({
           placeholder={t('contentPlaceholder')}
           aria-invalid={contentError ? true : undefined}
           aria-describedby={`${id}-content-hint${contentError ? ` ${id}-content-error` : ''}`}
-          className={cn(FIELD_CLASS, 'min-h-44 resize-y py-3.5')}
+          className={cn(FIELD_CLASS, 'min-h-44 py-3.5')}
           {...register('content')}
         />
         <div
@@ -235,6 +235,7 @@ export function ReviewForm({
         errors={errors}
         today={today}
         isEdit={isEdit}
+        isVisitedEmpty={!draftValues.visitedOn}
       />
 
       <ul className="flex flex-col gap-1 rounded-xl bg-surface px-4 py-4 text-body-sm text-text-secondary lg:px-5">

@@ -189,12 +189,6 @@
       }
     }
   },
-  "quota": {
-    "title": "오늘 AI 찾기를 다 썼어요",
-    "anonymous": "로그인하면 하루 {count, number}회까지 쓸 수 있어요.",
-    "member": "내일 다시 쓸 수 있어요.",
-    "login": "로그인"
-  },
   "rail": {
     "title": "원하는 항목이 없나요?",
     "category": "분류에서 찾기",

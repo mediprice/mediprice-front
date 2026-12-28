@@ -88,7 +88,7 @@ export function ClaimResolveForm({
           maxLength={CLAIM_NOTE_MAX}
           aria-invalid={errors.note ? true : undefined}
           aria-describedby={`${formId}-note-hint ${formId}-note-count${errors.note ? ` ${formId}-note-error` : ''}`}
-          className={cn(FIELD_CLASS, 'min-h-28 resize-y py-3')}
+          className={cn(FIELD_CLASS, 'min-h-28 py-3')}
           {...register('note')}
         />
         <div className="flex items-start justify-between gap-3">

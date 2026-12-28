@@ -18,6 +18,7 @@ import {
 } from '@/features/npay/price-filters';
 import type { HospitalPrice } from '@/features/npay/price-stream';
 import { npayQueries } from '@/features/npay/queries';
+import { representativeVariant } from '@/features/npay/representative-price';
 import { useRecordRecentItem } from '@/features/recent-items/use-recent-items';
 import { errorMessageKey } from '@/lib/api/error-message';
 
@@ -76,6 +77,11 @@ export function PriceResults({
   });
   const groups = groupPricesByHospital(
     query.data?.pages.flatMap((page) => page.rows) ?? [],
+  );
+  /** 꼬리표는 대표 가격과 평균으로 정해지므로, 대표 가격이 앞 줄과 같으면 꼬리표도 같다. */
+  const tagPrices = groups.map(
+    (group) =>
+      representativeVariant(group.variants, filters.sort)?.variant.price,
   );
   const total = band
     ? bandSummary.data?.hospitalCount
@@ -174,6 +180,7 @@ export function PriceResults({
               size="md"
               onClick={() => {
                 if (summary.isError) void summary.refetch();
+                if (item.isError) void item.refetch();
                 void query.refetch();
               }}
             >
@@ -186,7 +193,7 @@ export function PriceResults({
       ) : (
         <>
           <ul className="flex flex-col divide-y divide-hairline">
-            {groups.map((group) => (
+            {groups.map((group, index) => (
               <li key={group.ykiho}>
                 <HospitalPriceGroupCard
                   group={group}
@@ -195,6 +202,9 @@ export function PriceResults({
                   }
                   summary={summary.data}
                   sort={filters.sort}
+                  isTagRepeated={
+                    index > 0 && tagPrices[index] === tagPrices[index - 1]
+                  }
                 />
               </li>
             ))}

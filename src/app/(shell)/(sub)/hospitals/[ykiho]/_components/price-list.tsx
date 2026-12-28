@@ -117,7 +117,7 @@ export function PriceList({
         aria-label={t('search')}
         className="flex flex-col gap-2 sm:flex-row"
       >
-        <label className="flex min-h-12 flex-1 items-center gap-2.5 rounded-lg bg-surface px-4 focus-within:outline-2 focus-within:outline-focus-ring">
+        <label className="flex min-h-12 flex-1 items-center gap-2.5 rounded-lg border border-border bg-surface px-4 focus-within:outline-2 focus-within:outline-focus-ring">
           <span className="sr-only">{t('search')}</span>
           <Search
             aria-hidden="true"

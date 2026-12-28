@@ -60,12 +60,27 @@ export function MySubPageHeader({
   );
 }
 
-/** 내 정보 화면들의 본문 자리. 데스크톱은 옆 메뉴와 한 폭(672px)의 본문, 그보다 좁으면 한 열이다. 모든 내 정보 화면이 이것을 써서 배치와 폭이 같다. */
-export function MySubPageBody({ children }: { children: ReactNode }) {
+/**
+ * 내 정보 화면들의 본문 자리. 데스크톱은 옆 메뉴와 한 폭(672px)의 본문, 그보다 좁으면 한 열이다. 모든 내 정보 화면이 이것을 써서 배치와 폭이 같다.
+ * 내 정보 홈(isHub)은 본문 목록이 메뉴라서 옆 메뉴 없이 같은 폭의 한 열이다.
+ */
+export function MySubPageBody({
+  children,
+  isHub = false,
+}: {
+  children: ReactNode;
+  isHub?: boolean;
+}) {
   return (
-    <PageContainer className="flex-1 pt-4 pb-section md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[14rem_minmax(0,42rem)] lg:items-start lg:gap-8 lg:pt-0">
-      <MySideNav />
-      <div className="min-w-0">{children}</div>
+    <PageContainer
+      className={cn(
+        'flex-1 pt-4 pb-section md:max-w-2xl lg:max-w-page lg:pt-0',
+        !isHub &&
+          'lg:grid lg:grid-cols-[14rem_minmax(0,42rem)] lg:items-start lg:gap-8',
+      )}
+    >
+      {!isHub && <MySideNav />}
+      <div className={cn('min-w-0', isHub && 'lg:max-w-2xl')}>{children}</div>
     </PageContainer>
   );
 }

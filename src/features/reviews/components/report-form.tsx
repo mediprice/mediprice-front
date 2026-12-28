@@ -153,7 +153,7 @@ export function ReportForm({
           placeholder={t('detailPlaceholder')}
           aria-invalid={detailError ? true : undefined}
           aria-describedby={`${id}-detail-count${detailError ? ` ${id}-detail-error` : ''}`}
-          className={cn(FIELD_CLASS, 'min-h-24 resize-y py-3')}
+          className={cn(FIELD_CLASS, 'min-h-24 py-3')}
           {...register('detail')}
         />
         <p

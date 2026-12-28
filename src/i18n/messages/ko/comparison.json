@@ -11,18 +11,15 @@
     "count": "비교함 {count, number}/{max, number}",
     "remove": "{name} 비교함에서 빼기",
     "removeShort": "빼기",
-    "manage": "병원 빼기",
     "sheetTitle": "비교함에 담은 병원",
     "sheetCount": "{max, number}곳 중 {count, number}곳을 담았어요.",
     "clear": "비우기",
     "compare": "비교하기",
-    "needMore": "{count, plural, other {#곳}} 더 담아 주세요",
-    "full": "비교함은 {max, number}곳까지 담을 수 있어요. 병원을 빼고 담아 주세요."
+    "needMore": "{count, plural, other {#곳}} 더 담아 주세요"
   },
   "announce": {
     "added": "비교함에 담았어요: {name} ({count, number}/{max, number})",
     "removed": "비교함에서 뺐어요: {name} ({count, number}/{max, number})",
-    "full": "비교함이 가득 찼어요({max, number}곳). 담지 못한 병원: {name}",
     "cleared": "비교함을 비웠어요."
   },
   "clearDialog": {

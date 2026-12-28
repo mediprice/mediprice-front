@@ -2,6 +2,7 @@
   "detail": {
     "metaTitle": "병원 상세",
     "topBarTitle": "병원 상세",
+    "loadErrorTitle": "병원 정보를 불러오지 못했어요",
     "notFound": {
       "description": "주소가 바뀌었거나 더 이상 공개되지 않는 병원일 수 있어요.",
       "home": "홈으로"

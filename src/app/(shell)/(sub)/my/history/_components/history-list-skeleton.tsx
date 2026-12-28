@@ -11,9 +11,14 @@ export function HistoryListSkeleton() {
           <Skeleton key={index} className="h-9 w-16 rounded-full" />
         ))}
       </div>
-      {[0, 1, 2].map((index) => (
-        <Skeleton key={index} className="h-14 w-full rounded-lg" />
-      ))}
+      <ul className="divide-y divide-hairline">
+        {[0, 1, 2].map((index) => (
+          <li key={index} className="space-y-1.5 py-3.5">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-56 max-w-full" />
+          </li>
+        ))}
+      </ul>
       <span className="sr-only">{t('loading')}</span>
     </div>
   );

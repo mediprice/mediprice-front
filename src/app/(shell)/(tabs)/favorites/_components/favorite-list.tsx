@@ -137,7 +137,11 @@ export function FavoriteList() {
           {failure}
         </p>
       )}
-      <FavoritesCompareBand />
+      <FavoritesCompareBand
+        reserve={
+          items.some((favorite) => favorite.available) || undoRow !== null
+        }
+      />
       {items.length === 0 && !undoRow ? (
         <EmptyState
           icon={<Heart />}

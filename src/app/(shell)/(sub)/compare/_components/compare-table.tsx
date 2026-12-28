@@ -8,10 +8,8 @@ import {
   type CSSProperties,
   type ReactNode,
   type RefObject,
-  useEffect,
   useId,
   useRef,
-  useState,
 } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,10 +22,21 @@ import type {
 import { DirectionsButton } from '@/features/hospitals/components/directions-button';
 import { toTelHref } from '@/features/hospitals/detail-links';
 import { formatLocation } from '@/features/regions/format-location';
+import { cn } from '@/lib/utils';
 
 import { CommonItemRows } from './common-item-rows';
 import { LABEL_CELL, PriceRow } from './price-row';
 import { StickyNames } from './sticky-names';
+
+/**
+ * "표를 옆으로 밀어" 안내를 보이는 폭. 표의 최소 폭(6rem + 병원 수 × 7.5rem)보다 상자가 좁을 때만 넘친다.
+ * 그린 뒤 폭을 재면 불러오는 동안의 값으로 안내가 잘못 남을 수 있어, 같은 조건을 컨테이너 쿼리로 적는다(lg부터는 최소 폭이 없어 뜨지 않는다).
+ */
+const SCROLL_HINT_BELOW: Record<number, string> = {
+  1: '@max-[13.5rem]:block',
+  2: '@max-[21rem]:block',
+  3: '@max-[28.5rem]:block',
+};
 
 const TABLE_CLASS =
   'w-full min-w-[calc(6rem+var(--cols)*7.5rem)] table-fixed border-collapse text-left lg:min-w-0';
@@ -83,15 +92,19 @@ export function CompareTable<T extends string>({
   const infoRows = 3 + (itemRow ? 2 : 0);
   const detailQuery = item ? `?item=${item}` : '';
   const headRowRef = useRef<HTMLTableRowElement>(null);
-  const isOverflowing = useIsOverflowing(regionRef);
   const tableStyle = { '--cols': hospitals.length } as CSSProperties;
 
   return (
-    <div className="flex flex-col gap-2">
-      {isOverflowing && (
-        <p className="text-caption text-text-secondary">{t('scrollHint')}</p>
-      )}
-      <div className="-mx-page lg:mx-0">
+    <div>
+      <div className="@container -mx-page lg:mx-0">
+        <p
+          className={cn(
+            'hidden px-page pb-2 text-caption text-text-secondary',
+            SCROLL_HINT_BELOW[hospitals.length],
+          )}
+        >
+          {t('scrollHint')}
+        </p>
         <StickyNames
           hospitals={hospitals}
           slots={slots}
@@ -278,26 +291,6 @@ export function CompareTable<T extends string>({
       </div>
     </div>
   );
-}
-
-/** 표가 상자보다 넓어 옆으로 밀어야 하는지. 2곳·큰 글자·화면 폭에 따라 달라서 잰다. 버튼의 숨은 누름 영역이 scrollWidth를 몇 px 늘리므로 표의 폭으로 잰다. */
-function useIsOverflowing(ref: RefObject<HTMLElement | null>) {
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const measure = () =>
-      setIsOverflowing(
-        (element.querySelector('table')?.offsetWidth ?? 0) >
-          element.clientWidth + 1,
-      );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    if (element.firstElementChild) observer.observe(element.firstElementChild);
-    return () => observer.disconnect();
-  }, [ref]);
-  return isOverflowing;
 }
 
 function None() {

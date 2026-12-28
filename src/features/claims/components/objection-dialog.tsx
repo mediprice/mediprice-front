@@ -138,7 +138,7 @@ function ObjectionForm({
           placeholder={t('placeholder')}
           aria-invalid={error ? true : undefined}
           aria-describedby={`${id}-count${error ? ` ${id}-error` : ''}`}
-          className={cn(FIELD_CLASS, 'min-h-32 resize-y py-3')}
+          className={cn(FIELD_CLASS, 'min-h-32 py-3')}
           {...register('content')}
         />
         <div className="flex items-start justify-between gap-3">

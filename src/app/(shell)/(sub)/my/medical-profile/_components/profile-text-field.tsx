@@ -37,7 +37,7 @@ export function ProfileTextField({
         rows={3}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-count${error ? ` ${id}-error` : ''}`}
-        className={cn(FIELD_CLASS, 'min-h-24 resize-y py-3')}
+        className={cn(FIELD_CLASS, 'min-h-24 py-3')}
         {...props}
       />
       <div className="flex items-start justify-between gap-3">

@@ -60,7 +60,6 @@ export function ZeroResults({
         description={
           isNationwide ? t('noPriceDescription') : t('widenDescription')
         }
-        className="rounded-xl bg-bg shadow-card"
         action={
           isNationwide ? (
             <Button asChild variant="tint" size="md">
@@ -87,7 +86,6 @@ export function ZeroResults({
       icon={<SearchX />}
       title={t('title')}
       description={t('description')}
-      className="rounded-xl bg-bg shadow-card"
       action={
         <div className="flex flex-col items-center gap-1">
           <Button

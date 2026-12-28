@@ -8,7 +8,6 @@ import {
   BreadcrumbCurrent,
   BreadcrumbLink,
 } from '@/components/layout/breadcrumb';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tag } from '@/components/ui/tag';
 import { itemExplanation } from '@/features/npay/item-explanation';
@@ -20,7 +19,6 @@ import {
   type ServiceRegion,
 } from '@/features/regions/service-region';
 import { ShareButton } from '@/features/share/share-button';
-import { errorMessageKey } from '@/lib/api/error-message';
 import { cn } from '@/lib/utils';
 
 /** 데스크톱은 홈 › 대분류(검색 분류 화면) › 항목 경로와 출처를, 모바일은 대분류 꼬리표를 보여 준다(모바일 출처는 평균 아래에 따로 둔다). */
@@ -36,11 +34,7 @@ export function ItemHeader({
 }) {
   const t = useTranslations('items');
   const categoryLabel = useCategoryLabel();
-  const tErrors = useTranslations('errors');
-  const tActions = useTranslations('common.actions');
-  const { data, isPending, isError, error, refetch } = useQuery(
-    npayQueries.detail(code),
-  );
+  const { data, isPending } = useQuery(npayQueries.detail(code));
 
   if (isPending) {
     return (
@@ -55,18 +49,11 @@ export function ItemHeader({
     );
   }
 
-  if (isError) {
+  /** 원인과 다시 시도는 아래 목록의 빈 상태 하나로 모은다(같은 문장·버튼이 화면에 두 번 나오지 않게). 이미 받은 이름이 있으면 다시 받기에 실패해도 그대로 둔다. */
+  if (!data) {
     return (
       <div className="flex flex-col gap-2.5">
         <h1 className="text-title">{t('header.fallbackTitle')}</h1>
-        <div className="flex flex-wrap items-center gap-2" role="alert">
-          <p className="text-body-sm text-text-secondary">
-            {tErrors(errorMessageKey(error))}
-          </p>
-          <Button variant="ghost" size="sm" onClick={() => void refetch()}>
-            {tActions('retry')}
-          </Button>
-        </div>
         <SourceLine dataDate={dataDate} className="max-lg:hidden" />
       </div>
     );

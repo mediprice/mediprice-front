@@ -92,8 +92,8 @@ export function MyHome() {
           </div>
         </div>
       </MyPageHeader>
-      {/** 데스크톱은 하위 화면과 같은 옆 메뉴 배치다. 본문의 목록은 메뉴마다 설명을 붙인 요약이다. */}
-      <MySubPageBody>
+      {/** 내 정보 홈은 설명이 붙은 이 목록이 곧 메뉴다. 같은 다섯 곳을 옆 메뉴로 또 보이지 않는다(옆 메뉴는 하위 화면에서만). */}
+      <MySubPageBody isHub>
         <MyMenuList />
         <Link
           href="/?tour=1"

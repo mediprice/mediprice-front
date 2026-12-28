@@ -72,7 +72,7 @@ export function Composer({
       <label htmlFor={inputId} className="sr-only">
         {t('label')}
       </label>
-      <div className="flex min-h-11 min-w-0 flex-[1_1_12rem] flex-col justify-center rounded-3xl bg-surface-strong px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
+      <div className="flex min-h-11 min-w-0 flex-[1_1_9rem] flex-col justify-center rounded-3xl bg-surface-strong px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
         <textarea
           id={inputId}
           {...field}

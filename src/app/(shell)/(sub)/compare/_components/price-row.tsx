@@ -59,7 +59,7 @@ export function PriceRow({
       <th scope="row" className={LABEL_CELL}>
         {label}
         {sublabel && (
-          <span className="mt-0.5 block text-caption text-text-tertiary">
+          <span className="mt-0.5 block text-caption text-text-secondary">
             {sublabel}
           </span>
         )}
@@ -124,7 +124,7 @@ export function PriceRow({
                 </span>
               )}
               {cell && cell.priceCount > 1 && (
-                <span className="text-caption text-text-tertiary">
+                <span className="text-caption text-text-secondary">
                   {t('variants', { count: cell.priceCount })}
                 </span>
               )}

@@ -35,7 +35,7 @@
     "callLabel": "{name} 전화 걸기 {phone}",
     "compare": {
       "count": "비교함 {count, number}/{max, number}",
-      "needMore": "1곳 더 담으면 비교할 수 있어요.",
+      "needMore": "{count, plural, other {#곳}} 더 담으면 비교할 수 있어요.",
       "go": "비교하기"
     }
   },
