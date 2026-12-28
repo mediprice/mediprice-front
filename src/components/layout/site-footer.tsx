@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -5,6 +6,8 @@ import { LEGAL_FACTS } from '@/config/legal';
 import { cn } from '@/lib/utils';
 
 import { PageContainer } from './page-container';
+
+const GITHUB_URL = 'https://github.com/mediprice';
 
 /** 개인정보 처리방침은 다른 정책과 구별되게 굵게 쓰는 것이 관례다. */
 const POLICY_LINKS = [
@@ -89,7 +92,19 @@ export function SiteFooter({ className }: { className?: string }) {
           </ul>
         </nav>
         <OperatorInfo />
-        <p className="pt-2 text-caption text-text-tertiary">{t('copyright')}</p>
+        <div className="flex flex-wrap items-center gap-x-4 pt-2 text-caption text-text-tertiary">
+          <p>{t('copyright')}</p>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1 hover:text-text-primary hover:underline"
+          >
+            {t('github')}
+            <ExternalLink aria-hidden="true" className="size-4" />
+            <span className="sr-only">{t('newTab')}</span>
+          </a>
+        </div>
       </PageContainer>
     </footer>
   );
