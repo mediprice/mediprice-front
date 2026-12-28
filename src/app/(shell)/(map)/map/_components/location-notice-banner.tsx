@@ -77,7 +77,7 @@ export function LocationNoticeBanner({
             type="button"
             aria-label={t('dismiss')}
             onClick={onDismiss}
-            className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-bg/60"
+            className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-bg/60 active:bg-bg/60"
           >
             <X aria-hidden="true" className="size-5" />
           </button>

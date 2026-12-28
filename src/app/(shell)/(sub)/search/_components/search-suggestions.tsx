@@ -50,7 +50,7 @@ export function SearchSuggestions({
 
       <Link
         href="/ai"
-        className="flex items-center gap-3 rounded-2xl bg-primary-tint p-4 hover:bg-primary-tint-hover lg:px-6 lg:py-5.5"
+        className="flex items-center gap-3 rounded-2xl bg-primary-tint p-4 hover:bg-primary-tint-hover active:bg-primary-tint-pressed lg:px-6 lg:py-5.5"
       >
         <Sparkles aria-hidden="true" className="size-5 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">

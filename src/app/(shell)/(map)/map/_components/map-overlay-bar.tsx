@@ -35,7 +35,7 @@ export function MapOverlayBar({
   const tField = useTranslations('home.categories');
   const isFloating = variant === 'floating';
   const pill = cn(
-    'flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-label whitespace-nowrap',
+    'flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-label whitespace-nowrap',
     isFloating ? 'bg-bg shadow-float' : 'border border-border bg-bg',
   );
   /** 지도 위에서는 연파랑이 묻혀 진한 파랑으로 채우고, 패널 안에서는 Chip과 같은 연파랑이다. */
@@ -80,8 +80,10 @@ export function MapOverlayBar({
                 name: itemName ?? t('itemFallback'),
               })}
               className={cn(
-                'flex size-8 items-center justify-center rounded-full',
-                isFloating ? 'hover:bg-bg/15' : 'hover:bg-primary-tint-pressed',
+                'touch-target flex size-8 items-center justify-center rounded-full',
+                isFloating
+                  ? 'hover:bg-bg/15 active:bg-bg/15'
+                  : 'hover:bg-primary-tint-pressed active:bg-primary-tint-pressed',
               )}
             >
               <X aria-hidden="true" className="size-4" />

@@ -26,7 +26,7 @@ export function HospitalActionBar({
     <div
       role="region"
       aria-label={t('label')}
-      className="fixed inset-x-0 bottom-0 z-(--z-bottom-cta) flex gap-2 border-t border-hairline bg-bg px-3 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-(--z-bottom-cta) flex flex-wrap gap-2 border-t border-hairline bg-bg pt-2.5 px-page pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
     >
       <FavoriteButton
         ykiho={hospital.ykiho}
@@ -46,7 +46,7 @@ export function HospitalActionBar({
         position={position}
         variant="primary"
         size="lg"
-        className="flex-1"
+        className="min-w-0 flex-[1_1_8rem]"
       />
     </div>
   );
