@@ -1,14 +1,14 @@
 {
   "operator": {
-    "name": null,
-    "representative": null,
+    "name": "Mediprice 운영팀",
+    "representative": false,
     "businessRegistrationNumber": false,
-    "address": null,
+    "address": false,
     "email": "khm1102@proton.me",
     "phone": "010-5924-5650"
   },
   "privacyOfficer": {
-    "name": false,
+    "name": "Mediprice 운영팀",
     "position": false,
     "email": "khm1102@proton.me",
     "phone": "010-5924-5650"
