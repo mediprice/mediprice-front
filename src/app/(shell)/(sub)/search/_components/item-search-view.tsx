@@ -2,12 +2,14 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
+  regionQuery,
   type ServiceRegion,
   sidoCodesOf,
 } from '@/features/regions/service-region';
@@ -53,6 +55,17 @@ export function ItemSearchView({
   const total = query.data ? totalCount(query.data.pages) : undefined;
   const pages = query.data?.pages.map((page) => page.content) ?? [];
   const items = pages.flat();
+  /** 가격이 있는 항목 하나만 맞으면 고르는 단계 없이 가격 화면으로 바로 보낸다. 기록을 바꿔치기해 뒤로 가도 다시 튕기지 않는다. */
+  const only =
+    items.length === 1 && !query.hasNextPage && items[0]?.hasPrice
+      ? items[0].code
+      : undefined;
+  const router = useRouter();
+  useEffect(() => {
+    if (!only) return;
+    const search = new URLSearchParams({ ...regionQuery(region), q: keyword });
+    router.replace(`/items/${encodeURIComponent(only)}?${search}`);
+  }, [only, region, keyword, router]);
 
   const header = (
     <ResultHeader
@@ -72,7 +85,7 @@ export function ItemSearchView({
     />
   );
 
-  if (query.isPending || isFallbackPending) {
+  if (query.isPending || isFallbackPending || only) {
     return (
       <>
         {header}

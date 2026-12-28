@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -35,6 +36,7 @@ export function ItemHeader({
   const t = useTranslations('items');
   const categoryLabel = useCategoryLabel();
   const { data, isPending } = useQuery(npayQueries.detail(code));
+  const searched = useSearchParams().get('q')?.trim();
 
   if (isPending) {
     return (
@@ -61,6 +63,10 @@ export function ItemHeader({
 
   const title = formatItemPath(data.name, data.mdivName);
   const explanation = itemExplanation(data);
+  /** 검색에서 바로 넘어왔는데 이름이 검색어와 다르면(일상 말로 찾은 공식 이름) 어떤 말로 찾았는지 알려 준다. */
+  const compact = (text: string) => text.replace(/\s/g, '').toLowerCase();
+  const showSearched =
+    !!searched && !compact(title).includes(compact(searched));
   const categoryQuery = new URLSearchParams({
     ...(data.mdivCode && { code: data.mdivCode }),
     ...regionQuery(region),
@@ -86,6 +92,11 @@ export function ItemHeader({
         <h1 className="min-w-0 flex-[1_1_10rem] text-title">{title}</h1>
         <ShareButton className="mt-1 shrink-0" />
       </div>
+      {showSearched && (
+        <p className="text-body-sm text-text-secondary">
+          {t('header.searchedBy', { query: searched })}
+        </p>
+      )}
       {(explanation.path.length > 0 ||
         explanation.detail ||
         explanation.description) && (
