@@ -194,7 +194,7 @@ describe('refreshResponse', () => {
 
     expect(response.status).toBe(401);
     const cookies = response.headers.getSetCookie();
-    expect(cookies).toHaveLength(2);
+    expect(cookies).toHaveLength(3);
     expect(cookies.every((c) => /Max-Age=0/i.test(c))).toBe(true);
   });
 

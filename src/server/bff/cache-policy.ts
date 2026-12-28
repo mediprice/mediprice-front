@@ -14,6 +14,13 @@ const PUBLIC_GET_PATHS = [
   /^\/api\/hospitals\/[^/]+\/prices(\/history)?$/,
 ];
 
+export function isPublicGet(method: string, backendPath: string) {
+  return (
+    method === 'GET' &&
+    PUBLIC_GET_PATHS.some((pattern) => pattern.test(backendPath))
+  );
+}
+
 /** 로그인하지 않은 사용자의 공개 조회 성공 응답만 CDN에 잠깐 둔다. 그 밖에는 모두 no-store다. */
 export function cacheControlFor({
   method,
@@ -27,9 +34,6 @@ export function cacheControlFor({
   status: number;
 }) {
   const isCacheable =
-    method === 'GET' &&
-    !hasSession &&
-    status === 200 &&
-    PUBLIC_GET_PATHS.some((pattern) => pattern.test(backendPath));
+    !hasSession && status === 200 && isPublicGet(method, backendPath);
   return isCacheable ? PUBLIC_CACHE : NO_STORE;
 }

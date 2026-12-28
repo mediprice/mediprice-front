@@ -12,8 +12,8 @@ export function TurnFailure({
   failure,
   onRetry,
 }: {
-  /** resumeAfterLogin은 비회원 한도에 걸린 뒤 로그인했을 때다. */
-  failure: Failure | 'resumeAfterLogin';
+  /** resumeAfterLogin은 비회원 한도에 걸린 뒤 로그인했을 때, resumeNextDay는 한도에 걸린 뒤 날짜가 바뀌었을 때다. */
+  failure: Failure | 'resumeAfterLogin' | 'resumeNextDay';
   onRetry?: () => void;
 }) {
   const t = useTranslations('ai.failure');

@@ -7,7 +7,8 @@ import { API, server } from '@/test/server';
 
 import { DELETE, GET, PATCH, POST, PUT } from './route';
 
-const { access: ACCESS_COOKIE } = sessionCookieNames();
+const { access: ACCESS_COOKIE, signedIn: SIGNED_IN_COOKIE } =
+  sessionCookieNames();
 
 const ctx = (...path: string[]) => ({ params: Promise.resolve({ path }) });
 const withAccess = { [ACCESS_COOKIE]: 'a1' };
@@ -235,6 +236,84 @@ describe('GET /bff/api/**', () => {
     expect(await response.json()).toMatchObject({
       code: 'UPSTREAM_UNAVAILABLE',
     });
+  });
+});
+
+describe('Access가 만료된 회원(로그인 표시만 남음)', () => {
+  const expired = { [SIGNED_IN_COOKIE]: '1' };
+
+  function backend(path: string) {
+    let calls = 0;
+    server.use(
+      http.all(`${API}${path}`, ({ request }) => {
+        calls += 1;
+        expect(request.headers.has('authorization')).toBe(false);
+        return HttpResponse.json([]);
+      }),
+    );
+    return () => calls;
+  }
+
+  it.each([
+    ['AI 턴', POST, 'POST', ['ai', 'chat', 'turn']],
+    ['병원 후기', GET, 'GET', ['hospitals', 'H1', 'reviews']],
+  ])(
+    '%s은 비회원으로 보내지 않고 401로 재발급을 거치게 한다',
+    async (_name, handler, method, path) => {
+      const calls = backend(`/api/${path.join('/')}`);
+
+      const response = await handler(
+        bffRequest(`/bff/api/${path.join('/')}`, {
+          method,
+          cookies: expired,
+          body: method === 'POST' ? { input: 'a' } : undefined,
+        }),
+        ctx(...path),
+      );
+
+      expect(response.status).toBe(401);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(calls()).toBe(0);
+    },
+  );
+
+  it('익명 요청 헤더가 있으면 그대로 통과한다', async () => {
+    const calls = backend('/api/hospitals/nearby');
+
+    const response = await GET(
+      bffRequest('/bff/api/hospitals/nearby', {
+        cookies: expired,
+        headers: { 'x-mediprice-anonymous': '1' },
+      }),
+      ctx('hospitals', 'nearby'),
+    );
+
+    expect(response.status).toBe(200);
+    expect(calls()).toBe(1);
+  });
+
+  it('누구에게나 답이 같은 공개 조회는 재발급 없이 통과한다', async () => {
+    const calls = backend('/api/regions/sido');
+
+    const response = await GET(
+      bffRequest('/bff/api/regions/sido', { cookies: expired }),
+      ctx('regions', 'sido'),
+    );
+
+    expect(response.status).toBe(200);
+    expect(calls()).toBe(1);
+  });
+
+  it('로그인 표시가 없는 비회원의 AI 턴은 그대로 통과한다', async () => {
+    const calls = backend('/api/ai/chat/turn');
+
+    const response = await POST(
+      bffRequest('/bff/api/ai/chat/turn', { method: 'POST', body: {} }),
+      ctx('ai', 'chat', 'turn'),
+    );
+
+    expect(response.status).toBe(200);
+    expect(calls()).toBe(1);
   });
 });
 

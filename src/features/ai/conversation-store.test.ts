@@ -1,7 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { kstDate } from '@/lib/kst-date';
 import { server } from '@/test/server';
+
+import { isOverDailyLimit } from './conversation';
 
 const storage = vi.hoisted(() => {
   const values = new Map<string, string>();
@@ -279,6 +282,34 @@ describe('conversationStore', () => {
       failure: 'interrupted',
       pendingInput: '허리가 아파요',
     });
+  });
+
+  it('날짜 없이 저장된 옛 대화는 그대로 열고 한도 잠금만 푼다', async () => {
+    storage.setItem(
+      CONVERSATION_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        state: {
+          messages: [{ id: 'u1', role: 'user', text: '허리가 아파요' }],
+          serverState: null,
+          status: 'failed',
+          pendingInput: '허리가 아파요',
+          requestId: 'r1',
+          failure: 'quota',
+          hasEmergency: false,
+          remainingTurns: 0,
+          dailyScope: 'member',
+        },
+      }),
+    );
+    const store = setup();
+
+    await store.persist.rehydrate();
+
+    const state = store.getState();
+    expect(state.messages).toHaveLength(1);
+    expect(state.dailyDate).toBeNull();
+    expect(isOverDailyLimit(state, 'member', kstDate())).toBe(false);
   });
 
   it('형식이 틀린 저장 값은 버리고 새 대화로 시작한다', async () => {

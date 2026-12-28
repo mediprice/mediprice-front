@@ -1,8 +1,8 @@
 import { LEGAL_FACTS } from '@/config/legal';
 import { safeStorage } from '@/lib/safe-storage';
 
-/** 안내 문구나 legal-facts.json의 AI 값(제공사·학습 이용)이 바뀌면 올린다. 저장된 값과 다르면 안내를 다시 보인다. */
-export const AI_NOTICE_VERSION = '2026-11-19';
+/** 안내 문구가 바뀌면 올린다. legal-facts.json의 AI 값은 noticeVersion이 따로 반영한다. */
+const NOTICE_TEXT_VERSION = '2026-11-19';
 
 /** ai는 첫 전송 전, voice는 첫 음성 입력 전에 확인받는다. */
 export type AiNoticeKind = 'ai' | 'voice';
@@ -11,6 +11,17 @@ const STORAGE_KEYS: Record<AiNoticeKind, string> = {
   ai: 'mediprice:ai-notice',
   voice: 'mediprice:ai-voice-notice',
 };
+
+/** 확인 기록에 남기는 값. 안내에 보이는 업체·국가·학습 이용이 바뀌면 달라져, 미정이거나 예전 값으로 확인한 사람에게 다시 묻는다. */
+export function noticeVersion(
+  facts: Pick<typeof LEGAL_FACTS, 'processors' | 'ai'> = LEGAL_FACTS,
+) {
+  return JSON.stringify([
+    NOTICE_TEXT_VERSION,
+    aiProviders(facts.processors),
+    facts.ai.providerTrainingUse,
+  ]);
+}
 
 type NoticeStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -23,7 +34,7 @@ export function hasAcknowledgedNotice(
 ) {
   if (acknowledgedInMemory.has(kind)) return true;
   try {
-    return storage?.getItem(STORAGE_KEYS[kind]) === AI_NOTICE_VERSION;
+    return storage?.getItem(STORAGE_KEYS[kind]) === noticeVersion();
   } catch {
     return false;
   }
@@ -35,7 +46,7 @@ export function acknowledgeNotice(
 ) {
   acknowledgedInMemory.add(kind);
   try {
-    storage?.setItem(STORAGE_KEYS[kind], AI_NOTICE_VERSION);
+    storage?.setItem(STORAGE_KEYS[kind], noticeVersion());
   } catch {}
 }
 

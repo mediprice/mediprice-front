@@ -17,7 +17,7 @@
 
 - **필수 동의**(`/consent`, `features/auth/components/required-consent-form.tsx`): 첫 로그인 뒤와 `/users/me`의 `requiredConsentsMissing`이 true일 때. 이용약관, 개인정보 수집·이용(항목·목적·보유 기간 표와 거부 권리), 만 `minimumAge`세 이상(`null`이면 14세로 묻는다). 표의 문구는 `auth.consent.summary`에 있어 처리방침 2·3항과 함께 고친다.
 - **건강 정보 동의**(`/my/medical-profile`): 목적·항목·보유 기간·거부 권리와 불이익. 목적 문장은 `ai.medicalProfileSentToProvider`를 따른다.
-- **AI 찾기 안내**(첫 전송·첫 음성 입력 전): 외부 AI 업체는 `processors`의 `llmGateway`·`llmModel`, 학습 이용은 `ai.providerTrainingUse`. 이 값이나 안내 문구를 바꾸면 `features/ai/ai-notice.ts`의 `AI_NOTICE_VERSION`을 올려 다시 보이게 한다.
+- **AI 찾기 안내**(첫 전송·첫 음성 입력 전): 외부 AI 업체는 `processors`의 `llmGateway`·`llmModel`, 학습 이용은 `ai.providerTrainingUse`. 이 값을 바꾸면 이미 확인한 사람에게도 저절로 다시 보인다. 안내 문구를 바꾸면 `features/ai/ai-notice.ts`의 `NOTICE_TEXT_VERSION`을 올린다.
 - **권리침해 신고**(`/hospitals/[ykiho]/review/[reviewId]/claim`, `features/claims/components/claim-privacy-notice.tsx`): 신청인 이름·이메일의 목적·항목·보유 기간(`retention.rightsClaimDays`)·거부 권리를 알리고 동의를 받는다. 안내 문구(`claims.notice`)를 고치면 `CLAIM_PRIVACY_NOTICE_VERSION`과 backend `CLAIMS_PRIVACY_NOTICE_VERSION`을 함께 올린다. 처리 흐름은 후기 운영정책 3·4항, 수집 항목은 처리방침 1~4항에 같은 내용으로 쓴다.
 - **현재 위치**(`/location-terms`): 로그인 회원이 위치정보 이용에 동의하고 브라우저 권한을 허용했을 때만 쓴다. 서버에는 약 1km로 흐린 좌표만 로그인 없이 보내고 저장하지 않으며, 위치를 쓴 시각·목적만 회원 번호와 함께 보관 기간 동안 기록한다(탈퇴 뒤에도). 약관 문구와 신고번호, 보관 기간, 흐린 좌표가 개인위치정보인지는 운영자와 법률 검토가 정한다(`docs/coding-convention.md` 13.5).
 
@@ -30,5 +30,5 @@
 - **결정할 것**
   - 처리방침 변경을 어떻게 알릴지, 그리고 `PRIVACY` 버전을 올릴지. 올리면 모든 회원이 필수 동의를 다시 하게 된다. 지금은 올리지 않았다.
   - 변경 이력 표(`closing-sections.tsx`)에 줄을 더할 시행일.
-  - 나이대·알레르기가 외부 언어 모델 제공자에게 가는 것이 기존 국외 이전 고지(AI 찾기 입력)로 충분한지. AI 찾기 안내 문구에 이 항목을 더하면 `AI_NOTICE_VERSION`을 올린다.
+  - 나이대·알레르기가 외부 언어 모델 제공자에게 가는 것이 기존 국외 이전 고지(AI 찾기 입력)로 충분한지. AI 찾기 안내 문구에 이 항목을 더하면 `NOTICE_TEXT_VERSION`을 올린다.
   - 위치를 AI 찾기에도 쓰는 것을 기존 위치 동의 범위로 볼지(설계에서는 같은 목적으로 보고 위치 약관 버전을 올리지 않았다).

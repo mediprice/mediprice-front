@@ -179,7 +179,7 @@ export function NearbyView({
   const scroller = useRef<HTMLDivElement | null>(null);
   const isDesktop = useMediaQuery('(min-width: 64rem)');
   const item = useQuery(npayQueries.detail(code));
-  const { query, hospitals, average } = useItemNearby({
+  const { query, hospitals, search, average } = useItemNearby({
     code,
     position,
     radius,
@@ -239,7 +239,7 @@ export function NearbyView({
 
   const map = (
     <LazyHospitalMap
-      search={{ center: position, radius }}
+      search={search}
       markers={markers}
       selectedId={selectedId}
       onSelect={select}
@@ -318,6 +318,18 @@ export function NearbyView({
             </li>
           ))}
         </ul>
+      ) : query.isError && hospitals.length === 0 ? (
+        <div role="alert" className="flex flex-col items-start gap-3 py-6">
+          <p className="text-body">{t('error')}</p>
+          <Button
+            variant="tint"
+            size="md"
+            isLoading={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            {tActions('retry')}
+          </Button>
+        </div>
       ) : hospitals.length === 0 ? (
         <div className="flex flex-col items-start gap-3 py-6">
           <p className="text-body">{t('empty')}</p>

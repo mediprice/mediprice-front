@@ -86,6 +86,8 @@ const storedSchema = z.object({
   hasEmergency: z.boolean(),
   remainingTurns: z.number().int().nonnegative().nullable(),
   dailyScope: z.enum(['anonymous', 'member']).nullable().default(null),
+  /** 날짜를 적기 전에 저장된 대화에는 없다. 없으면 한도 잠금을 풀고 백엔드 답을 따른다. */
+  dailyDate: z.string().nullable().catch(null),
   context: z
     .object({
       location: z
@@ -115,6 +117,7 @@ function pickConversation(state: ConversationStore): Conversation {
     hasEmergency,
     remainingTurns,
     dailyScope,
+    dailyDate,
     context,
     needsLocation,
   } = state;
@@ -128,6 +131,7 @@ function pickConversation(state: ConversationStore): Conversation {
     hasEmergency,
     remainingTurns,
     dailyScope,
+    dailyDate,
     context,
     needsLocation,
   };

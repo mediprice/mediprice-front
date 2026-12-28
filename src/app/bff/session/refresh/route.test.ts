@@ -79,7 +79,7 @@ describe('POST /bff/session/refresh', () => {
 
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({ code: 'UNAUTHORIZED' });
-    expect(response.headers.getSetCookie()).toHaveLength(2);
+    expect(response.headers.getSetCookie()).toHaveLength(3);
   });
 
   it('백엔드가 거부하면 401이고 쿠키를 지운다', async () => {
@@ -96,7 +96,7 @@ describe('POST /bff/session/refresh', () => {
 
     expect(response.status).toBe(401);
     const cookies = response.headers.getSetCookie();
-    expect(cookies).toHaveLength(2);
+    expect(cookies).toHaveLength(3);
     expect(cookies.every((c) => /Max-Age=0/i.test(c))).toBe(true);
   });
 

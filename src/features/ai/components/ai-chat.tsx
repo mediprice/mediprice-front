@@ -38,6 +38,7 @@ import { useVoiceInput } from '@/features/ai/use-voice-input';
 import { useSession } from '@/features/auth/use-session';
 import { locationUsageMutations } from '@/features/map/queries';
 import { useStableLocationAccess } from '@/features/map/use-location-access';
+import { useKstDate } from '@/lib/use-kst-date';
 import { cn } from '@/lib/utils';
 
 import { AiNoticeDialog } from './ai-notice-dialog';
@@ -141,7 +142,8 @@ export function AiChat() {
   const [draft, setDraft] = useState<string | null>(null);
   const hasTakenQueue = useRef(false);
 
-  const isOverDaily = isOverDailyLimit(conversation, scope);
+  const today = useKstDate();
+  const isOverDaily = isOverDailyLimit(conversation, scope, today);
   const isOpen = canSend(conversation) && !isOverDaily;
   const isLocked = status === 'stopped' || status === 'ended' || isOverDaily;
   const lastMessage = messages.at(-1);
@@ -152,7 +154,7 @@ export function AiChat() {
         : isMember
           ? AI_DAILY_LIMIT.member
           : AI_DAILY_LIMIT.anonymous,
-    remaining: dailyRemaining(conversation, scope),
+    remaining: dailyRemaining(conversation, scope, today),
   };
 
   useEffect(() => {
@@ -352,7 +354,13 @@ export function AiChat() {
               {status === 'failed' && failure && !isOverDaily && (
                 <div data-chat-item>
                   <TurnFailure
-                    failure={failure === 'quota' ? 'resumeAfterLogin' : failure}
+                    failure={
+                      failure !== 'quota'
+                        ? failure
+                        : conversation.dailyScope === scope
+                          ? 'resumeNextDay'
+                          : 'resumeAfterLogin'
+                    }
                     onRetry={
                       canRetry(conversation) ? () => retry(scope) : undefined
                     }

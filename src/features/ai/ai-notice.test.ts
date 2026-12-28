@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { LEGAL_FACTS } from '@/config/legal';
+
 import {
   acknowledgeNotice,
-  AI_NOTICE_VERSION,
   aiProviders,
   forgetNoticesInMemory,
   hasAcknowledgedNotice,
+  noticeVersion,
 } from './ai-notice';
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -17,6 +19,26 @@ function memoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
+const UNDECIDED = {
+  ai: { ...LEGAL_FACTS.ai, providerTrainingUse: null },
+  processors: LEGAL_FACTS.processors.map((processor) => ({
+    ...processor,
+    company: null,
+    countries: null,
+  })),
+};
+
+/** 확정된 값의 예. 실제 업체가 아니다. */
+function decided(
+  task: (typeof LEGAL_FACTS.processors)[number]['task'],
+): typeof UNDECIDED.processors {
+  return UNDECIDED.processors.map((processor) =>
+    processor.task === task
+      ? { ...processor, company: 'Example', countries: ['US'] }
+      : processor,
+  ) as typeof UNDECIDED.processors;
+}
+
 afterEach(() => forgetNoticesInMemory());
 
 describe('AI 안내 확인 기록', () => {
@@ -26,7 +48,7 @@ describe('AI 안내 확인 기록', () => {
     expect(hasAcknowledgedNotice('ai', storage)).toBe(false);
     acknowledgeNotice('ai', storage);
 
-    expect(storage.values.get('mediprice:ai-notice')).toBe(AI_NOTICE_VERSION);
+    expect(storage.values.get('mediprice:ai-notice')).toBe(noticeVersion());
     forgetNoticesInMemory();
     expect(hasAcknowledgedNotice('ai', storage)).toBe(true);
   });
@@ -36,6 +58,26 @@ describe('AI 안내 확인 기록', () => {
 
     expect(hasAcknowledgedNotice('ai', storage)).toBe(false);
   });
+
+  it.each([
+    ['ai', 'mediprice:ai-notice'],
+    ['voice', 'mediprice:ai-voice-notice'],
+  ] as const)(
+    '%s: 다른 업체 값으로 확인했으면 다시 확인받는다',
+    (kind, key) => {
+      const previous = noticeVersion({
+        ...LEGAL_FACTS,
+        processors: decided('llmGateway'),
+      });
+
+      expect(
+        hasAcknowledgedNotice(kind, memoryStorage({ [key]: previous })),
+      ).toBe(false);
+      expect(
+        hasAcknowledgedNotice(kind, memoryStorage({ [key]: noticeVersion() })),
+      ).toBe(true);
+    },
+  );
 
   it('글 안내와 음성 안내는 따로 기록한다', () => {
     const storage = memoryStorage();
@@ -58,6 +100,27 @@ describe('AI 안내 확인 기록', () => {
     expect(hasAcknowledgedNotice('ai', broken)).toBe(false);
     acknowledgeNotice('ai', broken);
     expect(hasAcknowledgedNotice('ai', broken)).toBe(true);
+  });
+});
+
+describe('noticeVersion', () => {
+  const undecided = noticeVersion(UNDECIDED);
+
+  it.each([
+    ['중계 업체', { ...UNDECIDED, processors: decided('llmGateway') }],
+    ['모델 업체', { ...UNDECIDED, processors: decided('llmModel') }],
+    [
+      '학습 이용',
+      { ...UNDECIDED, ai: { ...UNDECIDED.ai, providerTrainingUse: false } },
+    ],
+  ])('%s가 정해지면 달라진다', (_name, facts) => {
+    expect(noticeVersion(facts)).not.toBe(undecided);
+  });
+
+  it('안내에 보이지 않는 업체가 정해져도 그대로다', () => {
+    expect(
+      noticeVersion({ ...UNDECIDED, processors: decided('database') }),
+    ).toBe(undecided);
   });
 });
 

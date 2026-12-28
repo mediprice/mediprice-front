@@ -52,5 +52,16 @@ export function useItemNearby({
     return sort === 'price' ? byPriceThenDistance(within) : within;
   }, [query.data, position, radius, sort]);
 
-  return { query, hospitals, average: regionSummary.data?.avgPrice };
+  /** 지도는 search가 새 객체면 처음 범위로 다시 맞추므로 값이 같으면 같은 객체를 준다. */
+  const search = useMemo(
+    () => ({ center: position, radius }),
+    [position, radius],
+  );
+
+  return {
+    query,
+    hospitals,
+    search,
+    average: regionSummary.data?.avgPrice,
+  };
 }

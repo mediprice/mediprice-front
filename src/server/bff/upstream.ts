@@ -102,7 +102,7 @@ export function forwardHeaders(
 /** 플랫폼 함수 제한보다 먼저 끊어 AI 응답처럼 긴 호출도 우리 에러 본문으로 끝나게 한다. 본문 전송까지 포함한 시간이다. */
 const UPSTREAM_TIMEOUT_MS = 35_000;
 
-function isTimeout(error: unknown) {
+export function isTimeout(error: unknown) {
   return error instanceof Error && error.name === 'TimeoutError';
 }
 

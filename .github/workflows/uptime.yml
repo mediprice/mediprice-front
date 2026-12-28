@@ -1,0 +1,38 @@
+name: Uptime
+
+on:
+  schedule:
+    # Off the hour: GitHub delays or drops jobs scheduled at busy minutes.
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Neither URL may touch the database, which would keep it awake.
+      # The home page revalidates through the backend, so check a static page.
+      - name: Check site and backend
+        run: |
+          failed=0
+          for url in \
+            https://www.mediprice.app/terms \
+            https://prod.mediprice.app/actuator/health/liveness
+          do
+            status=$(curl --silent --show-error --fail --output /dev/null \
+              --write-out '%{http_code}' --max-time 15 \
+              --retry 5 --retry-delay 30 --retry-all-errors "$url") || true
+            if [ "$status" = 200 ]; then
+              echo "OK $url"
+            else
+              echo "::error::$url returned HTTP $status"
+              failed=1
+            fi
+          done
+          exit "$failed"

@@ -4,7 +4,16 @@ import { unwrap } from '@/lib/api/unwrap';
 
 import { createPublicApi } from './public-client';
 
-afterEach(() => vi.restoreAllMocks());
+const env = vi.hoisted(() => ({
+  NEXT_PUBLIC_API_URL: 'http://api.test',
+  BFF_SHARED_SECRET: undefined as string | undefined,
+}));
+vi.mock('@/env', () => ({ env }));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  env.BFF_SHARED_SECRET = undefined;
+});
 
 function mockFetch() {
   return vi
@@ -47,5 +56,22 @@ describe('createPublicApi', () => {
     expect(headers.get('cookie')).toBeNull();
     expect(init).toMatchObject({ next: { revalidate: 86_400 } });
     expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it.each([
+    ['있으면 사용자 IP 없이 비밀값만 보낸다', 'secret-0123456789'],
+    ['없으면 비밀값 헤더도 뺀다', undefined],
+  ])('BFF 비밀값이 %s', async (_name, secret) => {
+    env.BFF_SHARED_SECRET = secret;
+    const fetchMock = mockFetch();
+
+    await unwrap(createPublicApi({ revalidate: 300 }).GET('/api/regions/sido'));
+
+    const [request, init] = fetchMock.mock.calls[0] ?? [];
+    const { headers } = request as Request;
+    expect(headers.get('x-mediprice-bff-secret')).toBe(secret ?? null);
+    expect(headers.has('x-mediprice-client-ip')).toBe(false);
+    /** 비밀값이 다른 주소로 따라가지 않게 리다이렉트를 따르지 않는다. */
+    expect(init?.redirect).toBe('manual');
   });
 });

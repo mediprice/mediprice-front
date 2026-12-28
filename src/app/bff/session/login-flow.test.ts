@@ -72,8 +72,13 @@ function routeSessionTo(jar: ReturnType<typeof cookieJar>) {
   );
 }
 
-function startIn(jar: ReturnType<typeof cookieJar>) {
-  const response = startLogin(bffRequest('/bff/session/login?return_to=%2Fmy'));
+async function startIn(jar: ReturnType<typeof cookieJar>) {
+  server.use(
+    http.get(`${API}/actuator/health/liveness`, () => HttpResponse.json({})),
+  );
+  const response = await startLogin(
+    bffRequest('/bff/session/login?return_to=%2Fmy'),
+  );
   jar.store(response);
   return response.headers.get('location') ?? '';
 }
@@ -82,7 +87,7 @@ describe('로그인 시작부터 콜백까지(백엔드 없이 fragment를 흉�
   it('이 브라우저가 시작한 로그인이면 세션 쿠키를 만들고 확인 값 쿠키를 지운다', async () => {
     const jar = cookieJar();
     routeSessionTo(jar);
-    const location = startIn(jar);
+    const location = await startIn(jar);
     expect(jar.has('mp_login_state')).toBe(true);
 
     const result = await completeOAuthCallback(backendCallbackHash(location), {
@@ -99,8 +104,8 @@ describe('로그인 시작부터 콜백까지(백엔드 없이 fragment를 흉�
   it('다른 브라우저에서 시작한 로그인의 콜백 주소를 열면 세션을 만들지 않는다', async () => {
     const victim = cookieJar();
     routeSessionTo(victim);
-    startIn(victim);
-    const otherLocation = startIn(cookieJar());
+    await startIn(victim);
+    const otherLocation = await startIn(cookieJar());
 
     const result = await completeOAuthCallback(
       backendCallbackHash(otherLocation),
@@ -123,7 +128,7 @@ describe('로그인 시작부터 콜백까지(백엔드 없이 fragment를 흉�
   it('로그인을 시작하지 않은 브라우저는 세션을 만들지 않는다', async () => {
     const jar = cookieJar();
     routeSessionTo(jar);
-    const otherLocation = startIn(cookieJar());
+    const otherLocation = await startIn(cookieJar());
 
     const result = await completeOAuthCallback(
       backendCallbackHash(otherLocation),
