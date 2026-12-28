@@ -1,6 +1,5 @@
 'use client';
 
-import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { PriceFilters } from '@/features/npay/price-filters';
@@ -8,7 +7,7 @@ import type { PriceFilters } from '@/features/npay/price-filters';
 import { useApplyFilters } from './use-apply-filters';
 
 /**
- * 목록이 평균과 견줄 수 있는 가격만 담았는지 알리고 모두 보기와 오가게 한다.
+ * 병원 수 옆에서 평균과 차이가 큰 가격을 몇 건 뺐는지 알리고 모두 보기와 오가게 한다. 이유 문장은 모두 보기에서만 목록 위에 쓴다.
  * 뺀 가격이 없으면(백엔드가 범위를 모르거나 모두 범위 안) 기본 화면에서는 그리지 않는다.
  */
 export function PriceScopeNotice({
@@ -26,21 +25,15 @@ export function PriceScopeNotice({
   if (!isAll && excludedCount <= 0) return null;
 
   return (
-    <div className="flex flex-col gap-1 rounded-lg bg-surface-strong px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-      <p className="flex flex-1 gap-2 text-body-sm text-text-secondary">
-        <Info
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0 text-text-tertiary"
-          strokeWidth={1.75}
-        />
-        <span>
-          {isAll ? t('all') : t('comparable', { count: excludedCount })}{' '}
-          <span className="text-text-tertiary">{t('reason')}</span>
+    <p className="ml-auto flex items-center gap-2 text-caption text-text-secondary lg:ml-0">
+      {!isAll && (
+        <span className="tabular-nums">
+          {t('excluded', { count: excludedCount })}
         </span>
-      </p>
+      )}
       <button
         type="button"
-        className="-my-1 min-h-11 shrink-0 self-end rounded-md text-label text-primary-text hover:underline sm:self-auto"
+        className="touch-target rounded-sm text-label text-primary-text hover:underline"
         onClick={() => {
           const { prices: _prices, ...rest } = filters;
           applyFilters(isAll ? rest : { ...filters, prices: 'all' }, {
@@ -50,6 +43,6 @@ export function PriceScopeNotice({
       >
         {isAll ? t('showComparable') : t('showAll')}
       </button>
-    </div>
+    </p>
   );
 }

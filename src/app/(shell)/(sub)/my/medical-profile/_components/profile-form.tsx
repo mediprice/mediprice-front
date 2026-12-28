@@ -148,7 +148,7 @@ export function ProfileForm({ profile }: { profile: MedicalProfile | null }) {
       noValidate
       aria-labelledby="medical-profile-title"
       onSubmit={handleSubmit(handleSave)}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-7"
     >
       <ConsentField
         id={`${id}-consent`}
@@ -174,11 +174,12 @@ export function ProfileForm({ profile }: { profile: MedicalProfile | null }) {
         />
       ))}
       <p className="text-caption text-text-tertiary">
-        {profile
+        {/** 저장 응답에 날짜가 빠져 와도 날짜 포매터가 오류(Invalid time value)를 내지 않게 한다. */}
+        {profile?.updatedAt
           ? t('updatedAt', {
               date: format.dateTime(new Date(profile.updatedAt), 'date'),
             })
-          : t('notSaved')}
+          : !profile && t('notSaved')}
       </p>
       {/** 긴 폼이라 모바일은 저장 바를 화면 아래에 붙인다. 폼 안에서만 붙어 있어 끝에 오면 제자리에 놓이고 내용을 가리지 않는다. */}
       <div

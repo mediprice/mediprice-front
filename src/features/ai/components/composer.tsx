@@ -67,12 +67,12 @@ export function Composer({
   return (
     <form
       onSubmit={(event) => void submit(event)}
-      className="flex flex-wrap items-end gap-2 border-t border-border bg-bg py-2.5 px-page lg:mx-8 lg:mb-7 lg:rounded-2xl lg:border lg:border-border-strong/40 lg:p-2.5 lg:px-2.5 lg:focus-within:border-primary"
+      className="flex flex-wrap items-end gap-2 border-t border-hairline bg-bg py-2.5 px-page lg:px-8 lg:py-4"
     >
       <label htmlFor={inputId} className="sr-only">
         {t('label')}
       </label>
-      <div className="flex min-h-11 min-w-0 flex-[1_1_12rem] flex-col justify-center rounded-3xl bg-surface-strong px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring lg:rounded-md lg:bg-transparent lg:px-2">
+      <div className="flex min-h-11 min-w-0 flex-[1_1_9rem] flex-col justify-center rounded-3xl bg-surface-strong px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
         <textarea
           id={inputId}
           {...field}
@@ -112,7 +112,7 @@ export function Composer({
             size="icon"
             aria-label={t('mic')}
             onClick={onMic}
-            className="rounded-full lg:rounded-lg"
+            className="rounded-full"
           >
             <Mic aria-hidden="true" />
           </Button>
@@ -123,7 +123,7 @@ export function Composer({
           aria-label={t('send')}
           isLoading={isSending}
           disabled={!canSubmit}
-          className="rounded-full lg:w-auto lg:rounded-lg lg:px-5"
+          className="rounded-full lg:w-auto lg:px-5"
         >
           <SendHorizontal aria-hidden="true" className="lg:hidden" />
           <span aria-hidden="true" className="hidden lg:inline">

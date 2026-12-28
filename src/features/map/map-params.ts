@@ -116,10 +116,16 @@ export function buildMapQuery(params: MapParams) {
 
 /** 항목 조건을 지운 지도 주소. "이 지역에서 다시 찾기"가 주소창에 바로 쓴 중심·반경을 지키도록 지금 주소에서 만든다. */
 export function mapQueryWithoutItem(currentSearch: string) {
-  const current = parseMapParams(
-    Object.fromEntries(new URLSearchParams(currentSearch)),
-  );
-  return buildMapQuery({ ...current, item: null, back: null, hospital: null });
+  const search = new URLSearchParams(currentSearch);
+  const current = parseMapParams(Object.fromEntries(search));
+  return buildMapQuery({
+    ...current,
+    item: null,
+    back: null,
+    hospital: null,
+    /** 주소에 없던 반경은 항목이 있을 때의 기본값이라, 항목 없는 기본값으로 돌려야 주소에 남지 않는다. */
+    radius: search.has('radius') ? current.radius : defaultRadius(false),
+  });
 }
 
 /** 항목 가격 화면에서 지도로 가는 링크. 지금 필터를 back으로 넘겨 돌아올 때 되살린다. */

@@ -1,5 +1,5 @@
 /** 첫 방문 안내 순서. 실제 홈의 data-tour 요소를 차례로 밝힌다. */
-export const TOUR_STEPS = ['ask', 'location', 'fields', 'try'] as const;
+export const TOUR_STEPS = ['ask', 'location'] as const;
 export type TourStep = (typeof TOUR_STEPS)[number];
 
 const TOUR_SEEN_KEY = 'mediprice:tour-seen';

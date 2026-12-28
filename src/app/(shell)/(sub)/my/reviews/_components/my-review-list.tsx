@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useWhenOnline } from '@/features/feedback/require-online';
 import { ReviewNoticeBanner } from '@/features/reviews/components/review-notice-banner';
 import { reviewQueries } from '@/features/reviews/queries';
 import { useReviewNotice } from '@/features/reviews/review-notice';
@@ -21,6 +22,7 @@ export function MyReviewList() {
   const t = useTranslations('reviews.my');
   const tErrors = useTranslations('errors');
   const tActions = useTranslations('common.actions');
+  const whenOnline = useWhenOnline();
   const reviews = useInfiniteQuery(reviewQueries.mine());
   const [notice, setNotice] = useReviewNotice('my');
   const [noticeCount, setNoticeCount] = useState(0);
@@ -40,8 +42,15 @@ export function MyReviewList() {
     return (
       <div role="status" className="flex flex-col gap-4">
         <Skeleton className="h-7 w-40" />
-        <Skeleton className="h-36 rounded-xl" />
-        <Skeleton className="h-36 rounded-xl" />
+        <ul className="-mt-4 divide-y divide-hairline">
+          {[0, 1].map((index) => (
+            <li key={index} className="space-y-1.5 py-4">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-56 max-w-full" />
+              <Skeleton className="h-4 w-full" />
+            </li>
+          ))}
+        </ul>
         <span className="sr-only">{t('title')}</span>
       </div>
     );
@@ -75,7 +84,6 @@ export function MyReviewList() {
           icon={<MessageSquareText />}
           title={t('emptyTitle')}
           description={t('emptyDescription')}
-          className="py-16"
           action={
             <Button asChild variant="tint" size="md">
               <Link href="/">{t('browse')}</Link>
@@ -92,10 +100,8 @@ export function MyReviewList() {
       <SectionHeader
         id="my-reviews-count"
         title={t('count', { count: total })}
-        description={t('description')}
-        className="lg:[&_p]:hidden"
       />
-      <ul className="flex flex-col gap-3 lg:gap-4">
+      <ul className="-mt-4 flex flex-col divide-y divide-hairline">
         {items.map((review) => (
           <li key={review.id}>
             <MyReviewCard review={review} onDeleted={handleDeleted} />
@@ -108,7 +114,7 @@ export function MyReviewList() {
           size="md"
           className="w-full"
           isLoading={reviews.isFetchingNextPage}
-          onClick={() => void reviews.fetchNextPage()}
+          onClick={whenOnline(() => void reviews.fetchNextPage())}
         >
           {t('more')}
         </Button>

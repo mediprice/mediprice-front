@@ -23,7 +23,7 @@ export function RecentItemChips() {
         id="home-recent-title"
         className="flex items-center gap-1 text-caption-strong text-text-secondary"
       >
-        <History aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        <History aria-hidden="true" className="size-4" />
         {t('title')}
       </h2>
       <ul className="flex min-w-0 flex-wrap gap-2">

@@ -109,8 +109,7 @@ export function ReportsView({ filters }: { filters: ReportFilters }) {
           >
             <CircleCheck
               aria-hidden="true"
-              className="mt-0.5 size-4.5 shrink-0"
-              strokeWidth={1.75}
+              className="mt-0.5 size-5 shrink-0"
             />
             {t(`resolve.done.${notice.action}`, { id: notice.id })}
           </p>

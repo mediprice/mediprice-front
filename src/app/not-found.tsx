@@ -26,7 +26,7 @@ export default async function NotFound() {
       <main
         id="main"
         tabIndex={-1}
-        className="flex flex-1 items-center justify-center py-section outline-none"
+        className="flex-1 pt-4 pb-section outline-none lg:pt-10"
       >
         <EmptyState
           titleAs="h1"

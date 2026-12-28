@@ -15,6 +15,7 @@ import type { NearbySort } from '@/features/map/queries';
 import { findHomeCategory, type HomeCategoryId } from '@/features/npay/catalog';
 import { lastSegment } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
+import { startNavigation } from '@/lib/navigation/start-navigation';
 import { cn } from '@/lib/utils';
 
 import { baseCaptionKey } from './base-caption';
@@ -29,7 +30,7 @@ import { useNearbyResults } from './use-nearby-results';
 
 /**
  * 지도 탭. 처음부터 지도가 화면 전체이고, 내 위치(못 쓰면 시청·도청) 기준 반경 안의 가격 공개 병원을 핀으로 보여 준다.
- * 모바일은 지도 위 시트(목록 → 핀을 누르면 요약 카드 → 펼치면 받을 수 있는 것), 데스크톱은 같은 마크업을 왼쪽 패널 + 오른쪽 지도로 푼다.
+ * 모바일은 지도 위 시트(목록 → 핀을 누르면 요약 카드 → 펼치면 공개 가격 항목), 데스크톱은 같은 마크업을 왼쪽 패널 + 오른쪽 지도로 푼다.
  */
 export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   const t = useTranslations('map');
@@ -69,8 +70,10 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
 
   function clearItem() {
     const query = mapQueryWithoutItem(window.location.search);
+    const href = query ? (`/map?${query}` as const) : '/map';
+    if (!startNavigation(href)) return;
     reset();
-    router.replace(query ? `/map?${query}` : '/map');
+    router.replace(href);
   }
 
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
@@ -104,10 +107,17 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
     });
   }, [selectedId, scroller]);
 
+  const locateLabel = state.isLocating
+    ? t('actions.locating')
+    : state.locationHint === 'login'
+      ? t('actions.myLocationLogin')
+      : t('actions.myLocation');
+
   const overlay = (
     <MapOverlayBar
       item={item}
       itemName={itemName}
+      isItemPending={itemDetail.isPending}
       field={field}
       onFieldChange={changeField}
       onClearItem={clearItem}
@@ -122,6 +132,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       item={item}
       region={initialParams.region}
       back={initialParams.back ?? null}
+      needsLogin={state.locationHint === 'login'}
       isRetrying={state.isLocating || state.isCheckingAccess}
       onRetry={state.requestLocation}
       onDismiss={state.dismissNotice}
@@ -129,7 +140,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   );
 
   const map = (
-    <div className="relative size-full">
+    <div className="relative size-full bg-surface">
       {state.search && (
         <LazyHospitalMap
           search={state.search}
@@ -146,11 +157,8 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
             <Button
               variant="onTint"
               size="icon"
-              aria-label={
-                state.isLocating
-                  ? t('actions.locating')
-                  : t('actions.myLocation')
-              }
+              aria-label={locateLabel}
+              title={locateLabel}
               isLoading={state.isLocating || state.isCheckingAccess}
               onClick={state.requestLocation}
               className="rounded-full shadow-float"
@@ -189,7 +197,13 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       item={item}
       sort={sort}
       onSortChange={setSort}
-      baseCaption={baseCaptionKey(state.source, initialParams.region)}
+      baseCaption={t(
+        `tab.base.${baseCaptionKey(state.source, initialParams.region)}`,
+        { name: state.districtName ?? '', hint: state.locationHint },
+      )}
+      isError={query.isError && !query.isFetchNextPageError}
+      isRetrying={query.isFetching}
+      onRetry={() => void query.refetch()}
       className={notice ? 'lg:pt-4' : undefined}
     />
   );
@@ -201,6 +215,8 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
           ykiho={selectedId}
           distanceMeters={selectedNearby?.distanceMeters ?? null}
           categoryCodes={categoryCodes}
+          item={item}
+          itemName={itemName ?? t('tab.itemFallback')}
           origin={state.userPosition}
           onClose={() => choose(null)}
           onExpand={() => setSnap('full')}
@@ -222,6 +238,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
         <MapOverlayBar
           item={item}
           itemName={itemName}
+          isItemPending={itemDetail.isPending}
           field={field}
           onFieldChange={changeField}
           onClearItem={clearItem}
@@ -254,12 +271,23 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
           inset: 'lg:hidden',
         }}
       >
-        <div className={cn(selectedId && 'max-lg:pt-1')}>
+        <div
+          className={cn(selectedId && 'max-lg:pt-1')}
+          /** 줄을 빠르게 두 번 누르면 두 번째 누름이 그 자리에 새로 뜬 다른 버튼(항목 줄 등)을 누르지 않게 한다. */
+          onClickCapture={(event) => {
+            if (event.detail > 1) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          }}
+        >
           {selectedId ? (
             <HospitalOfferings
               key={selectedId}
               ykiho={selectedId}
               categoryCodes={categoryCodes}
+              item={item}
+              itemName={itemName ?? t('tab.itemFallback')}
               fieldName={field ? tField(field) : null}
               onOpenItem={() => scroller?.scrollTo({ top: 0 })}
             />

@@ -16,28 +16,29 @@
     "targetHospital": "병원",
     "keyword": "검색어",
     "keywordPlaceholder": "진료 항목이나 병원 이름",
+    "keywordRequired": "검색어를 입력해 주세요.",
     "region": "지역",
     "submit": "검색"
   },
   "header": {
     "itemTitle": "''{query}'' 항목 결과",
-    "itemTitleWithCount": "''{query}'' 항목 결과 <em>{count, plural, other {#건}}</em>",
+    "itemTitleWithCount": "''{query}'' 항목 결과 <em>{count, plural, other {#개}}</em>",
     "hospitalTitle": "''{query}'' 병원 결과",
     "hospitalTitleWithCount": "''{query}'' 병원 결과 <em>{count, plural, other {#곳}}</em>",
     "itemDescription": "항목을 고르면 병원별 공개 가격을 비교할 수 있어요.",
-    "itemStatus": "항목 {count, plural, other {#건}}을 찾았어요.",
+    "itemStatus": "항목 {count, plural, other {#개}}를 찾았어요.",
     "hospitalStatus": "병원 {count, plural, other {#곳}}을 찾았어요."
   },
   "item": {
     "viewPrices": "병원별 가격 보기",
     "priceError": "가격을 불러오지 못했어요",
+    "avgIn": "{region} 평균",
     "unpricedTitle": "가격 정보 없는 항목 {count, plural, other {#개}}",
     "unpricedHint": "<nb>{region}</nb>에 공개된 가격이 아직 없는 항목이에요."
   },
   "hospital": {
     "notice": "병원 결과에는 가격이 없어요. 병원을 열고 항목을 고르면 가격을 볼 수 있어요.",
-    "viewDetail": "병원 상세 보기",
-    "duplicateNotice": "같은 이름의 병원이 있어요. 주소와 종별로 구분해 주세요."
+    "duplicateNotice": "같은 이름의 병원이 있어요. 주소와 병원 종류로 구분해 주세요."
   },
   "loadMore": {
     "error": "결과를 더 불러오지 못했어요. 지금까지 본 결과는 그대로 두었어요."
@@ -78,7 +79,7 @@
       "description": "찾는 진료 항목이 정해져 있다면"
     },
     "ai": {
-      "title": "AI로 찾아보기",
+      "title": "AI 찾기",
       "description": "상황을 설명하면 관련 비급여 항목을 찾아 드려요"
     },
     "notice": "공개 가격은 병원이 신고한 기준 가격이라 실제 진료비와 다를 수 있어요."
@@ -90,7 +91,7 @@
     "subCategories": "하위 분류",
     "popular": "자주 찾는 분야",
     "all": "전체",
-    "itemCount": "항목 {count, plural, other {#건}}",
+    "itemCount": "항목 {count, plural, other {#개}}",
     "notFound": "분류를 찾을 수 없어요",
     "notFoundDescription": "주소가 바뀌었거나 없어진 분류예요. 전체 분류에서 다시 골라 주세요.",
     "home": {
@@ -135,7 +136,7 @@
     "unsure": "잘 모르겠어요",
     "unsureDraft": "{name} 쪽이 궁금해요. ",
     "selectedHint": "{name}: {hint}",
-    "showMore": "{count}개 더 보기"
+    "showMore": "{count, number}개 더 보기"
   },
   "breadcrumb": {
     "home": "홈",
@@ -147,6 +148,6 @@
     "category": "{name} 분야 보기"
   },
   "relaxed": {
-    "notice": "''{query}''에 맞는 항목이 없어 ''{relaxed}''(으)로 찾은 결과예요."
+    "notice": "''{query}''에 맞는 항목이 없어 ''{relaxed}'' 검색 결과를 보여 드려요."
   }
 }

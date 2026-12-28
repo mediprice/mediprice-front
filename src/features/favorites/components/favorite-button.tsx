@@ -14,9 +14,10 @@ import {
   type FavoriteSeed,
   isFavoriteIn,
 } from '@/features/favorites/queries';
+import { showToast } from '@/features/feedback/toast-store';
 import { cn } from '@/lib/utils';
 
-type Notice = { id: number; kind: 'added' | 'removed' | 'failed' };
+type Notice = { id: number; kind: 'added' | 'removed' };
 
 /**
  * 병원 관심(찜) 토글. 상태는 바뀌는 접근성 이름("○○ 관심 추가" / "○○ 관심 병원에서 빼기")과 채운 하트로 알린다.
@@ -82,11 +83,9 @@ export function FavoriteButton({
             id: (previous?.id ?? 0) + 1,
             kind: isFavorite ? 'added' : 'removed',
           })),
+        /** 하트가 말없이 되돌아가지 않게 알린다. 토스트가 `role="status"`라 스크린리더 안내를 따로 두지 않는다. */
         onError: (error) => {
-          setNotice((previous) => ({
-            id: (previous?.id ?? 0) + 1,
-            kind: 'failed',
-          }));
+          showToast(t('notice.failed'));
           onError?.(error);
         },
       },
@@ -119,7 +118,7 @@ export function FavoriteButton({
         className={cn(
           'z-10',
           variant === 'icon' &&
-            'text-text-tertiary hover:bg-surface data-[pressed=true]:text-primary',
+            'text-text-tertiary hover:bg-surface active:bg-surface data-[pressed=true]:text-primary',
           variant === 'labeled' && isPressed && 'text-primary-text',
           className,
         )}

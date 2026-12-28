@@ -39,7 +39,6 @@ export function ChatIntro({
                   <ChevronRight
                     aria-hidden="true"
                     className="size-5 shrink-0 text-text-tertiary lg:hidden"
-                    strokeWidth={1.75}
                   />
                 </button>
               </li>

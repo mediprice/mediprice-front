@@ -193,7 +193,7 @@ function NeighborPreview({
         aria-label={tActions('close')}
         className="flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface active:bg-surface-strong"
       >
-        <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <X aria-hidden="true" className="size-5" />
       </button>
     </div>
   );

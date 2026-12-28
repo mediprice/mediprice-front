@@ -89,13 +89,13 @@ export function StickyNames({
       <div
         ref={cloneRef}
         className={cn(
-          'overflow-hidden border-x border-b border-hairline bg-bg shadow-card',
+          'overflow-hidden border-b border-hairline bg-bg',
           !isShown && 'invisible',
         )}
       >
         <table style={tableStyle} className={tableClassName}>
           <colgroup>
-            <col className="w-20 md:w-32 lg:w-47.5" />
+            <col className="w-24 md:w-32 lg:w-47.5" />
             {hospitals.map((hospital) => (
               <col key={hospital.ykiho} />
             ))}
@@ -107,7 +107,10 @@ export function StickyNames({
             <tr>
               <td className={LABEL_CELL}>{label}</td>
               {hospitals.map((hospital, index) => (
-                <td key={hospital.ykiho} className="p-3 align-top lg:px-6">
+                <td
+                  key={hospital.ykiho}
+                  className="px-2.5 py-3 align-top lg:px-6"
+                >
                   <span className="flex items-start gap-2">
                     <CompareNumber value={index + 1} size="sm" />
                     <span className="line-clamp-2 min-w-0 flex-1 pt-0.5 text-label-bold break-keep text-text-primary">

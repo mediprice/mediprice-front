@@ -18,7 +18,7 @@ export function DetailSkeleton() {
         <div className="bg-bg">
           <PageContainer className="flex flex-col gap-3 pt-6 pb-5 lg:pt-8 lg:pb-7">
             <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-9 w-64 max-w-full" />
+            <Skeleton className="h-8 w-64 max-w-full lg:h-10.5" />
             <Skeleton className="h-5 w-72 max-w-full" />
             <Skeleton className="h-11 w-56 max-w-full" />
           </PageContainer>

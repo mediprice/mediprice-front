@@ -2,9 +2,10 @@
 
 import { Check, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { showToast } from '@/features/feedback/toast-store';
 
 import { shareLink, shareUrl } from './share-link';
 
@@ -20,11 +21,19 @@ export function ShareButton({
   const t = useTranslations('common.share');
   const [isCopied, setIsCopied] = useState(false);
 
+  /** 공유 창이 떠 있는 동안의 누름은 무시한다. 겹쳐 부르면 브라우저가 거절해 복사까지 같이 일어난다. */
+  const isSharing = useRef(false);
+
   async function share() {
+    if (isSharing.current) return;
+    isSharing.current = true;
     const result = await shareLink({
       title: document.title,
       url: shareUrl(window.location.href, dropParams),
+    }).finally(() => {
+      isSharing.current = false;
     });
+    if (result === 'failed') showToast(t('failed'));
     if (result !== 'copied') return;
     setIsCopied(true);
     window.setTimeout(() => setIsCopied(false), 2500);

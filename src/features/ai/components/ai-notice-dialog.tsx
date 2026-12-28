@@ -42,7 +42,7 @@ export function AiNoticeDialog({
   const isOpen = kinds.length > 0;
   const hasVoice = kinds.includes('voice');
   const training = LEGAL_FACTS.ai.providerTrainingUse;
-  const icon = { 'aria-hidden': true, strokeWidth: 1.75 } as const;
+  const icon = { 'aria-hidden': true } as const;
 
   return (
     <ResponsiveDialog
@@ -139,11 +139,7 @@ export function AiNoticeDialog({
           className="mt-2 inline-flex min-h-11 items-center gap-1 text-body-sm text-primary-text underline underline-offset-4 hover:decoration-2"
         >
           {t('policyLink')}
-          <ExternalLink
-            aria-hidden="true"
-            className="size-4 shrink-0"
-            strokeWidth={1.75}
-          />
+          <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
           <span className="sr-only">{t('newTab')}</span>
         </a>
       </ResponsiveDialogContent>
@@ -162,7 +158,7 @@ function NoticeItem({
     <li className="flex gap-3 py-3 text-body text-text-primary">
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary [&_svg]:size-4.5"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary [&_svg]:size-5"
       >
         {icon}
       </span>

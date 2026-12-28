@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { appLinkTarget } from './app-link';
+import { startNavigation } from './start-navigation';
 
 /** 다른 핸들러가 이미 막은 클릭은 그대로 둔다. */
 function interceptedHref(event: MouseEvent) {
@@ -46,11 +47,12 @@ export function useLeaveGuard(isDirty: boolean) {
     /** 바뀐 내용이 있으면 확인을 받고, 없으면 바로 옮긴다. */
     requestLeave: (href: string) => {
       if (isDirty) setPendingHref(href);
-      else router.push(href as Route);
+      else if (startNavigation(href)) router.push(href as Route);
     },
     confirmLeave: () => {
       if (!pendingHref) return;
       setPendingHref(null);
+      if (!startNavigation(pendingHref)) return;
       /** 같은 출처의 DOM 링크나 화면이 만든 앱 안 경로라 typedRoutes가 미리 검사할 수 없다. */
       router.push(pendingHref as Route);
     },

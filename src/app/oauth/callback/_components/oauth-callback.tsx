@@ -15,10 +15,13 @@ import {
   runOAuthCallbackOnce,
 } from '@/features/auth/callback';
 import { GoogleLoginButton } from '@/features/auth/components/google-login-button';
+import { CONSENT_PATH } from '@/features/auth/required-consent';
+import { showToast } from '@/features/feedback/toast-store';
 
 type Failure = Extract<CallbackOutcome, { status: 'error' }>;
 
 export function OAuthCallback() {
+  const t = useTranslations('auth');
   const router = useRouter();
   const [failure, setFailure] = useState<Failure | null>(null);
 
@@ -27,14 +30,18 @@ export function OAuthCallback() {
     void runOAuthCallbackOnce().then((outcome) => {
       if (!isActive) return;
       /** returnTo는 sanitizeReturnPath를 거친 같은 출처의 경로다. */
-      if (outcome.status === 'success')
-        router.replace(outcome.returnTo as Route);
-      else setFailure(outcome);
+      if (outcome.status !== 'success') {
+        setFailure(outcome);
+        return;
+      }
+      /** 필수 동의가 남았으면 아직 다 된 것이 아니라 알리지 않는다. 알림은 돌아간 화면(셸)에서 보인다. */
+      if (!outcome.returnTo.startsWith(CONSENT_PATH)) showToast(t('loggedIn'));
+      router.replace(outcome.returnTo as Route);
     });
     return () => {
       isActive = false;
     };
-  }, [router]);
+  }, [router, t]);
 
   return (
     <div className="w-full max-w-100">

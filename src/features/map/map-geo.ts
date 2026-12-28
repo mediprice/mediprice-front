@@ -86,6 +86,23 @@ export function distanceBetween(a: LatLng, b: LatLng) {
   return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(h));
 }
 
+/** 여러 지점 가운데 평균에 가장 가까운 지점. 병원이 흩어진 지역에서도 중심 둘레에 적어도 한 곳은 있게 평균 대신 쓴다. 없으면 null. */
+export function centralPoint(points: readonly LatLng[]): LatLng | null {
+  const mean = (pick: (point: LatLng) => number) =>
+    points.reduce((total, point) => total + pick(point), 0) / points.length;
+  const center = {
+    lat: mean((point) => point.lat),
+    lng: mean((point) => point.lng),
+  };
+  return points.reduce<LatLng | null>(
+    (best, point) =>
+      best && distanceBetween(best, center) <= distanceBetween(point, center)
+        ? best
+        : point,
+    null,
+  );
+}
+
 /** 반경의 1/4 넘게 옮기면 결과가 달라질 만하다고 보고 "이 지역에서 다시 찾기"를 띄운다. */
 export function hasMovedAway(from: LatLng, to: LatLng, radius: number) {
   return distanceBetween(from, to) > radius / 4;
@@ -116,4 +133,24 @@ export function isWithinView(
     Math.abs(point.x - center.x) <= size.width / 2 - padding &&
     Math.abs(point.y - center.y) <= size.height / 2 - padding
   );
+}
+
+/**
+ * 아래쪽이 시트에 `coveredBottom`(px)만큼 가려진 지도에서, 점을 보이는 영역 가운데로 데려오려면 지도 중심을 얼마나 옮겨야 하는지(px).
+ * 이미 보이는 영역의 여백 안쪽이면 `null`이다.
+ */
+export function panIntoVisibleView(
+  point: { x: number; y: number },
+  center: { x: number; y: number },
+  size: { width: number; height: number },
+  padding: number,
+  coveredBottom = 0,
+) {
+  const visibleCenter = { x: center.x, y: center.y - coveredBottom / 2 };
+  const visibleSize = {
+    width: size.width,
+    height: size.height - coveredBottom,
+  };
+  if (isWithinView(point, visibleCenter, visibleSize, padding)) return null;
+  return { x: point.x - visibleCenter.x, y: point.y - visibleCenter.y };
 }

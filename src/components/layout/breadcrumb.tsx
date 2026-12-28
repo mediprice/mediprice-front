@@ -31,11 +31,7 @@ export function BreadcrumbLink<T extends string>({
       >
         {children}
       </Link>
-      <ChevronRight
-        aria-hidden="true"
-        className="size-4 text-text-tertiary"
-        strokeWidth={1.75}
-      />
+      <ChevronRight aria-hidden="true" className="size-4 text-text-tertiary" />
     </li>
   );
 }

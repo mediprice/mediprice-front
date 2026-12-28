@@ -1,16 +1,17 @@
 'use client';
 
-import { Navigation } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
+import { MY_SECTION_BAND } from '@/features/auth/components/my-sub-page-header';
 import { showToast } from '@/features/feedback/toast-store';
 import {
   readDirectionsApp,
   saveDirectionsApp,
 } from '@/features/hospitals/directions-preference';
+import { cn } from '@/lib/utils';
 
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -33,30 +34,19 @@ export function DirectionsAppSection() {
   return (
     <section
       aria-labelledby="account-directions-title"
-      className="flex flex-col gap-3"
+      className={cn('flex flex-col gap-3', MY_SECTION_BAND)}
     >
       <SectionHeader id="account-directions-title" title={t('title')} />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl bg-bg px-4 py-4 shadow-card lg:px-5">
-        <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface text-text-secondary max-[22rem]:hidden [&_svg]:size-5"
-          >
-            <Navigation strokeWidth={1.75} />
-          </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h3 className="text-body break-keep">{t('rowTitle')}</h3>
-            <p className="text-body-sm text-text-secondary">
-              {saved ? t('saved', { app: tApps(saved) }) : t('none')}
-            </p>
-          </div>
-        </div>
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <p className="min-w-0 text-body">
+          {saved ? t('saved', { app: tApps(saved) }) : t('none')}
+        </p>
         {saved && (
           <Button
             variant="neutral"
             size="md"
             onClick={reset}
-            className="w-full md:w-auto"
+            className="shrink-0"
           >
             {t('reset')}
           </Button>

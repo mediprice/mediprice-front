@@ -26,7 +26,7 @@ export function SectionError({
       role="alert"
       aria-busy={isRetrying || undefined}
       className={cn(
-        'flex flex-col items-start gap-3 rounded-xl bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3',
         className,
       )}
     >
@@ -34,16 +34,10 @@ export function SectionError({
         <CircleAlert
           aria-hidden="true"
           className="mt-0.5 size-4 shrink-0 text-danger"
-          strokeWidth={1.75}
         />
         {t(errorMessageKey(error))}
       </p>
-      <Button
-        variant="outline"
-        size="sm"
-        isLoading={isRetrying}
-        onClick={onRetry}
-      >
+      <Button variant="tint" size="sm" isLoading={isRetrying} onClick={onRetry}>
         {tActions('retry')}
       </Button>
     </div>

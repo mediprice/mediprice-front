@@ -13,6 +13,8 @@ import {
 } from '@/components/layout/breadcrumb';
 import { PageContainer } from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
+import { PageTitle } from '@/components/ui/page-title';
+import { Skeleton } from '@/components/ui/skeleton';
 import { MyPageHeader } from '@/features/auth/components/my-page-header';
 import { ClaimPanel } from '@/features/claims/components/claim-panel';
 import { hospitalQueries } from '@/features/hospitals/queries';
@@ -50,7 +52,7 @@ export function ClaimView({
           )}
           <BreadcrumbCurrent>{t('title')}</BreadcrumbCurrent>
         </Breadcrumb>
-        <h1 className="text-title">{t('title')}</h1>
+        <PageTitle inBar>{t('title')}</PageTitle>
         <p className="text-body-sm text-text-secondary">{t('intro')}</p>
         <p className="text-body-sm text-text-secondary">
           {t('memberReport')}{' '}
@@ -61,11 +63,7 @@ export function ClaimView({
             className="inline-flex items-center gap-0.5 text-primary-text underline underline-offset-4 hover:decoration-2"
           >
             {t('policyLink')}
-            <ExternalLink
-              aria-hidden="true"
-              className="size-3.5 shrink-0"
-              strokeWidth={1.75}
-            />
+            <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
             <span className="sr-only">{t('newTab')}</span>
           </a>
         </p>
@@ -73,7 +71,7 @@ export function ClaimView({
       <PageContainer className="flex flex-col gap-6 pt-6 pb-section md:max-w-2xl lg:max-w-page lg:pt-8 [&>*]:lg:max-w-3xl">
         <section
           aria-labelledby="claim-target-title"
-          className="flex flex-col gap-2 rounded-xl bg-bg px-4 py-4 shadow-card max-[22rem]:px-3 lg:bg-surface lg:px-6 lg:shadow-none"
+          className="flex flex-col gap-2 border-b border-hairline pb-6"
         >
           <h2
             id="claim-target-title"
@@ -81,16 +79,14 @@ export function ClaimView({
           >
             {t('target')}
           </h2>
-          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-label-bold">
-            <span>
-              {hospital.data?.name ?? t('targetNumber', { id: reviewId })}
-            </span>
-            {hospital.data && (
-              <span className="text-caption text-text-secondary tabular-nums">
-                {t('targetNumber', { id: reviewId })}
-              </span>
-            )}
-          </p>
+          {/** 내부 후기 번호는 보이지 않는다(접수에는 주소의 번호를 쓴다). 후기는 병원 이름과 아래 작성자·별점·작성일로 알아본다. */}
+          {hospital.isPending ? (
+            <Skeleton className="my-0.5 h-5 w-44" />
+          ) : (
+            <p className="text-label-bold">
+              {hospital.data?.name ?? t('targetFallback')}
+            </p>
+          )}
           {review ? (
             <div className="flex flex-col gap-1.5">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm">
@@ -105,7 +101,7 @@ export function ClaimView({
                   dateTime={review.createdAt}
                   className="text-caption text-text-secondary"
                 >
-                  {format.dateTime(new Date(review.createdAt), 'dateShort')}
+                  {format.dateTime(new Date(review.createdAt), 'date')}
                 </time>
               </p>
               <p className="line-clamp-4 text-body-sm wrap-anywhere whitespace-pre-line">

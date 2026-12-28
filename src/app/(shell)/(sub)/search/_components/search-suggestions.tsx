@@ -23,14 +23,14 @@ export function SearchSuggestions({
   const t = useTranslations('search.suggestions');
   return (
     <aside aria-label={title} className="space-y-4 lg:sticky lg:top-24">
-      <section className="space-y-1 rounded-2xl bg-bg p-4 shadow-card lg:p-6">
+      <section className="space-y-1">
         <h2 className="text-label-bold lg:text-subheading">{title}</h2>
         <ul className="divide-y divide-hairline">
           {links.map((id) => (
             <li key={id}>
               <Link
                 href={suggestionHref(id, keyword, region)}
-                className="flex min-h-11 items-center gap-2 py-3 hover:text-primary-text lg:py-3.5"
+                className="-mx-2 flex min-h-11 items-center gap-2 rounded-xl px-2 py-3 transition-colors duration-150 ease-standard hover:bg-surface active:bg-surface lg:py-3.5"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-label">{t(`${id}.title`)}</span>
@@ -41,7 +41,6 @@ export function SearchSuggestions({
                 <ChevronRight
                   aria-hidden="true"
                   className="size-5 shrink-0 text-text-tertiary"
-                  strokeWidth={1.75}
                 />
               </Link>
             </li>
@@ -53,11 +52,7 @@ export function SearchSuggestions({
         href="/ai"
         className="flex items-center gap-3 rounded-2xl bg-primary-tint p-4 hover:bg-primary-tint-hover lg:px-6 lg:py-5.5"
       >
-        <Sparkles
-          aria-hidden="true"
-          className="size-5 shrink-0 text-primary"
-          strokeWidth={1.75}
-        />
+        <Sparkles aria-hidden="true" className="size-5 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
           <span className="block text-label-bold text-primary-text">
             {t('ai.title')}
@@ -69,7 +64,6 @@ export function SearchSuggestions({
         <ChevronRight
           aria-hidden="true"
           className="size-5 shrink-0 text-primary-text"
-          strokeWidth={1.75}
         />
       </Link>
 

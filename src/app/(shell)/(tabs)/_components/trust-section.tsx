@@ -14,10 +14,10 @@ export function TrustSection({ stats }: { stats: SiteStats | null }) {
       aria-labelledby="home-trust"
       className="border-t-[10px] border-surface bg-bg"
     >
-      <PageContainer className="space-y-4 py-section lg:space-y-6">
+      <PageContainer className="space-y-2 py-section lg:space-y-4">
         <SectionHeader id="home-trust" title={t('title')} />
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4 [&_li>span:last-child]:min-w-0 [&>li]:min-w-0">
-          <li className="flex items-center gap-3 rounded-xl bg-bg p-4 shadow-card lg:p-6">
+        <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-12 [&_li>span:last-child]:min-w-0 [&>li]:min-w-0 [&>li]:border-b [&>li]:border-hairline">
+          <li className="flex items-center gap-3 py-4">
             <span className="relative size-15 shrink-0">
               <Image
                 src="/illustrations/medical-price-document.svg"
@@ -45,7 +45,7 @@ export function TrustSection({ stats }: { stats: SiteStats | null }) {
               </span>
             </span>
           </li>
-          <li className="flex items-center gap-3 rounded-xl bg-bg p-4 shadow-card lg:p-6">
+          <li className="flex items-center gap-3 py-4">
             <Image
               src="/illustrations/source-date.svg"
               alt=""
@@ -63,7 +63,7 @@ export function TrustSection({ stats }: { stats: SiteStats | null }) {
           </li>
         </ul>
         {stats && stats.hospitalCount > 0 && (
-          <div className="@container space-y-3 rounded-xl bg-bg p-4 shadow-card lg:p-6">
+          <div className="pt-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h3 className="text-subheading">{t('stats.label')}</h3>
               {stats.dataDate && (
@@ -74,7 +74,7 @@ export function TrustSection({ stats }: { stats: SiteStats | null }) {
                 </p>
               )}
             </div>
-            <dl className="grid grid-cols-1 gap-2 @min-[24rem]:grid-cols-3">
+            <dl className="grid grid-cols-1 divide-y divide-hairline md:grid-cols-3 md:gap-x-12 md:divide-y-0">
               {(
                 [
                   ['hospitals', stats.hospitalCount],
@@ -84,7 +84,7 @@ export function TrustSection({ stats }: { stats: SiteStats | null }) {
               ).map(([key, count]) => (
                 <div
                   key={key}
-                  className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-lg bg-surface px-4 py-3 @min-[24rem]:flex-col-reverse @min-[24rem]:flex-nowrap @min-[24rem]:items-start @min-[24rem]:justify-end"
+                  className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-3 md:flex-col-reverse md:flex-nowrap md:items-start md:justify-end"
                 >
                   <dt className="text-body-sm text-text-secondary">
                     {t(`stats.${key}`)}

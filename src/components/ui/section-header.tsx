@@ -29,7 +29,7 @@ export function SectionHeader({
         {eyebrow && (
           <p className="text-caption-bold text-primary-text">{eyebrow}</p>
         )}
-        <h2 id={id} className="text-section">
+        <h2 id={id} className="text-heading">
           {title}
         </h2>
         {description && (

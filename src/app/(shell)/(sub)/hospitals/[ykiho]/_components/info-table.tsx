@@ -7,11 +7,11 @@ export function InfoTable({
   rows: { key: string; label: ReactNode; value: ReactNode }[];
 }) {
   return (
-    <dl className="flex flex-col rounded-xl bg-surface px-5 py-1.5 lg:px-6">
+    <dl className="flex flex-col divide-y divide-hairline">
       {rows.map((row) => (
         <div
           key={row.key}
-          className="flex items-start justify-between gap-4 border-b border-border py-3.5 last:border-b-0"
+          className="flex items-start justify-between gap-4 py-3.5"
         >
           <dt className="shrink-0 text-label text-text-secondary">
             {row.label}

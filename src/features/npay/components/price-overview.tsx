@@ -3,11 +3,8 @@ import { useTranslations } from 'next-intl';
 import type { PriceSummary } from '@/features/npay/price-summary';
 import { cn } from '@/lib/utils';
 
-import { PriceSpread } from './price-spread';
-
 /**
- * 극단값에 끌려가는 최저~최고 대신 평균을 크게, 세부 항목별 최저~최고(글자)와 병원 수를 작게 보여 준다(docs 14장).
- * 값 점이 없는 범위 막대는 정보가 없어 쓰지 않는다.
+ * 평균을 크게, 병원 수를 작게 보여 준다. 최저~최고는 항목 화면(견주기 어려운 가격을 뺀 기준)과 숫자가 달라 여기서는 보이지 않는다.
  */
 export function PriceOverview({
   summary,
@@ -33,11 +30,6 @@ export function PriceOverview({
           nb: (chunks) => <span className="whitespace-nowrap">{chunks}</span>,
         })}
       </p>
-      <PriceSpread
-        min={summary.minPrice}
-        max={summary.maxPrice}
-        className="text-caption text-text-tertiary"
-      />
       <p className="text-caption text-text-tertiary tabular-nums">
         {t('hospitals', { count: summary.hospitalCount })}
       </p>

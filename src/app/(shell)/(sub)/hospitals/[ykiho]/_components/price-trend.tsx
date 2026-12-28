@@ -31,16 +31,13 @@ export function PriceTrend({
       : 'down';
 
   return (
-    <section
-      aria-label={t('label')}
-      className="flex flex-col gap-3 rounded-xl bg-surface px-5 py-4 lg:px-6 lg:py-5"
-    >
+    <section aria-label={t('label')} className="flex flex-col gap-3">
       <button
         type="button"
         aria-expanded={isExpanded}
         aria-controls={panelId}
         onClick={() => setIsExpanded((value) => !value)}
-        className="-mx-2 -my-1 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-1 text-left hover:bg-surface-strong"
+        className="-mx-2 -my-1 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-1 text-left hover:bg-surface active:bg-surface"
       >
         <span className="flex min-w-0 flex-col gap-1">
           <span className="text-caption text-text-secondary">{t('label')}</span>
@@ -55,7 +52,6 @@ export function PriceTrend({
           aria-hidden="true"
           data-expanded={isExpanded}
           className="size-5 shrink-0 text-text-secondary transition-transform duration-150 ease-standard data-[expanded=true]:rotate-180"
-          strokeWidth={1.75}
         />
       </button>
       <div id={panelId} hidden={!isExpanded}>

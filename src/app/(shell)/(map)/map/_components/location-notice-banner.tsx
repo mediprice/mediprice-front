@@ -33,6 +33,7 @@ export function LocationNoticeBanner({
   item,
   region,
   back,
+  needsLogin,
   isRetrying,
   onRetry,
   onDismiss,
@@ -42,6 +43,8 @@ export function LocationNoticeBanner({
   region: ServiceRegion;
   /** 항목 가격 화면의 필터 쿼리. 목록으로 돌아갈 때 쓴다. */
   back: string | null;
+  /** 로그인해야 내 위치를 쓸 수 있다는 것을 버튼을 누르기 전에 알린다. */
+  needsLogin: boolean;
   isRetrying: boolean;
   onRetry: () => void;
   onDismiss: () => void;
@@ -66,7 +69,6 @@ export function LocationNoticeBanner({
               'mt-0.5 size-5 shrink-0 @max-[20rem]:hidden',
               isDeferred ? 'text-primary-text' : 'text-warning',
             )}
-            strokeWidth={1.75}
           />
           <p className="min-w-0 flex-1 text-label-bold break-keep text-text-primary">
             {t(TITLE_KEY[notice], { place })}
@@ -77,12 +79,14 @@ export function LocationNoticeBanner({
             onClick={onDismiss}
             className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-bg/60"
           >
-            <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <X aria-hidden="true" className="size-5" />
           </button>
         </div>
         <div className="flex min-w-0 flex-col gap-1 @min-[20rem]:pl-8">
           <p className="text-body-sm break-keep text-text-secondary">
-            {t(DESCRIPTION_KEY[notice], { place })}
+            {isDeferred && needsLogin
+              ? t('loginDescription')
+              : t(DESCRIPTION_KEY[notice], { place })}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {(notice === 'unavailable' || isDeferred) && (
@@ -93,7 +97,13 @@ export function LocationNoticeBanner({
                 onClick={onRetry}
               >
                 {isDeferred && <LocateFixed aria-hidden="true" />}
-                {t(isDeferred ? 'useLocation' : 'retry')}
+                {t(
+                  !isDeferred
+                    ? 'retry'
+                    : needsLogin
+                      ? 'loginAndUseLocation'
+                      : 'useLocation',
+                )}
               </Button>
             )}
             {item && (

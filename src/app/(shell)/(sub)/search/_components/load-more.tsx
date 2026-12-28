@@ -1,7 +1,10 @@
+'use client';
+
 import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
+import { useWhenOnline } from '@/features/feedback/require-online';
 import { errorMessageKey } from '@/lib/api/error-message';
 
 /** "더 보기"와 그 실패 배너. 실패해도 이미 본 결과는 그대로 둔다. */
@@ -19,6 +22,7 @@ export function LoadMore({
 }) {
   const t = useTranslations();
   const tErrors = useTranslations('errors');
+  const loadMore = useWhenOnline()(onLoadMore);
 
   if (error) {
     return (
@@ -29,8 +33,7 @@ export function LoadMore({
         <p className="flex items-start gap-2 text-body-sm text-danger">
           <TriangleAlert
             aria-hidden="true"
-            className="mt-0.5 size-4.5 shrink-0"
-            strokeWidth={1.75}
+            className="mt-0.5 size-5 shrink-0"
           />
           <span>
             <span className="block">{t('search.loadMore.error')}</span>
@@ -43,7 +46,7 @@ export function LoadMore({
           variant="onTint"
           size="md"
           isLoading={isFetchingNextPage}
-          onClick={onLoadMore}
+          onClick={loadMore}
           className="w-full lg:w-auto"
         >
           {t('common.actions.retry')}
@@ -59,7 +62,7 @@ export function LoadMore({
         variant="tint"
         size="md"
         isLoading={isFetchingNextPage}
-        onClick={onLoadMore}
+        onClick={loadMore}
         className="w-full lg:w-auto lg:px-8"
       >
         {t('common.actions.more')}

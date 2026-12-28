@@ -12,6 +12,10 @@ describe('baseCaptionKey', () => {
     expect(baseCaptionKey('url', 'gyeonggi')).toBe('mapCenter');
   });
 
+  it('좁힌 시·군·구로 열었으면 그 지역 기준이다', () => {
+    expect(baseCaptionKey('district', 'seoul')).toBe('district');
+  });
+
   it('위치를 못 쓰면 지역 중심(서울시청·경기도청) 기준이라고 알린다', () => {
     expect(baseCaptionKey('fallback', 'metro')).toBe('seoulCityHall');
     expect(baseCaptionKey('fallback', 'seoul')).toBe('seoulCityHall');

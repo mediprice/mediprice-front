@@ -10,9 +10,9 @@
     "intro": "후기 때문에 명예훼손이나 사생활 침해 같은 권리 침해를 당했다면 로그인하지 않아도 신고할 수 있어요. 접수하면 후기를 바로 임시로 가리고 운영자가 검토해요.",
     "memberReport": "광고나 욕설처럼 운영정책에 어긋나는 후기라면 후기 메뉴의 ‘신고’를 이용해 주세요.",
     "policyLink": "후기 운영정책 보기",
-    "newTab": "새 탭에서 열려요",
+    "newTab": "(새 탭에서 열림)",
     "target": "신고할 후기",
-    "targetNumber": "후기 #{id, number}",
+    "targetFallback": "이 병원에 남겨진 후기",
     "targetHint": "후기 내용은 병원 화면의 후기 목록에서 확인할 수 있어요.",
     "anonymous": "익명",
     "rating": "별점 5점 중 {rating}점",
@@ -36,7 +36,7 @@
     },
     "description": "침해 내용",
     "descriptionHint": "후기의 어느 부분이 어떤 권리를 어떻게 침해하는지 적어 주세요. 근거가 있으면 함께 적어 주세요.",
-    "count": "{count, number} / {max, number}",
+    "count": "{count, number}/{max, number}자",
     "role": "신청하는 분",
     "roles": {
       "SELF": "본인",
@@ -50,8 +50,10 @@
     },
     "applicant": "신청인 정보",
     "name": "이름",
+    "namePlaceholder": "예: 홍길동",
     "nameHint": "병원이면 병원 이름과 담당자 이름을 함께 적어 주세요.",
     "email": "이메일",
+    "emailPlaceholder": "name@example.com",
     "emailHint": "처리 결과를 이 이메일로 알려 드려요.",
     "afterTitle": "접수하면 이렇게 처리돼요",
     "after": {
@@ -107,9 +109,9 @@
     "hiddenUntil": "권리침해 신고로 임시로 가렸어요 · {date}까지",
     "reviewing": "권리침해 신고로 임시로 가렸어요 · 검토 중",
     "reasons": "신고 사유: {reasons}",
-    "note": "운영자가 검토해 다시 공개할지 정해요. 그동안 이 후기는 병원 화면에 보이지 않고, 고치거나 지울 수 없어요.",
+    "note": "운영자가 검토해 다시 공개할지 정해요. 그동안 이 후기는 병원 화면에 보이지 않고, 수정하거나 삭제할 수 없어요.",
     "objectionSent": "재게시 요청을 보냈어요. 운영자가 검토할 때 함께 봐요.",
-    "deletedNote": "권리침해 신고를 검토해 삭제 처리했어요. 병원 화면에 다시 공개되지 않고, 고치거나 지울 수 없어요."
+    "deletedNote": "권리침해 신고를 검토해 삭제 처리했어요. 병원 화면에 다시 공개되지 않고, 수정하거나 삭제할 수 없어요."
   },
   "objection": {
     "open": "재게시 요청",
@@ -118,7 +120,7 @@
     "description": "이 후기를 다시 공개해야 하는 이유를 적어 주세요. 운영자가 신고 내용과 함께 검토해요. 요청은 한 번만 보낼 수 있어요.",
     "content": "요청 내용",
     "placeholder": "다시 공개해야 하는 이유를 적어 주세요.",
-    "count": "{count, number} / {max, number}",
+    "count": "{count, number}/{max, number}자",
     "submit": "재게시 요청 보내기",
     "doneTitle": "재게시 요청을 보냈어요",
     "doneDescription": "운영자가 신고 내용과 함께 검토해 다시 공개할지 정해요.",

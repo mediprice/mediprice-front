@@ -2,7 +2,10 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** 결과 없음·조회 실패·로그인 필요 같은 빈 화면의 유일한 형태. 행동은 tint md 버튼 하나를 주로, 더 있으면 ghost 버튼을 아래로 쌓는다. 문구는 호출하는 쪽이 번역해서 넘긴다. */
+/**
+ * 결과 없음·조회 실패·로그인 필요·404 같은 빈 화면의 유일한 형태. 행동은 tint md 버튼 하나를 주로, 더 있으면 ghost 버튼을 아래로 쌓는다. 문구는 호출하는 쪽이 번역해서 넘긴다.
+ * 세로로 가운데 두지 않는다. 위 내용 바로 아래에 두어 아이콘이 위 내용에서 모바일 64px, 데스크톱 88px쯤 떨어지게 한다(자체 여백 48px + 화면 머리 여백).
+ */
 export function EmptyState({
   icon,
   title,
@@ -31,7 +34,7 @@ export function EmptyState({
       {icon && (
         <span
           aria-hidden="true"
-          className="flex size-14 items-center justify-center rounded-full bg-surface text-text-tertiary [&_svg]:size-7 [&_svg]:[stroke-width:1.75]"
+          className="flex size-14 items-center justify-center rounded-full bg-surface text-text-tertiary [&_svg]:size-7"
         >
           {icon}
         </span>

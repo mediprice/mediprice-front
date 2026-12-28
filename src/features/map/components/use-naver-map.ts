@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { env } from '@/env';
@@ -38,6 +39,7 @@ export function useNaverMap(
   initialArea: MapSearchArea,
 ) {
   const clientId = env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID;
+  const legalLabel = useTranslations('map.mapControls')('legal');
   const [handle, setHandle] = useState<NaverHandle | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [initial] = useState(initialArea);
@@ -68,7 +70,7 @@ export function useNaverMap(
           mapDataControlOptions: { position: api.Position.BOTTOM_LEFT },
         });
         created.fitBounds(toNaverBounds(api, initial));
-        logoObserver = keepNaverLinksOutOfTabOrder(container);
+        logoObserver = keepNaverLinksOutOfTabOrder(container, legalLabel);
         setHandle({ api, map: created });
       },
       () => {
@@ -82,7 +84,7 @@ export function useNaverMap(
       runCleanup(() => created?.destroy());
       setHandle(null);
     };
-  }, [clientId, container, initial]);
+  }, [clientId, container, initial, legalLabel]);
 
   const status: MapStatus =
     !clientId || hasFailed ? 'unavailable' : handle ? 'ready' : 'loading';
@@ -91,14 +93,20 @@ export function useNaverMap(
 
 /**
  * 네이버 로고·지도 데이터 링크(외부 사이트)는 보이게 두되 Tab 순서에서는 뺀다. 키보드 사용자가 본문 대신
- * 10px짜리 이름 없는 링크부터 지나지 않게 한다. SDK가 나중에 그리므로 바뀔 때마다 다시 적용한다.
+ * 10px짜리 이름 없는 링크부터 지나지 않게 한다. 글자가 없는 법적 고지 링크(ssl.pstatic.net)에는 이름을 붙인다.
+ * SDK가 나중에 그리므로 바뀔 때마다 다시 적용한다.
  */
-function keepNaverLinksOutOfTabOrder(container: HTMLElement) {
+function keepNaverLinksOutOfTabOrder(
+  container: HTMLElement,
+  legalLabel: string,
+) {
   const apply = () => {
     for (const link of container.querySelectorAll<HTMLAnchorElement>(
-      'a[href*="naver"]',
+      'a[href*="naver"], a[href*="pstatic"]',
     )) {
       if (link.tabIndex !== -1) link.tabIndex = -1;
+      if (!link.textContent.trim() && !link.ariaLabel)
+        link.ariaLabel = legalLabel;
     }
   };
   apply();

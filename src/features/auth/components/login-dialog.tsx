@@ -28,8 +28,7 @@ function newTabLink(href: '/terms' | '/privacy') {
         {chunks}
         <ExternalLink
           aria-hidden="true"
-          className="ml-0.5 inline size-3.5 align-middle"
-          strokeWidth={2}
+          className="ml-0.5 inline size-4 align-middle"
         />
       </a>
     );
@@ -40,7 +39,7 @@ function newTabLink(href: '/terms' | '/privacy') {
 export function LoginDialog() {
   const t = useTranslations('auth.loginDialog');
   const { isOpen, reason, returnTo, opener } = useLoginDialogState();
-  const icon = { 'aria-hidden': true, strokeWidth: 1.75 } as const;
+  const icon = { 'aria-hidden': true } as const;
   const benefits = [
     { key: 'favorite', icon: <Heart {...icon} /> },
     { key: 'history', icon: <Clock {...icon} /> },
@@ -65,10 +64,10 @@ export function LoginDialog() {
         }}
       >
         <div className="flex flex-col gap-5">
-          <p className="text-body text-text-secondary">
+          <p className="text-body text-balance break-keep text-text-secondary">
             {t(`reason.${reason}`)}
           </p>
-          <div className="rounded-lg bg-surface p-4">
+          <div className="border-y border-hairline py-4">
             <p className="text-label-bold text-text-primary">
               {t('benefitsTitle')}
             </p>
@@ -76,7 +75,7 @@ export function LoginDialog() {
               {benefits.map((benefit) => (
                 <li
                   key={benefit.key}
-                  className="flex items-start gap-2.5 text-body-sm text-text-secondary [&_svg]:mt-0.5 [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:text-primary"
+                  className="flex items-start gap-2.5 text-body-sm text-text-secondary [&_svg]:mt-0.5 [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-primary"
                 >
                   {benefit.icon}
                   {t(`benefits.${benefit.key}`)}
@@ -85,7 +84,7 @@ export function LoginDialog() {
             </ul>
           </div>
           <GoogleLoginButton returnTo={returnTo} className="w-full" />
-          <p className="text-body-sm text-text-tertiary">
+          <p className="text-body-sm text-pretty break-keep text-text-tertiary">
             {t.rich('terms', {
               terms: newTabLink('/terms'),
               privacy: newTabLink('/privacy'),

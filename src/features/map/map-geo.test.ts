@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   boundsAround,
+  centralPoint,
   clampRadius,
   clampToKorea,
   defaultRadius,
@@ -9,6 +10,7 @@ import {
   hasMovedAway,
   isInKorea,
   isWithinView,
+  panIntoVisibleView,
   regionCenter,
   roundLatLng,
   SEOUL_CITY_HALL,
@@ -102,6 +104,20 @@ describe('boundsAround', () => {
   });
 });
 
+describe('centralPoint', () => {
+  it('평균에 가장 가까운 지점을 고르고, 하나도 없으면 null이다', () => {
+    const middle = { lat: 37.51, lng: 127.03 };
+    expect(
+      centralPoint([
+        { lat: 37.5, lng: 127 },
+        middle,
+        { lat: 37.55, lng: 127.1 },
+      ]),
+    ).toEqual(middle);
+    expect(centralPoint([])).toBeNull();
+  });
+});
+
 describe('isWithinView', () => {
   const center = { x: 500, y: 300 };
   const size = { width: 1000, height: 600 };
@@ -113,5 +129,26 @@ describe('isWithinView', () => {
   it('여백 안으로 들어가거나 화면 밖이면 옮겨야 한다', () => {
     expect(isWithinView({ x: 980, y: 300 }, center, size, 48)).toBe(false);
     expect(isWithinView({ x: 500, y: -20 }, center, size, 48)).toBe(false);
+  });
+});
+
+describe('panIntoVisibleView', () => {
+  const center = { x: 500, y: 300 };
+  const size = { width: 1000, height: 600 };
+
+  it('가려진 곳이 없고 여백 안쪽이면 옮기지 않는다', () => {
+    expect(panIntoVisibleView({ x: 900, y: 500 }, center, size, 48)).toBeNull();
+  });
+
+  it('시트에 가려진 점은 보이는 영역 가운데로 오게 옮긴다', () => {
+    expect(
+      panIntoVisibleView({ x: 500, y: 500 }, center, size, 48, 300),
+    ).toEqual({ x: 0, y: 350 });
+  });
+
+  it('시트 위로 보이는 점은 그대로 둔다', () => {
+    expect(
+      panIntoVisibleView({ x: 500, y: 200 }, center, size, 48, 300),
+    ).toBeNull();
   });
 });

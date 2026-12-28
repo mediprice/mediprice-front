@@ -1,8 +1,9 @@
 'use client';
 
-import { Share, Sparkles } from 'lucide-react';
+import { Share } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Dialog } from 'radix-ui';
 import {
   useCallback,
   useEffect,
@@ -14,7 +15,6 @@ import {
 import { createPortal } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
-import { queueAsk } from '@/features/ai/queued-ask';
 import {
   INSTALL_HINT_DISMISSED_KEY,
   type InstallHintKind,
@@ -36,8 +36,7 @@ const PAD = 8;
 const noSubscribe = () => () => {};
 
 function targetOf(step: TourStep) {
-  const name = step === 'try' ? 'ask' : step;
-  return document.querySelector<HTMLElement>(`[data-tour="${name}"]`);
+  return document.querySelector<HTMLElement>(`[data-tour="${step}"]`);
 }
 
 function readDismissed() {
@@ -115,8 +114,8 @@ function InstallHint({
 }
 
 /**
- * 모바일 첫 방문 안내. 실제 홈 위에 어두운 막을 깔고 증상 상자 → 위치 → 분야를 차례로 밝혀 짚은 뒤,
- * 마지막에 "어디 한번 찾아볼까요?"로 예시 증상을 직접 보내 보게 한다. 끝나거나 건너뛰면 홈 화면 추가를 한 번 안내한다.
+ * 모바일 첫 방문 안내. 실제 홈 위에 어두운 막을 깔고 증상 상자 → 위치를 차례로 밝혀 짚는다.
+ * 끝나거나 건너뛰면 홈 화면 추가를 한 번 안내한다. 모달이라 Radix Dialog가 포커스를 가두고 뒤 화면을 막는다.
  */
 export function HomeTour() {
   const t = useTranslations('home.tour');
@@ -188,15 +187,6 @@ export function HomeTour() {
     setHint(currentInstallHint());
   }, [forced, router]);
 
-  useEffect(() => {
-    if (!step) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') finish();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [step, finish]);
-
   if (hint) {
     return createPortal(
       <InstallHint kind={hint} onClose={() => setHint(null)} />,
@@ -218,74 +208,84 @@ export function HomeTour() {
       : rect && spaceAbove >= CARD_SPACE
         ? { bottom: window.innerHeight - rect.top + 12 }
         : { bottom: 'calc(var(--spacing-tab-bar) + 0.75rem)' };
-  /** 바깥 요소의 transform이 fixed의 기준을 바꾸지 않도록 body에 그린다. */
-  return createPortal(
-    <div className="fixed inset-0 z-(--z-overlay)">
-      {/** 대상만 밝히는 구멍. 나머지는 어둡게 덮고 누를 수 없게 막는다. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-auto absolute rounded-2xl transition-[top,left,width,height] duration-200 ease-standard motion-reduce:transition-none"
-        style={
-          rect
-            ? {
-                ...rect,
-                boxShadow:
-                  '0 0 0 2px var(--color-bg), 0 0 0 9999px var(--color-overlay)',
-              }
-            : { inset: 0, background: 'var(--color-overlay)' }
-        }
-      />
-      <div
-        ref={cardRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tour-title"
-        aria-describedby="tour-body"
-        tabIndex={-1}
-        className="absolute inset-x-4 flex flex-col gap-2 rounded-xl bg-bg p-4 shadow-float outline-none"
-        style={cardStyle}
-      >
-        <p id="tour-title" className="text-subheading">
-          {t(`steps.${step}.title`)}
-        </p>
-        <p id="tour-body" className="text-body-sm text-text-secondary">
-          {t(`steps.${step}.body`)}
-        </p>
-        {isLast && (
-          <p className="text-caption text-text-tertiary">{t('costHint')}</p>
-        )}
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <span className="text-caption text-text-tertiary tabular-nums">
-            {t('progress', {
-              current: stepIndex + 1,
-              total: TOUR_STEPS.length,
-            })}
-          </span>
-          <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={finish}>
-              {t('skip')}
-            </Button>
-            {isLast ? (
-              <Button
-                size="sm"
-                onClick={() => {
-                  markTourSeen();
-                  queueAsk(t('tryExample'), 'send');
-                  router.push('/ai');
-                }}
-              >
-                <Sparkles aria-hidden="true" />
-                {t('tryButton')}
-              </Button>
-            ) : (
-              <Button size="sm" onClick={() => setStepIndex(stepIndex + 1)}>
-                {t('next')}
-              </Button>
-            )}
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(isOpen) => {
+        if (!isOpen) finish();
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Content
+          aria-labelledby="tour-title"
+          aria-describedby="tour-body"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            cardRef.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const title = document.getElementById('home-title');
+            if (!title) return;
+            title.tabIndex = -1;
+            title.focus({ preventScroll: true });
+          }}
+          onPointerDownOutside={(event) => event.preventDefault()}
+          className="fixed inset-0 z-(--z-overlay) outline-none"
+        >
+          {/** 대상만 밝히는 구멍. 나머지는 어둡게 덮고 누를 수 없게 막는다. */}
+          <div
+            aria-hidden="true"
+            className="absolute rounded-2xl transition-[top,left,width,height] duration-200 ease-standard motion-reduce:transition-none"
+            style={
+              rect
+                ? {
+                    ...rect,
+                    boxShadow:
+                      '0 0 0 2px var(--color-bg), 0 0 0 9999px var(--color-overlay)',
+                  }
+                : { inset: 0, background: 'var(--color-overlay)' }
+            }
+          />
+          <div
+            ref={cardRef}
+            tabIndex={-1}
+            className="absolute inset-x-4 flex flex-col gap-2 rounded-xl bg-bg p-4 shadow-float outline-none"
+            style={cardStyle}
+          >
+            <Dialog.Title id="tour-title" className="text-subheading">
+              {t(`steps.${step}.title`)}
+            </Dialog.Title>
+            <Dialog.Description
+              id="tour-body"
+              className="text-body-sm text-text-secondary"
+            >
+              {t(`steps.${step}.body`)}
+            </Dialog.Description>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-caption text-text-tertiary tabular-nums">
+                {t('progress', {
+                  current: stepIndex + 1,
+                  total: TOUR_STEPS.length,
+                })}
+              </span>
+              <div className="flex gap-2">
+                {!isLast && (
+                  <Button variant="ghost" size="sm" onClick={finish}>
+                    {t('skip')}
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  onClick={isLast ? finish : () => setStepIndex(stepIndex + 1)}
+                >
+                  {t(isLast ? 'done' : 'next')}
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>,
-    document.body,
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

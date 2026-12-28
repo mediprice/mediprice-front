@@ -15,6 +15,7 @@ export function MapOverlayBar({
   variant,
   item,
   itemName,
+  isItemPending = false,
   field,
   onFieldChange,
   onClearItem,
@@ -23,6 +24,8 @@ export function MapOverlayBar({
   variant: 'floating' | 'panel';
   item: string | null;
   itemName: string | null;
+  /** 항목 이름을 받는 중이면 자리표시 문구 대신 빈 줄을 보인다. */
+  isItemPending?: boolean;
   field: HomeCategoryId | null;
   onFieldChange: (field: HomeCategoryId | null) => void;
   onClearItem: () => void;
@@ -35,6 +38,10 @@ export function MapOverlayBar({
     'flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-label whitespace-nowrap',
     isFloating ? 'bg-bg shadow-float' : 'border border-border bg-bg',
   );
+  /** 지도 위에서는 연파랑이 묻혀 진한 파랑으로 채우고, 패널 안에서는 Chip과 같은 연파랑이다. */
+  const on = isFloating
+    ? 'bg-primary text-label-bold text-on-primary'
+    : 'border-primary bg-primary-tint text-label-bold text-primary-text';
   const chips: { id: HomeCategoryId | null; label: string }[] = [
     { id: null, label: t('allFields') },
     ...HOME_CATEGORIES.map(({ id }) => ({ id, label: tField(id) })),
@@ -49,28 +56,35 @@ export function MapOverlayBar({
           isFloating ? 'bg-bg shadow-float' : 'border border-border bg-bg',
         )}
       >
-        <Search
-          aria-hidden="true"
-          className="size-5 shrink-0"
-          strokeWidth={1.75}
-        />
+        <Search aria-hidden="true" className="size-5 shrink-0" />
         {t('searchPlaceholder')}
       </Link>
       {item ? (
         <div className="flex">
-          <span
-            className={cn(pill, 'bg-text-primary pr-1 text-label-bold text-bg')}
-          >
-            {itemName ?? t('itemFallback')}
+          <span className={cn(pill, on, 'pr-1')}>
+            {isItemPending ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-16 animate-pulse rounded-full bg-current opacity-30"
+                />
+                <span className="sr-only">{t('itemFallback')}</span>
+              </>
+            ) : (
+              (itemName ?? t('itemFallback'))
+            )}
             <button
               type="button"
               onClick={onClearItem}
               aria-label={t('clearItem', {
                 name: itemName ?? t('itemFallback'),
               })}
-              className="flex size-8 items-center justify-center rounded-full hover:bg-bg/15"
+              className={cn(
+                'flex size-8 items-center justify-center rounded-full',
+                isFloating ? 'hover:bg-bg/15' : 'hover:bg-primary-tint-pressed',
+              )}
             >
-              <X aria-hidden="true" className="size-4" strokeWidth={2} />
+              <X aria-hidden="true" className="size-4" />
             </button>
           </span>
         </div>
@@ -91,11 +105,7 @@ export function MapOverlayBar({
                 type="button"
                 aria-pressed={isOn}
                 onClick={() => onFieldChange(chip.id)}
-                className={cn(
-                  pill,
-                  isOn &&
-                    'border-text-primary bg-text-primary text-label-bold text-bg',
-                )}
+                className={cn(pill, isOn && on)}
               >
                 {chip.label}
               </button>

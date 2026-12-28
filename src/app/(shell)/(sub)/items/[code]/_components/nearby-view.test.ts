@@ -10,6 +10,15 @@ import { NearbyView } from './nearby-view';
 import { useItemNearby } from './use-item-nearby';
 
 vi.mock('./use-item-nearby');
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => '/items/MX1220000',
+  useRouter: () => ({}),
+}));
+vi.mock('@tanstack/react-query', async (original) => ({
+  ...(await original<object>()),
+  useQuery: () => ({ data: undefined }),
+}));
 vi.mock('@/features/map/components/lazy-hospital-map', () => ({
   LazyHospitalMap: () => null,
 }));

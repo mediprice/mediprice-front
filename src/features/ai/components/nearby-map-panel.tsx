@@ -133,7 +133,6 @@ export function NearbyMapPanel({
           <MapPin
             aria-hidden="true"
             className="size-5 shrink-0 text-primary-text"
-            strokeWidth={1.75}
           />
           {t('title', { place: near.place })}
         </h4>
@@ -244,7 +243,7 @@ function NearbyRow({
     <article
       className={cn(
         'relative flex flex-col gap-2 px-4 py-3.5 transition-colors duration-200 ease-standard',
-        isSelected ? 'bg-primary-tint' : 'hover:bg-surface',
+        isSelected ? 'bg-primary-tint' : 'hover:bg-surface active:bg-surface',
       )}
       onMouseEnter={onSelect}
       onFocus={onSelect}

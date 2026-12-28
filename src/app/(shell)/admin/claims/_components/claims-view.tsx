@@ -93,8 +93,7 @@ export function ClaimsView({ filters }: { filters: ClaimFilters }) {
           <p className="flex min-w-0 flex-[1_1_16rem] items-start gap-2 text-label-bold">
             <TriangleAlert
               aria-hidden="true"
-              className="mt-0.5 size-4.5 shrink-0"
-              strokeWidth={2}
+              className="mt-0.5 size-5 shrink-0"
             />
             {t('overdueNotice', { count: overdueCount })}
           </p>
@@ -131,8 +130,7 @@ export function ClaimsView({ filters }: { filters: ClaimFilters }) {
           >
             <CircleCheck
               aria-hidden="true"
-              className="mt-0.5 size-4.5 shrink-0"
-              strokeWidth={1.75}
+              className="mt-0.5 size-5 shrink-0"
             />
             {t('resolve.done', {
               id: notice.id,

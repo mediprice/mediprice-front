@@ -39,11 +39,7 @@ export function MobileToolbar({
               aria-label={count > 0 ? t('openWithCount', { count }) : undefined}
               className="touch-target inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border-strong bg-bg px-3 text-label text-text-primary active:bg-surface"
             >
-              <SlidersHorizontal
-                aria-hidden="true"
-                className="size-4"
-                strokeWidth={1.75}
-              />
+              <SlidersHorizontal aria-hidden="true" className="size-4" />
               <span className="@max-[16rem]/toolbar:sr-only">{t('open')}</span>
               {count > 0 && (
                 <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption-bold text-on-primary tabular-nums">
@@ -58,7 +54,7 @@ export function MobileToolbar({
           aria-label={tMap('openMap')}
           className="touch-target inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border-strong bg-bg px-3 text-label text-text-primary active:bg-surface"
         >
-          <MapIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <MapIcon aria-hidden="true" className="size-4" />
           <span className="@max-[16rem]/toolbar:sr-only">{t('mapShort')}</span>
         </Link>
         <div className="ml-auto shrink-0">

@@ -199,11 +199,7 @@ function ClaimDetailContent({
                 className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-label text-primary-text hover:underline"
               >
                 {t('detail.hospital')}
-                <ExternalLink
-                  aria-hidden="true"
-                  className="size-4"
-                  strokeWidth={1.75}
-                />
+                <ExternalLink aria-hidden="true" className="size-4" />
                 <span className="sr-only">{t('detail.hospitalHint')}</span>
               </Link>
             </div>

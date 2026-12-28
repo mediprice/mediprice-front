@@ -53,7 +53,7 @@ export function ActiveFilterChips({
       className="touch-target inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-primary bg-primary-tint pr-2.5 pl-3 text-label text-primary-text hover:bg-primary-tint-hover active:bg-primary-tint-pressed"
     >
       {chip.label}
-      <X aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      <X aria-hidden="true" className="size-4" />
     </button>
   ));
 }

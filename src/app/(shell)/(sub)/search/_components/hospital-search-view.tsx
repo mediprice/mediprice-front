@@ -45,8 +45,7 @@ export function HospitalSearchView({
     <p className="mt-2 flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
       <Info
         aria-hidden="true"
-        className="mt-0.5 size-4.5 shrink-0 text-primary"
-        strokeWidth={1.75}
+        className="mt-0.5 size-5 shrink-0 text-primary"
       />
       {t('hospital.notice')}
     </p>
@@ -98,7 +97,7 @@ export function HospitalSearchView({
     return (
       <>
         {header}
-        <PageContainer className="pb-section">
+        <PageContainer className="-mt-2 pb-section lg:mt-2">
           <EmptyState
             icon={<Search />}
             title={t('empty.hospitalTitle', { query: keyword })}
@@ -114,7 +113,7 @@ export function HospitalSearchView({
       {header}
       <ResultsLayout aside={aside}>
         {notice}
-        <ul className="space-y-3 lg:space-y-4">
+        <ul className="divide-y divide-hairline">
           {hospitals.map((hospital) => (
             <li key={hospital.ykiho}>
               <HospitalCard hospital={hospital} />

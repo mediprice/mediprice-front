@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { CenteredDialogContent } from '@/features/auth/components/centered-dialog-content';
 
+/** 쓰던 내용을 두고 나가려 할 때의 확인. `useLeaveGuard`와 함께 쓴다. */
 export function LeaveConfirmDialog({
   open,
   onLeave,
