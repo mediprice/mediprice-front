@@ -10,6 +10,7 @@ import { env } from '@/env';
 import { CLIENT_NAMESPACES, pickMessages } from '@/i18n/message-scope';
 
 import { BRAND_COLORS } from './_components/brand-tile';
+import { SPLASH_SCREENS } from './_components/splash-screens';
 import { Providers } from './providers';
 
 /** og:title·og:description은 비워 두어 공유 미리보기가 화면마다의 title·description을 쓰게 한다. og:image는 opengraph-image.tsx가 채운다. */
@@ -19,7 +20,16 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
     applicationName: t('title'),
     /** iOS 홈 화면에 추가할 때 긴 화면 제목 대신 서비스 이름을 쓴다. */
-    appleWebApp: { title: t('title') },
+    /** Next는 mobile-web-app-capable만 넣는데, 예전 iOS는 이 이름이 있어야 시작 이미지를 쓴다. */
+    other: { 'apple-mobile-web-app-capable': 'yes' },
+    appleWebApp: {
+      capable: true,
+      title: t('title'),
+      startupImage: SPLASH_SCREENS.map(({ id, media }) => ({
+        url: `/splash/${id}`,
+        media,
+      })),
+    },
     title: { default: t('title'), template: t('titleTemplate') },
     description: t('description'),
     openGraph: { type: 'website', siteName: t('title'), locale: 'ko_KR' },
