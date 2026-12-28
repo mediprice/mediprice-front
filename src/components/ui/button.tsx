@@ -26,7 +26,7 @@ const buttonVariants = cva(
         outline:
           'border border-border-strong bg-bg text-text-primary hover:bg-surface active:bg-surface-strong inactive:border-border',
         danger:
-          'bg-danger text-on-primary hover:bg-danger-hover active:bg-danger-pressed inactive:bg-surface-strong',
+          'bg-danger text-on-status hover:bg-danger-hover active:bg-danger-pressed inactive:bg-surface-strong',
         dangerText:
           'bg-surface text-danger hover:bg-surface-strong active:bg-border inactive:bg-surface-strong',
         ghost:

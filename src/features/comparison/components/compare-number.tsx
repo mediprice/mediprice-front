@@ -21,7 +21,7 @@ export function CompareNumber({
         'inline-flex shrink-0 items-center justify-center rounded-full border-2 px-1 text-caption-bold whitespace-nowrap tabular-nums',
         size === 'md' ? 'h-7 min-w-7' : 'h-6 min-w-6',
         isLowest
-          ? 'border-positive bg-positive text-on-primary'
+          ? 'border-positive bg-positive text-on-status'
           : 'border-primary bg-bg text-primary-text',
         className,
       )}

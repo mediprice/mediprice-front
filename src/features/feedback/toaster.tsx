@@ -32,7 +32,7 @@ function coveredBottom(self: Element | null) {
 
 /** 한 줄이면 알약, 두 줄이면 둥근 상자로 보이는 반지름(한 줄 높이의 절반 이상). */
 const SURFACE =
-  'pointer-events-auto rounded-3xl bg-text-primary text-body-sm text-on-primary shadow-float transition-[opacity,translate] duration-200 ease-enter starting:translate-y-2 starting:opacity-0';
+  'pointer-events-auto rounded-3xl bg-text-primary text-body-sm text-bg shadow-float transition-[opacity,translate] duration-200 ease-enter starting:translate-y-2 starting:opacity-0';
 
 /**
  * 결과 알림과 연결 끊김 알약. 화면 아래에 붙은 바 바로 위(없으면 화면 아래)에 뜬다. 낭독기에는 role=status로 한 번 읽힌다.
@@ -90,7 +90,7 @@ export function Toaster() {
                 toast.action?.onClick();
                 dismiss(toast.id);
               }}
-              className="min-h-11 shrink-0 rounded-full px-3 text-label-bold text-on-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-focus-ring-inverse"
+              className="min-h-11 shrink-0 rounded-full px-3 text-label-bold text-bg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-bg"
             >
               {toast.action.label}
             </button>
@@ -99,7 +99,7 @@ export function Toaster() {
             type="button"
             aria-label={t('actions.close')}
             onClick={() => dismiss(toast.id)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-on-primary/80 hover:text-on-primary focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-focus-ring-inverse"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-bg/80 hover:text-bg focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bg"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
