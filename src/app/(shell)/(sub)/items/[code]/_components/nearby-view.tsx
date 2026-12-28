@@ -297,7 +297,7 @@ export function NearbyView({
             value: String(value),
             label: t('radius', { km: value / 1000 }),
           }))}
-          className="min-h-10 w-24 shrink-0 text-label"
+          className="min-h-11 w-24 shrink-0 text-label"
         />
       </div>
     </div>

@@ -68,7 +68,7 @@ export function HospitalPanelHeader({
       <button
         type="button"
         onClick={onBack}
-        className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
+        className="-ml-2 flex min-h-11 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
       >
         <ChevronLeft aria-hidden="true" className="size-5" />
         {t('back')}
@@ -226,7 +226,7 @@ export function HospitalOfferings({
             <button
               type="button"
               onClick={() => setShowAllFields((value) => !value)}
-              className="min-h-10 text-label text-primary-text hover:underline"
+              className="min-h-11 text-label text-primary-text hover:underline"
             >
               {isFiltered ? t('showAllFields') : t('showFewer')}
             </button>
@@ -361,7 +361,7 @@ function ItemPriceView({
       <button
         type="button"
         onClick={onBack}
-        className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
+        className="-ml-2 flex min-h-11 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
       >
         <ChevronLeft aria-hidden="true" className="size-5" />
         {t('backToOfferings')}

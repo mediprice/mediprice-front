@@ -16,7 +16,7 @@ const AGENCIES = [
 ] as const;
 
 const LINK =
-  'text-primary-text underline underline-offset-4 wrap-anywhere hover:decoration-2';
+  'touch-target inline-block text-primary-text underline underline-offset-4 wrap-anywhere hover:decoration-2';
 
 /** 16~17항: 권익침해 구제 방법, 처리방침 변경과 이력. */
 export function ClosingSections() {

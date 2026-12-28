@@ -26,7 +26,7 @@ export function LocationChip({
       {...props}
       href="/map"
       className={cn(
-        'inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-label text-text-secondary hover:bg-surface active:bg-surface',
+        'touch-target inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-label text-text-secondary hover:bg-surface active:bg-surface',
         className,
       )}
     >

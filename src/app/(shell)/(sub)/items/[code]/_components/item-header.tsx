@@ -82,8 +82,8 @@ export function ItemHeader({
           {categoryLabel(data.mdivCode, data.mdivName)}
         </Tag>
       )}
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="text-title">{title}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <h1 className="min-w-0 flex-[1_1_10rem] text-title">{title}</h1>
         <ShareButton className="mt-1 shrink-0" />
       </div>
       {(explanation.path.length > 0 ||

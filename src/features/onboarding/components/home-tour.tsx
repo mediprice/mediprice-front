@@ -77,7 +77,7 @@ function InstallHint({
       role="dialog"
       aria-modal="false"
       aria-labelledby="install-hint-title"
-      className="fixed inset-x-3 bottom-[calc(var(--spacing-tab-bar)+0.75rem)] z-(--z-overlay) flex flex-col gap-3 rounded-xl bg-bg p-4 shadow-float"
+      className="fixed inset-x-3 bottom-[calc(var(--spacing-tab-bar)+env(safe-area-inset-bottom,0px)+0.75rem)] z-(--z-overlay) flex flex-col gap-3 rounded-xl bg-bg p-4 shadow-float"
     >
       <p id="install-hint-title" className="text-subheading">
         {t('title')}

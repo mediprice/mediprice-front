@@ -57,8 +57,8 @@ export function HomeAsk() {
       data-tour="ask"
       className="flex flex-col gap-4 lg:gap-5"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-[1_1_12rem] flex-col gap-1">
           <PageTitle id="home-title">{t('title')}</PageTitle>
           <p className="text-body-sm text-text-secondary lg:text-body-lg">
             {t('subtitle')}

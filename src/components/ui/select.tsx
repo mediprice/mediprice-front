@@ -57,7 +57,7 @@ export function Select({
         className={cn(
           'flex min-h-12 w-full min-w-0 items-center justify-between gap-2 text-left text-field text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring data-disabled:text-text-disabled data-placeholder:text-text-tertiary',
           variant === 'field'
-            ? 'rounded-lg border border-border bg-surface px-4 hover:bg-surface-strong data-[state=open]:border-primary'
+            ? 'rounded-lg border border-border bg-surface px-4 hover:bg-surface-strong active:bg-surface-strong data-[state=open]:border-primary'
             : 'rounded-lg bg-transparent px-0',
           className,
         )}
