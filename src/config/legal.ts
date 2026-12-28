@@ -53,13 +53,13 @@ const legalFactsSchema = z.object({
     name: z.nullable(text),
     representative: optionalText,
     businessRegistrationNumber: optionalText,
-    address: z.nullable(text),
+    address: optionalText,
     email: z.nullable(z.email()),
     phone: optionalText,
   }),
   privacyOfficer: z.object({
-    /** false면 이름을 밝히지 않고 연락처만 보인다. */
-    name: optionalText,
+    /** 개인정보 보호법 제30조: 책임자 성명이나 담당 부서 이름 가운데 하나를 연락처와 함께 밝힌다. */
+    name: z.nullable(text),
     position: optionalText,
     email: z.nullable(z.email()),
     phone: optionalText,
