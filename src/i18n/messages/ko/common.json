@@ -35,7 +35,14 @@
     "operator": "운영자 {name}",
     "officer": "개인정보 보호책임자 {name}",
     "officerContact": "개인정보 보호책임자 {name} ({contact})",
-    "contact": "문의 <link>{email}</link>"
+    "tagline": "병원마다 다른 비급여 진료비를 공개 자료로 한눈에 비교해요.",
+    "serviceTitle": "서비스",
+    "service": {
+      "search": "진료비 검색",
+      "map": "내 주변 지도",
+      "ai": "AI 찾기"
+    },
+    "contactTitle": "문의"
   },
   "status": {
     "loading": "불러오는 중"

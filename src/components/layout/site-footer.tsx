@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { type ReactNode, useId } from 'react';
 
 import { LEGAL_FACTS } from '@/config/legal';
 import { cn } from '@/lib/utils';
@@ -36,20 +37,6 @@ function OperatorInfo() {
           })
         : t('officer', { name: privacyOfficer.name }),
     },
-    operator.email && {
-      key: 'contact',
-      content: t.rich('contact', {
-        email: operator.email,
-        link: (chunks) => (
-          <a
-            href={`mailto:${operator.email}`}
-            className="underline underline-offset-4 hover:text-text-primary"
-          >
-            {chunks}
-          </a>
-        ),
-      }),
-    },
   ].filter((line) => !!line);
 
   if (lines.length === 0) return null;
@@ -66,44 +53,109 @@ function OperatorInfo() {
   );
 }
 
-/** className은 하단 탭바 높이만큼 아래 여백을 줄 때 쓴다(회색 바탕이 끝까지 이어지게). */
+const SERVICE_LINKS = [
+  { key: 'search', href: '/search' },
+  { key: 'map', href: '/map' },
+  { key: 'ai', href: '/ai' },
+] as const;
+
+const LINK_CLASS =
+  'inline-flex min-h-11 items-center gap-1 text-label text-text-secondary hover:text-text-primary hover:underline lg:min-h-9';
+
+function FooterGroup({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <nav aria-labelledby={id} className="min-w-0">
+      <h2 id={id} className="text-caption-strong text-text-tertiary">
+        {title}
+      </h2>
+      <ul className="mt-1 flex flex-col">{children}</ul>
+    </nav>
+  );
+}
+
+/**
+ * 위는 서비스 소개와 링크 묶음(서비스, 약관·정책, 문의), 아래는 데이터 출처와 운영자 정보다.
+ * className은 하단 탭바 높이만큼 아래 여백을 줄 때 쓴다(회색 바탕이 끝까지 이어지게).
+ */
 export function SiteFooter({ className }: { className?: string }) {
   const t = useTranslations('common.footer');
+  const tBrand = useTranslations('common');
+  const { email } = LEGAL_FACTS.operator;
   return (
     <footer className={cn('border-t border-hairline bg-surface', className)}>
-      <PageContainer className="space-y-2 py-8">
-        <p className="text-label-bold text-text-primary">{t('source')}</p>
-        <p className="text-body-sm text-text-secondary">{t('notice')}</p>
-        <nav aria-label={t('policies')} className="pt-2">
-          <ul className="flex flex-wrap gap-x-5">
-            {POLICY_LINKS.map((link) => (
-              <li key={link.key}>
-                <Link
-                  href={link.href}
-                  className={cn(
-                    'inline-flex min-h-11 items-center text-label text-text-secondary hover:text-text-primary hover:underline',
-                    link.emphasized && 'text-label-bold text-text-primary',
-                  )}
+      <PageContainer className="py-10">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+          <div className="flex flex-col gap-2">
+            <p className="text-subheading text-text-primary">
+              {tBrand('brand')}
+            </p>
+            <p className="max-w-sm text-body-sm text-text-secondary">
+              {t('tagline')}
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+            <FooterGroup title={t('serviceTitle')}>
+              {SERVICE_LINKS.map((link) => (
+                <li key={link.key}>
+                  <Link href={link.href} className={LINK_CLASS}>
+                    {t(`service.${link.key}`)}
+                  </Link>
+                </li>
+              ))}
+            </FooterGroup>
+            <FooterGroup title={t('policies')}>
+              {POLICY_LINKS.map((link) => (
+                <li key={link.key}>
+                  <Link
+                    href={link.href}
+                    className={cn(
+                      LINK_CLASS,
+                      link.emphasized && 'text-label-bold text-text-primary',
+                    )}
+                  >
+                    {t(link.key)}
+                  </Link>
+                </li>
+              ))}
+            </FooterGroup>
+            <FooterGroup title={t('contactTitle')}>
+              {email && (
+                <li>
+                  <a
+                    href={`mailto:${email}`}
+                    className={cn(LINK_CLASS, 'wrap-anywhere')}
+                  >
+                    {email}
+                  </a>
+                </li>
+              )}
+              <li>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={LINK_CLASS}
                 >
-                  {t(link.key)}
-                </Link>
+                  {t('github')}
+                  <ExternalLink aria-hidden="true" className="size-4" />
+                  <span className="sr-only">{t('newTab')}</span>
+                </a>
               </li>
-            ))}
-          </ul>
-        </nav>
-        <OperatorInfo />
-        <div className="flex flex-wrap items-center gap-x-4 pt-2 text-caption text-text-tertiary">
-          <p>{t('copyright')}</p>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 hover:text-text-primary hover:underline"
-          >
-            {t('github')}
-            <ExternalLink aria-hidden="true" className="size-4" />
-            <span className="sr-only">{t('newTab')}</span>
-          </a>
+            </FooterGroup>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-col gap-1 border-t border-hairline pt-6 text-caption text-text-tertiary">
+          <p>{t('source')}</p>
+          <p>{t('notice')}</p>
+          <OperatorInfo />
+          <p className="pt-2">{t('copyright')}</p>
         </div>
       </PageContainer>
     </footer>
