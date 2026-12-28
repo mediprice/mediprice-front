@@ -42,7 +42,14 @@
       "map": "내 주변 지도",
       "ai": "AI 찾기"
     },
-    "contactTitle": "문의"
+    "contactTitle": "문의",
+    "settings": {
+      "title": "설정",
+      "dark": "어두운 화면으로 보기",
+      "light": "밝은 화면으로 보기",
+      "install": "앱 설치",
+      "installHelp": "브라우저 메뉴에서 '홈 화면에 추가'를 고르세요. 아이폰 사파리는 아래쪽 공유 버튼 안에 있어요."
+    }
   },
   "status": {
     "loading": "불러오는 중"

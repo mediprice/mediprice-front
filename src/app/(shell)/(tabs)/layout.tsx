@@ -5,6 +5,7 @@ import { BottomTabBar } from '@/components/layout/bottom-tab-bar';
 import { MobileTopBar } from '@/components/layout/mobile-top-bar';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { AccountAction } from '@/features/auth/components/account-action';
+import { FooterSettings } from '@/features/onboarding/components/footer-settings';
 
 import { TopBarSearch } from './_components/top-bar-search';
 
@@ -28,7 +29,10 @@ export default function TabsLayout({ children }: { children: ReactNode }) {
         >
           {children}
         </main>
-        <SiteFooter className="pb-tab-bar lg:pb-0" />
+        <SiteFooter
+          settings={<FooterSettings />}
+          className="pb-tab-bar lg:pb-0"
+        />
       </div>
       <BottomTabBar items={navItems} />
     </>

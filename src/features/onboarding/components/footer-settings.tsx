@@ -1,0 +1,57 @@
+'use client';
+
+import { Download, Moon, Sun } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+
+import { installPrompt } from '@/features/onboarding/install-prompt';
+
+const ITEM_CLASS =
+  'inline-flex min-h-11 items-center gap-1.5 rounded-md text-left text-label whitespace-nowrap text-text-secondary hover:text-text-primary hover:underline lg:min-h-9';
+
+/** 푸터의 화면 모드 전환과 앱 설치. 지금 모드는 html의 data-theme에 있고, 버튼 글자는 CSS로 바꿔 서버 렌더와 어긋나지 않게 한다. */
+export function FooterSettings() {
+  const t = useTranslations('common.footer.settings');
+  const [isHelpShown, setIsHelpShown] = useState(false);
+
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('mediprice:theme', next);
+    } catch {}
+  };
+
+  /** 설치 창을 띄울 수 있으면(안드로이드 크롬 등) 바로 띄우고, 아니면 브라우저 메뉴에서 추가하는 방법을 알려 준다. */
+  const install = () => {
+    if (installPrompt.has()) void installPrompt.show();
+    else setIsHelpShown(true);
+  };
+
+  return (
+    <>
+      <li>
+        <button type="button" onClick={toggleTheme} className={ITEM_CLASS}>
+          <Moon aria-hidden="true" className="size-4 dark:hidden" />
+          <span className="dark:hidden">{t('dark')}</span>
+          <Sun aria-hidden="true" className="hidden size-4 dark:block" />
+          <span className="hidden dark:inline">{t('light')}</span>
+        </button>
+      </li>
+      {/** 이미 홈 화면 앱으로 열었으면 설치할 필요가 없다. */}
+      <li className="[@media(display-mode:standalone)]:hidden">
+        <button type="button" onClick={install} className={ITEM_CLASS}>
+          <Download aria-hidden="true" className="size-4" />
+          {t('install')}
+        </button>
+        <p
+          aria-live="polite"
+          className="max-w-48 text-caption text-text-tertiary"
+        >
+          {isHelpShown && t('installHelp')}
+        </p>
+      </li>
+    </>
+  );
+}
