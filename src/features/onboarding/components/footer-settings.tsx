@@ -24,8 +24,13 @@ export function FooterSettings() {
     const root = document.documentElement;
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
+    const system = window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
     try {
-      localStorage.setItem('mediprice:theme', next);
+      /** 기기 설정과 같아지면 고른 값을 지워, 그 뒤로는 다시 기기 설정을 따라간다. */
+      if (next === system) localStorage.removeItem('mediprice:theme');
+      else localStorage.setItem('mediprice:theme', next);
     } catch {}
   };
 
