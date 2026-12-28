@@ -14,7 +14,7 @@ import { mergeSummaries } from './price-summary';
 
 const ONE_HOUR = 60 * 60 * 1000;
 const PRICE_FETCH_SIZE = 30;
-const NEW_HOSPITALS_PER_PAGE = 10;
+const NEW_HOSPITALS_PER_PAGE = 20;
 const MAX_ROWS_PER_PAGE = 150;
 
 export type NpayPriceCondition = NonNullable<
@@ -107,7 +107,7 @@ export const npayQueries = {
         ),
     }),
 
-  /** 항목별 가격 목록의 "더 보기". 조건별 목록을 가격순으로 합치고, 한 번에 새 병원이 10곳 이상 나오게 읽는다. */
+  /** 항목별 가격 목록의 "더 보기". 조건별 목록을 가격순으로 합치고, 한 번에 새 병원이 20곳 이상 나오게 읽는다. */
   priceList: (
     code: string,
     { conditions, sort }: NpayPriceListParams,
