@@ -103,7 +103,7 @@ export function TrendChart({
                   className={
                     index === last
                       ? 'absolute bottom-full text-caption-bold whitespace-nowrap text-text-primary'
-                      : 'pointer-events-none absolute bottom-full rounded-md bg-text-primary px-1.5 py-0.5 whitespace-nowrap text-on-primary opacity-0 transition-opacity group-hover:opacity-100'
+                      : 'pointer-events-none absolute bottom-full rounded-md bg-text-primary px-1.5 py-0.5 whitespace-nowrap text-bg opacity-0 transition-opacity group-hover:opacity-100'
                   }
                 >
                   {t('pointPrice', { price: point.price })}

@@ -27,6 +27,8 @@
   --color-primary-tint-hover: #e1eaff;
   --color-primary-tint-pressed: #d4e1ff;
   --color-on-primary: #ffffff;
+  /* danger·positive를 면으로 칠했을 때의 글자. 다크에서는 면이 밝아져 어두운 글자로 바뀐다. */
+  --color-on-status: #ffffff;
 
   --color-bg: #ffffff;
   /* 구역 사이 띠·입력 바탕·보조 버튼. 넓은 페이지 바탕으로 쓰지 않는다. */
@@ -337,9 +339,58 @@
   }
 }
 
+/* 다크 모드. 기기 설정을 따르고 앱 안에 따로 전환 버튼을 두지 않는다. 글자는 바탕 위 4.5:1 이상, 아이콘·테두리는 3:1 이상으로 골랐다. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary-text: #8db0ff;
+    --color-primary-tint: #18233f;
+    --color-primary-tint-hover: #1d2b4e;
+    --color-primary-tint-pressed: #23355f;
+    --color-on-status: #121418;
+
+    --color-bg: #121418;
+    --color-surface: #1b1e24;
+    --color-surface-strong: #262a31;
+    --color-hairline: #262a31;
+
+    --color-text-primary: #f1f2f4;
+    --color-text-secondary: #b7bcc6;
+    --color-text-tertiary: #9da3ae;
+    --color-text-disabled: #737986;
+
+    --color-border: #30353d;
+    --color-border-strong: #7a818d;
+
+    --color-positive: #4fc48e;
+    --color-positive-tint: #12291f;
+    --color-warning: #e7a43f;
+    --color-warning-tint: #2d2210;
+    --color-danger: #ff8c8c;
+    --color-danger-hover: #ff9f9f;
+    --color-danger-pressed: #f07a7a;
+    --color-danger-tint: #331a1b;
+
+    --color-cat-orange: #ff9248;
+    --color-cat-orange-tint: #2c1b10;
+    --color-cat-blue: #6f98ff;
+    --color-cat-blue-tint: #18233f;
+    --color-cat-violet: #a68fff;
+    --color-cat-violet-tint: #221b40;
+    --color-cat-green: #57c96b;
+    --color-cat-green-tint: #13291a;
+    --color-cat-teal: #3fc4d6;
+    --color-cat-teal-tint: #0f2a2e;
+    --color-cat-gray: #aeb5bd;
+    --color-cat-gray-tint: #25292e;
+
+    --color-overlay: rgb(0 0 0 / 0.6);
+    --color-focus-ring: #6f98ff;
+  }
+}
+
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: light dark;
     -webkit-tap-highlight-color: transparent;
     /* 포커스·앵커 이동이 고정된 상단 바와 하단 탭바 아래로 숨지 않게 한다. */
     scroll-padding-top: calc(
