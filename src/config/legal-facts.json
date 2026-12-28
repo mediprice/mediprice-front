@@ -14,15 +14,15 @@
     "phone": null
   },
   "effectiveDates": {
-    "TERMS": null,
-    "PRIVACY": null,
-    "LOCATION": null,
-    "REVIEW_POLICY": null
+    "TERMS": "2026-12-29",
+    "PRIVACY": "2026-12-29",
+    "LOCATION": "2026-12-29",
+    "REVIEW_POLICY": "2026-12-29"
   },
   "locationService": {
     "reportNumber": null
   },
-  "minimumAge": null,
+  "minimumAge": 14,
   "retention": {
     "accessLogMonths": null,
     "backupDays": null,
