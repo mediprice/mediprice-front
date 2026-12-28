@@ -2,31 +2,31 @@
   "operator": {
     "name": null,
     "representative": null,
-    "businessRegistrationNumber": null,
+    "businessRegistrationNumber": false,
     "address": null,
-    "email": null,
-    "phone": null
+    "email": "khm1102@proton.me",
+    "phone": "010-5924-5650"
   },
   "privacyOfficer": {
     "name": null,
     "position": null,
-    "email": null,
-    "phone": null
+    "email": "khm1102@proton.me",
+    "phone": "010-5924-5650"
   },
   "effectiveDates": {
-    "TERMS": null,
-    "PRIVACY": null,
-    "LOCATION": null,
-    "REVIEW_POLICY": null
+    "TERMS": "2026-12-29",
+    "PRIVACY": "2026-12-29",
+    "LOCATION": "2026-12-29",
+    "REVIEW_POLICY": "2026-12-29"
   },
   "locationService": {
     "reportNumber": null
   },
-  "minimumAge": null,
+  "minimumAge": 14,
   "retention": {
     "accessLogMonths": null,
-    "backupDays": null,
-    "reviewOnWithdrawal": null,
+    "backupDays": 60,
+    "reviewOnWithdrawal": "anonymize",
     "rightsClaimDays": null,
     "locationUsageDays": 180
   },
