@@ -58,7 +58,8 @@ const legalFactsSchema = z.object({
     phone: optionalText,
   }),
   privacyOfficer: z.object({
-    name: z.nullable(text),
+    /** false면 이름을 밝히지 않고 연락처만 보인다. */
+    name: optionalText,
     position: optionalText,
     email: z.nullable(z.email()),
     phone: optionalText,
