@@ -390,7 +390,8 @@
     --color-cat-gray: #aeb5bd;
     --color-cat-gray-tint: #25292e;
 
-    --color-overlay: rgb(0 0 0 / 0.6);
+    /* 어두운 바탕 위에서는 조금만 덮어도 충분하다. 더 짙으면 안내가 떠 있는 동안 로고와 글자가 사라진다. */
+    --color-overlay: rgb(0 0 0 / 0.4);
     --color-focus-ring: #6f98ff;
   }
 
