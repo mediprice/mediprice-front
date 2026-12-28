@@ -259,36 +259,36 @@ function PriceRowButton({
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span
-          className={cn(
-            'flex items-center gap-1.5 text-label text-text-primary',
-            isSelected && 'text-label-bold text-primary-text',
-          )}
-        >
-          {isSelected && (
-            <Check aria-hidden="true" className="size-4 shrink-0" />
-          )}
-          <span className="min-w-0">
-            <VariantName name={name} />
-          </span>
-        </span>
-        <span className="flex items-end justify-between gap-3">
-          <span className="min-w-0 text-caption text-text-tertiary">
-            {standardName !== name && (
-              <span title={row.itemName} className="block">
-                {standardName}
-              </span>
+        <span className="flex items-start justify-between gap-3">
+          <span
+            className={cn(
+              'flex min-w-0 items-center gap-1.5 text-label text-text-primary',
+              isSelected && 'text-label-bold text-primary-text',
             )}
-            {row.startDate &&
-              t('appliedOn', {
-                date: format.dateTime(new Date(row.startDate), 'date'),
-              })}
+          >
+            {isSelected && (
+              <Check aria-hidden="true" className="size-4 shrink-0" />
+            )}
+            <span className="min-w-0">
+              <VariantName name={name} />
+            </span>
           </span>
           <PriceRange
             min={row.price}
             max={row.price}
             className="shrink-0 text-label-bold text-text-primary"
           />
+        </span>
+        <span className="text-caption text-text-tertiary">
+          {standardName !== name && (
+            <span title={row.itemName} className="block">
+              {standardName}
+            </span>
+          )}
+          {row.startDate &&
+            t('appliedOn', {
+              date: format.dateTime(new Date(row.startDate), 'date'),
+            })}
         </span>
       </span>
       <ChevronRight
@@ -310,14 +310,12 @@ function PriceListSkeleton() {
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
           <div key={index} className="py-1">
             <div className="flex flex-col gap-0.5 py-3">
-              <Skeleton className="my-0.5 h-4.5 w-3/5" />
-              <div className="flex items-end justify-between gap-3">
-                <div className="flex flex-col">
-                  <Skeleton className="my-0.5 h-3.75 w-2/5 min-w-24" />
-                  <Skeleton className="my-0.5 h-3.75 w-24" />
-                </div>
+              <div className="flex items-start justify-between gap-3">
+                <Skeleton className="my-0.5 h-4.5 w-3/5" />
                 <Skeleton className="my-0.5 h-4.5 w-16" />
               </div>
+              <Skeleton className="my-0.5 h-3.75 w-2/5 min-w-24" />
+              <Skeleton className="my-0.5 h-3.75 w-24" />
             </div>
           </div>
         ))}
