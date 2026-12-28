@@ -54,10 +54,10 @@
     },
     {
       "task": "llmGateway",
-      "company": null,
-      "contact": null,
-      "countries": null,
-      "retention": null
+      "company": "몬드리안에이아이 주식회사 (RunYour AI)",
+      "contact": "runyour@mondrian.ai",
+      "countries": ["KR"],
+      "retention": "회원 탈퇴 또는 위탁 계약이 끝날 때까지"
     },
     {
       "task": "llmModel",
