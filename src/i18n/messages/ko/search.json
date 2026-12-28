@@ -57,7 +57,8 @@
   "prompt": {
     "title": "무엇을 찾고 계세요?",
     "itemDescription": "진료 항목 이름을 입력하거나 분류에서 찾아보세요.",
-    "hospitalDescription": "찾는 병원 이름을 입력해 주세요."
+    "hospitalDescription": "찾는 병원 이름을 입력해 주세요.",
+    "popularTitle": "많이 찾는 항목"
   },
   "suggestions": {
     "title": "원하는 항목이 없나요?",

@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowRight, Search } from 'lucide-react';
 import Form from 'next/form';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
@@ -11,6 +10,7 @@ import {
   SERVICE_REGIONS,
   type ServiceRegion,
 } from '@/features/regions/service-region';
+import { SearchField } from '@/features/search/search-field';
 import { useSearchSubmit } from '@/features/search/use-search-submit';
 
 /**
@@ -53,36 +53,15 @@ export function SearchForm({
       aria-label={t('label')}
       className="flex w-full flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-2"
     >
-      <div className="flex min-h-12 items-center gap-2 rounded-full bg-surface-strong pr-1.5 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring md:order-2 md:flex-1 md:pr-4">
-        <label className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="sr-only">{t('keyword')}</span>
-          <Search
-            aria-hidden="true"
-            className="size-5 shrink-0 text-text-tertiary"
-          />
-          <input
-            name="q"
-            type="search"
-            defaultValue={keyword}
-            onInput={clearKeywordError}
-            aria-invalid={isKeywordMissing || undefined}
-            aria-describedby={isKeywordMissing ? errorId : undefined}
-            enterKeyHint="search"
-            autoComplete="off"
-            placeholder={t('keywordPlaceholder')}
-            className="min-h-11 w-full min-w-0 bg-transparent text-field text-text-primary outline-none placeholder:text-text-tertiary"
-          />
-        </label>
-        <Button
-          type="submit"
-          size="icon"
-          variant="tint"
-          aria-label={t('submit')}
-          className="touch-target size-9 rounded-full md:hidden"
-        >
-          <ArrowRight aria-hidden="true" />
-        </Button>
-      </div>
+      <SearchField
+        defaultValue={keyword}
+        autoFocus={!keyword}
+        errorId={errorId}
+        isKeywordMissing={isKeywordMissing}
+        onInput={clearKeywordError}
+        className="md:order-2 md:flex-1 md:pr-4"
+        submitClassName="md:hidden"
+      />
       {isKeywordMissing && (
         <p
           id={errorId}
