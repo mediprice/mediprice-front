@@ -229,7 +229,8 @@
 /* 누를 수 있는 카드의 공통 피드백. 마우스는 그림자, 터치는 바탕색으로 알려 준다. */
 @utility pressable {
   transition-property: box-shadow, background-color;
-  transition-duration: 150ms;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-standard);
   &:hover {
     box-shadow: var(--shadow-float);
   }
@@ -326,6 +327,12 @@
     ):focus
   ) {
     scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+  }
+}
+
+@keyframes soft-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -459,6 +466,33 @@
   [role='button'] {
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  /* 누르거나 마우스를 올릴 때 색이 뚝 바뀌지 않고 부드럽게 바뀐다. 전환을 따로 정한 요소는 그 값을 쓴다. */
+  a,
+  button,
+  summary,
+  label,
+  input,
+  select,
+  textarea,
+  [role='button'],
+  [role='tab'],
+  [role='option'],
+  [role='menuitem'],
+  [role='menuitemradio'] {
+    transition:
+      color 200ms var(--ease-standard),
+      background-color 200ms var(--ease-standard),
+      border-color 200ms var(--ease-standard),
+      box-shadow 200ms var(--ease-standard),
+      opacity 200ms var(--ease-standard);
+  }
+
+  /* 새로 들어온 화면과 목록 줄은 서서히 나타난다. 고정·붙박이 요소가 어긋나지 않게 투명도만 바꾼다. */
+  main > *,
+  main li {
+    animation: soft-in 280ms var(--ease-enter) both;
   }
 
   :focus-visible {

@@ -59,7 +59,7 @@ export function ResponsiveDialogContent({
           'fixed inset-x-0 bottom-0 z-(--z-overlay) flex max-h-[88dvh] flex-col rounded-t-3xl bg-bg pb-safe shadow-sheet outline-none',
           /** 낮은 화면(가로 모드·큰 글자)에서는 머리·바닥이 본문을 가리지 않게 시트 전체를 한 번에 스크롤한다. */
           '[@media(max-height:40rem)]:overflow-y-auto',
-          'duration-200 ease-standard data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom',
+          'duration-300 ease-enter data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom',
           'md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[80dvh] md:w-[calc(100%-4rem)] md:max-w-lg md:-translate-1/2 md:rounded-xl md:pb-0 md:shadow-float',
           'md:data-[state=closed]:fade-out-0 md:data-[state=closed]:slide-out-to-bottom-4 md:data-[state=open]:fade-in-0 md:data-[state=open]:slide-in-from-bottom-4',
           className,
