@@ -491,9 +491,10 @@
   }
 
   /* 새로 들어온 화면과 목록 줄은 서서히 나타난다. 고정·붙박이 요소가 어긋나지 않게 투명도만 바꾼다. */
+  /* 끝난 뒤에도 값을 붙잡아 두면(fill) 구역마다 겹침 순서가 갇혀 펼침 목록이 다음 구역 아래로 깔린다. */
   main > *,
   main li {
-    animation: soft-in 280ms var(--ease-enter) both;
+    animation: soft-in 280ms var(--ease-enter);
   }
 
   :focus-visible {

@@ -7,9 +7,10 @@ import { useTranslations } from 'next-intl';
 import { Chip } from '@/components/ui/chip';
 import { clearRecentItems } from '@/features/recent-items/recent-items';
 import { useRecentItems } from '@/features/recent-items/use-recent-items';
+import { cn } from '@/lib/utils';
 
-/** 다시 온 사람을 위한 최근 본 항목. 이 기기에만 있고 로그인 기록과는 별개다. 서버 렌더에서는 비어 있다. */
-export function RecentItemChips() {
+/** 다시 온 사람을 위한 최근 본 항목. 검색창에 들어갔을 때 그 아래에 뜬다. 이 기기에만 있고 로그인 기록과는 별개다. */
+export function RecentItemChips({ className }: { className?: string }) {
   const t = useTranslations('home.recent');
   const items = useRecentItems();
   if (items.length === 0) return null;
@@ -17,9 +18,9 @@ export function RecentItemChips() {
   return (
     <nav
       aria-labelledby="home-recent-title"
-      className="flex w-full min-w-0 flex-col gap-2"
+      className={cn('flex w-full min-w-0 flex-col gap-2', className)}
     >
-      <div className="flex items-center justify-between gap-2 lg:justify-start lg:gap-3">
+      <div className="flex items-center justify-between gap-2">
         <h2
           id="home-recent-title"
           className="flex items-center gap-1 text-caption-strong text-text-secondary"

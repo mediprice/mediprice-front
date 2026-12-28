@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
-import { RecentItemChips } from '@/app/(shell)/(tabs)/_components/recent-item-chips';
 import { PageContainer } from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
 import { Chip } from '@/components/ui/chip';
@@ -139,7 +138,6 @@ export default async function SearchPage({
         <PageContainer className="pb-section">
           <h1 className="sr-only">{t('topBar.search')}</h1>
           <div className="flex flex-col gap-5 pt-5 empty:hidden">
-            <RecentItemChips />
             {popular.length > 0 && (
               <section
                 aria-labelledby="search-popular-title"

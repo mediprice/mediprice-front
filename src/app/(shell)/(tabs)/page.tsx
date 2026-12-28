@@ -20,7 +20,6 @@ import {
   popularCodesOf,
   prefetchPopularPrices,
 } from './_components/popular-prices';
-import { RecentItemChips } from './_components/recent-item-chips';
 import { TrustSection } from './_components/trust-section';
 
 /** 홈은 제목 틀(%s | Mediprice) 없이 서비스 이름과 하는 일을 함께 쓴다. */
@@ -79,7 +78,6 @@ export default async function HomePage() {
         <div className="lg:mx-auto lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12 lg:py-14 lg:px-page">
           <PageContainer className="flex min-w-0 flex-col gap-4 pt-5 pb-6 md:max-w-2xl lg:max-w-none lg:gap-5 lg:px-0 lg:py-0">
             <HomeAsk />
-            <RecentItemChips />
           </PageContainer>
           <div className="min-w-0 border-t-[10px] border-surface lg:border-t-0 lg:border-l lg:border-hairline lg:pl-12">
             <PageContainer className="py-5 md:max-w-2xl lg:max-w-none lg:px-0 lg:py-0">
