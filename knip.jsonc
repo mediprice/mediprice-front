@@ -1,3 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip/schema.json",
+  // 서비스 워커는 import가 아니라 주소(/sw.js)로 등록한다.
+  "ignore": ["public/sw.js"],
 }
