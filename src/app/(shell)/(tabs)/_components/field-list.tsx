@@ -46,7 +46,7 @@ export function FieldList() {
       <h2 id="home-categories" className="text-heading">
         {t('title')}
       </h2>
-      <ul className="mt-2 flex flex-col divide-y divide-hairline">
+      <ul className="mt-2 grid grid-cols-1 md:grid-cols-2 md:gap-x-12 [&>li]:min-w-0 [&>li]:border-b [&>li]:border-hairline">
         {ids.map((id) => (
           <li key={id}>
             <Row
