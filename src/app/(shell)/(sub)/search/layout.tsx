@@ -9,7 +9,7 @@ export const metadata: Metadata = { robots: { index: false } };
 
 export default function SearchLayout({ children }: { children: ReactNode }) {
   return (
-    <ClientMessages namespaces={['search', 'home.categories']}>
+    <ClientMessages namespaces={['search', 'home.categories', 'home.recent']}>
       <Suspense fallback={null}>
         <ScrollMemory />
       </Suspense>

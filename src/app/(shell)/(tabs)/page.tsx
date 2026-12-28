@@ -62,7 +62,6 @@ export default async function HomePage() {
         'home.recent',
         'home.ask',
         'home.location',
-        'home.search',
         'search.form',
         'home.tour',
       ]}

@@ -86,7 +86,8 @@ export function HospitalDetail({
   const [listRow, setListRow] = useState<string | null>(null);
   /** 모바일 시트의 스크롤 영역. 구역 탭이 이 안의 스크롤을 따라간다. */
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
-  const [snap, setSnap] = useState<SheetSnap>(initialItem ? 'full' : 'half');
+  /** 가격이 이 화면의 본론이라 시트를 다 편 채로 연다. 지도는 시트를 내리거나 위치 구역에서 본다. */
+  const [snap, setSnap] = useState<SheetSnap>('full');
   const detail = useQuery(hospitalQueries.detail(ykiho));
   useRecordView(hospitalQueries.detail(ykiho));
   /** 선택 항목의 상세도 서버가 채우므로, 로그인했으면 항목도 최근 본 기록에 남긴다(서버 렌더 전과 같은 동작). */
