@@ -60,7 +60,7 @@ const SERVICE_LINKS = [
 ] as const;
 
 const LINK_CLASS =
-  'inline-flex min-h-11 items-center gap-1 text-label whitespace-nowrap text-text-secondary hover:text-text-primary hover:underline lg:min-h-9';
+  'inline-flex min-h-11 items-center gap-1 text-label text-text-secondary sm:whitespace-nowrap hover:text-text-primary hover:underline lg:min-h-9';
 
 function FooterGroup({
   title,
@@ -71,7 +71,7 @@ function FooterGroup({
 }) {
   const id = useId();
   return (
-    <nav aria-labelledby={id} className="shrink-0">
+    <nav aria-labelledby={id} className="min-w-0 sm:shrink-0">
       <h2 id={id} className="text-caption-strong text-text-tertiary">
         {title}
       </h2>
@@ -107,7 +107,7 @@ export function SiteFooter({
               {t('tagline')}
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-12 gap-y-8 xl:justify-between">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:flex sm:flex-wrap sm:gap-x-12 xl:justify-between">
             <FooterGroup title={t('serviceTitle')}>
               {SERVICE_LINKS.map((link) => (
                 <li key={link.key}>

@@ -4,15 +4,21 @@ import { Download, Moon, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import {
+  type InstallGuide,
+  installGuide,
+} from '@/features/onboarding/install-hint';
 import { installPrompt } from '@/features/onboarding/install-prompt';
 
 const ITEM_CLASS =
-  'inline-flex min-h-11 items-center gap-1.5 rounded-md text-left text-label whitespace-nowrap text-text-secondary hover:text-text-primary hover:underline lg:min-h-9';
+  'inline-flex min-h-11 items-center gap-1.5 rounded-md text-left text-label text-text-secondary sm:whitespace-nowrap hover:text-text-primary hover:underline lg:min-h-9';
 
 /** 푸터의 화면 모드 전환과 앱 설치. 지금 모드는 html의 data-theme에 있고, 버튼 글자는 CSS로 바꿔 서버 렌더와 어긋나지 않게 한다. */
 export function FooterSettings() {
   const t = useTranslations('common.footer.settings');
-  const [isHelpShown, setIsHelpShown] = useState(false);
+  const [guide, setGuide] = useState<Exclude<InstallGuide, 'prompt'> | null>(
+    null,
+  );
 
   const toggleTheme = () => {
     const root = document.documentElement;
@@ -23,10 +29,15 @@ export function FooterSettings() {
     } catch {}
   };
 
-  /** 설치 창을 띄울 수 있으면(안드로이드 크롬 등) 바로 띄우고, 아니면 브라우저 메뉴에서 추가하는 방법을 알려 준다. */
+  /** 설치 창을 띄울 수 있는 브라우저면 바로 띄우고, 코드로 설치할 수 없는 브라우저면 그 브라우저에서 누를 곳을 알려 준다. */
   const install = () => {
-    if (installPrompt.has()) void installPrompt.show();
-    else setIsHelpShown(true);
+    const kind = installGuide({
+      userAgent: navigator.userAgent,
+      maxTouchPoints: navigator.maxTouchPoints,
+      hasPromptEvent: installPrompt.has(),
+    });
+    if (kind === 'prompt') void installPrompt.show();
+    else setGuide(kind);
   };
 
   return (
@@ -49,7 +60,7 @@ export function FooterSettings() {
           aria-live="polite"
           className="max-w-48 text-caption text-text-tertiary"
         >
-          {isHelpShown && t('installHelp')}
+          {guide && t(`installGuide.${guide}`)}
         </p>
       </li>
     </>
