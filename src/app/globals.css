@@ -190,7 +190,7 @@
 
 /* 페이지 좌우 여백(가로 모드 노치보다 좁아지지 않음)과 겹침 순서. z-index는 z-(--z-header)처럼 이 이름으로만 쓴다. */
 :root {
-  --page-gutter: 1.25rem;
+  --page-gutter: 1.5rem;
   --z-header: 40;
   --z-tab-bar: 40;
   --z-bottom-cta: 45;
