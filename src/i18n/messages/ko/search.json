@@ -46,6 +46,7 @@
   "empty": {
     "itemTitle": "''{query}''에 맞는 항목이 없어요",
     "hospitalTitle": "''{query}''에 맞는 병원이 없어요",
+    "itemDescription": "가격이 공개된 항목에 없는 이름일 수 있어요. 비슷한 말로 바꾸거나 아래 방법으로 찾아보세요.",
     "description": "검색어를 바꾸거나 다른 방법으로 찾아보세요.",
     "categoryTitle": "이 분류에는 항목이 없어요",
     "categoryDescription": "다른 분류를 골라 보세요."

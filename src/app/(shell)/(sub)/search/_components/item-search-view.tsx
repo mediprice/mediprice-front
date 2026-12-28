@@ -104,7 +104,7 @@ export function ItemSearchView({
           <EmptyState
             icon={<Search />}
             title={t('empty.itemTitle', { query: keyword })}
-            description={t('empty.description')}
+            description={t('empty.itemDescription')}
             action={<ZeroResultHints keyword={keyword} region={region} />}
           />
         </PageContainer>

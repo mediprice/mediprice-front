@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils';
 const buttonVariants = cva(
   [
     'relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center text-label-bold text-balance',
-    'transition-[color,background-color,border-color,box-shadow] duration-150 ease-standard motion-reduce:transition-none',
+    /** 누르는 순간 살짝 눌려 들어가 손끝에 반응한다(0.97, 150ms). 움직임 줄이기 설정이면 색만 바뀐다. */
+    'transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-standard active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100',
     'data-loading:pointer-events-none inactive:pointer-events-none inactive:text-text-disabled inactive:shadow-none',
     '[&_svg]:size-5 [&_svg]:shrink-0',
   ],
