@@ -18,7 +18,7 @@ import {
   prefetchItemPage,
 } from './_components/item-data';
 import { ItemGate } from './_components/item-gate';
-import { ItemHeader } from './_components/item-header';
+import { ItemHeader, SourceLine } from './_components/item-header';
 import { buildItemMetadata } from './_components/item-metadata';
 import { ItemViewSwitch } from './_components/item-view-switch';
 import { MobileToolbar } from './_components/mobile-toolbar';
@@ -98,24 +98,33 @@ export default async function ItemPricePage({
                 dataDate={stats?.dataDate ?? null}
               />
             }
+            note={<SourceLine dataDate={stats?.dataDate ?? null} />}
+            lead={
+              <>
+                <div className="bg-bg">
+                  <PageContainer className="flex flex-col gap-3 py-4 md:max-w-2xl lg:max-w-page lg:gap-5 lg:pt-10 lg:pb-6">
+                    <ItemHeader
+                      code={code}
+                      region={filters.region}
+                      dataDate={stats?.dataDate ?? null}
+                    />
+                    <PriceSummary
+                      code={code}
+                      filters={filters}
+                      className="flex lg:hidden"
+                    />
+                    <SourceLine
+                      dataDate={stats?.dataDate ?? null}
+                      className="lg:hidden"
+                    />
+                  </PageContainer>
+                </div>
+                <MobileToolbar code={code} filters={filters} />
+              </>
+            }
           >
-            <div className="bg-bg">
-              <PageContainer className="flex flex-col gap-5 py-6 md:max-w-2xl lg:max-w-page lg:py-10">
-                <ItemHeader
-                  code={code}
-                  region={filters.region}
-                  dataDate={stats?.dataDate ?? null}
-                />
-                <PriceSummary
-                  code={code}
-                  filters={filters}
-                  className="flex lg:hidden"
-                />
-              </PageContainer>
-            </div>
-            <MobileToolbar code={code} filters={filters} />
-            <div className="flex-1 border-t-[10px] border-surface bg-bg">
-              <PageContainer className="flex flex-col gap-4 pt-4 pb-section md:max-w-2xl lg:max-w-page lg:flex-row lg:items-start lg:gap-8 lg:pt-8">
+            <div className="flex-1 border-surface bg-bg lg:border-t-[10px]">
+              <PageContainer className="flex flex-col gap-4 pt-2 pb-section md:max-w-2xl lg:max-w-page lg:flex-row lg:items-start lg:gap-8 lg:pt-8">
                 <FilterColumn code={code} filters={filters} />
                 <div className="flex min-w-0 flex-1 flex-col gap-4 lg:gap-6">
                   <PriceSummary

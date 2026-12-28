@@ -32,6 +32,7 @@ import { DEFAULT_REGION, sidoCodesOf } from '@/features/regions/service-region';
 import { ShareButton } from '@/features/share/share-button';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
+import { startNavigation } from '@/lib/navigation/start-navigation';
 import { timeoutSignal } from '@/lib/timeout-signal';
 import { cn } from '@/lib/utils';
 
@@ -196,11 +197,14 @@ export function CompareView({
         band,
       )
     : null;
-  /** 세부 항목을 받을 때까지(최대 DATE_TIMEOUT_MS) 결론을 미뤄, 제목이 "가장 낮은 공개 가격"에서 "가장 저렴"으로 바뀌지 않게 한다. */
-  const summary =
+  /** 세부 항목을 받을 때까지(최대 DATE_TIMEOUT_MS) 결론을 미뤄, 제목과 표의 기준 가격이 중간에 바뀌지 않게 한다. */
+  const settledBasis =
     basis && !error && !isPending && !isVariantsPending && !regional.isLoading
-      ? summarizeComparison(basis, hospitals)
+      ? basis
       : null;
+  const summary = settledBasis
+    ? summarizeComparison(settledBasis, hospitals)
+    : null;
 
   /** undefined는 불러오는 중, null은 날짜 없음(실패·미공개 포함)이다. */
   const dates = variantQueries.map((query) =>
@@ -240,14 +244,13 @@ export function CompareView({
   }, [base.data, base.isPlaceholderData, ykihos, activeItem, adoptBasket]);
 
   function handleRemove(ykiho: string) {
-    removeFromBasket(ykiho);
-    router.replace(
-      buildCompareHref(
-        ykihos.filter((value) => value !== ykiho),
-        item,
-      ),
-      { scroll: false },
+    const href = buildCompareHref(
+      ykihos.filter((value) => value !== ykiho),
+      item,
     );
+    if (!startNavigation(href)) return;
+    removeFromBasket(ykiho);
+    router.replace(href, { scroll: false });
     regionRef.current?.focus({ preventScroll: true });
   }
 
@@ -274,7 +277,8 @@ export function CompareView({
       return (
         <EmptyState
           icon={<CircleAlert />}
-          title={tErrors(errorMessageKey(error))}
+          title={t('loadError')}
+          description={tErrors(errorMessageKey(error))}
           action={
             <Button
               variant="tint"
@@ -298,8 +302,14 @@ export function CompareView({
         <SectionHeader
           id={headingId}
           title={t('page.sectionTitle')}
-          description={t('page.notice')}
+          /** 머리 요약이 같은 조건이 아니라고 이미 말했으면 표 앞에서 되풀이하지 않는다. */
+          description={
+            summary && summary.basis !== 'sameVariant'
+              ? undefined
+              : t('page.notice')
+          }
           action={<ShareButton dropParams={['dropped']} />}
+          className="max-lg:flex-wrap"
         />
         <BasketSyncNotice
           hospitals={hospitals.map((hospital) => ({
@@ -318,7 +328,6 @@ export function CompareView({
               <CircleAlert
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0"
-                strokeWidth={1.75}
               />
               {t('page.single')}
             </span>
@@ -339,6 +348,7 @@ export function CompareView({
           item={activeItem}
           itemRow={itemRow}
           itemLowest={basis ? lowestOf(basis.entries) : undefined}
+          itemBasis={settledBasis}
           itemName={itemName}
           dates={dates}
           commonItems={hospitals.length < 2 ? [] : visibleItems}
@@ -409,11 +419,7 @@ export function CompareView({
 function Notice({ children }: { children: string }) {
   return (
     <p className="flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
-      <Info
-        aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0"
-        strokeWidth={1.75}
-      />
+      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       {children}
     </p>
   );

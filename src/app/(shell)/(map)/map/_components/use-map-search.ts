@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { openLoginDialog } from '@/features/auth/login-dialog-store';
@@ -25,10 +25,14 @@ import {
   savePendingLocation,
   takePendingLocation,
 } from '@/features/map/pending-location';
-import { locationUsageMutations } from '@/features/map/queries';
+import { locationUsageMutations, mapQueries } from '@/features/map/queries';
 import { useGeolocation } from '@/features/map/use-geolocation';
 import { useLocationAccess } from '@/features/map/use-location-access';
 import { useLocationConsent } from '@/features/map/use-location-consent';
+import {
+  parsePriceFilters,
+  toPriceConditions,
+} from '@/features/npay/price-filters';
 
 import type { CenterSource } from './base-caption';
 import { searchAfterLocationLoss, visiblePosition } from './location-loss';
@@ -38,10 +42,19 @@ export type LocationNotice = 'denied' | 'unavailable' | 'outside' | 'deferred';
 /** 지도가 맞출 검색 영역. 사용자 동작마다 새 객체라서 같은 곳을 다시 골라도 지도가 돌아온다. */
 export type MapSearch = { center: LatLng; radius: RadiusOption };
 
+/** 항목 화면에서 시·군·구로 좁혀 왔으면 그 조건(가격 목록 조회용). 아니면 null. */
+function districtConditionOf(initial: MapParams) {
+  if (!initial.item || initial.center || !initial.back) return null;
+  const filters = parsePriceFilters(
+    Object.fromEntries(new URLSearchParams(initial.back)),
+  );
+  return filters.sggu ? (toPriceConditions(filters)[0] ?? null) : null;
+}
+
 const currentPath = () => window.location.pathname + window.location.search;
 
 /**
- * 검색 중심을 URL(공유한 지역) → 현재 위치 → 지역 중심 순서로 정한다. 현재 위치는 로그인 + 위치 동의 + 브라우저 권한이
+ * 검색 중심을 URL(공유한 지역) → 항목 화면에서 좁힌 시·군·구 → 현재 위치 → 지역 중심 순서로 정한다. 현재 위치는 로그인 + 위치 동의 + 브라우저 권한이
  * 모두 있을 때만 읽는다(docs 13.5). 권한이 이미 있으면 로그인·동의 상태와 위치를 받을 때까지 조회를 미뤄 요청이 두 번
  * 나가지 않게 한다. 현재 위치는 URL에 남기지 않는다(공유 링크로 새지 않게).
  */
@@ -72,9 +85,25 @@ export function useMapSearch(initial: MapParams) {
   });
   const radius = search?.radius ?? initial.radius;
   /** 진입 판단은 화면마다 한 번만 한다. 공유한 지역(URL)으로 들어오면 하지 않는다. */
-  const [entry, setEntry] = useState<EntryStep | 'shared'>(
-    initial.center ? 'shared' : 'wait',
+  const [districtCondition] = useState(() => districtConditionOf(initial));
+  const district = useQuery({
+    ...mapQueries.districtCenter(initial.item ?? '', districtCondition ?? {}),
+    enabled: districtCondition !== null,
+  });
+  const [entry, setEntry] = useState<EntryStep | 'shared' | 'district'>(
+    initial.center ? 'shared' : districtCondition ? 'district' : 'wait',
   );
+
+  /** 좁힌 지역의 중심을 구했으면 거기서 열고, 못 구했으면 평소 순서(현재 위치 → 시청·도청)로 넘어간다. */
+  if (entry === 'district' && !district.isPending) {
+    if (district.data) {
+      setEntry('shared');
+      setSearch({ center: district.data.center, radius: initial.radius });
+      setSource('district');
+    } else {
+      setEntry('wait');
+    }
+  }
   const hasResumed = useRef(false);
 
   /** 세션·동의 상태가 권한보다 늦게 오면 그때 다시 판단한다(locationEntryStep이 기다리라고 하는 동안은 조회하지 않는다). */
@@ -131,7 +160,7 @@ export function useMapSearch(initial: MapParams) {
   }
 
   /** 로그인하지 않았으면 로그인 창, 동의가 없으면 동의 창, 둘 다 있으면 위치를 찾는다(권한을 묻지 않았으면 브라우저가 묻는다). */
-  function requestLocation() {
+  function continueLocation() {
     if (access === null) return;
     if (access === 'signedOut') {
       savePendingLocation(currentPath());
@@ -143,6 +172,12 @@ export function useMapSearch(initial: MapParams) {
     }
   }
 
+  /** 브라우저가 이미 거부했으면 로그인·동의를 해도 소용없으니 권한을 바꾸는 방법부터 알린다. */
+  function requestLocation() {
+    if (geo.permission === 'denied') setNotice('denied');
+    else continueLocation();
+  }
+
   const locateOnEntry = useEffectEvent(() => void locate());
   useEffect(() => {
     if (entry === 'locate') locateOnEntry();
@@ -150,11 +185,11 @@ export function useMapSearch(initial: MapParams) {
 
   /** 로그인하고(또는 약관을 보고) 같은 화면으로 돌아왔으면 누르던 "내 위치 사용"을 한 번 이어 한다. */
   const resumeOnce = useEffectEvent(() => {
-    if (hasResumed.current || entry === 'wait') return;
+    if (hasResumed.current || entry === 'wait' || entry === 'district') return;
     if (access === null || access === 'signedOut') return;
     hasResumed.current = true;
     if (takePendingLocation(currentPath()) && entry !== 'locate')
-      requestLocation();
+      continueLocation();
   });
   useEffect(() => resumeOnce(), [access, entry]);
 
@@ -182,6 +217,15 @@ export function useMapSearch(initial: MapParams) {
     /** 지금 검색 중심이 어디서 왔는지(내 위치·지도 이동·공유 주소·지역 중심). */
     source,
     radius,
+    /** source가 district일 때 그 시·군·구 이름. */
+    districtName: district.data?.name ?? null,
+    /** 내 위치를 쓰려면 먼저 풀어야 할 것. 누르기 전에 알려 준다. */
+    locationHint:
+      geo.permission === 'denied'
+        ? ('denied' as const)
+        : access === 'signedOut'
+          ? ('login' as const)
+          : ('none' as const),
     notice,
     dismissNotice: () => setNotice(null),
     userPosition: visiblePosition(

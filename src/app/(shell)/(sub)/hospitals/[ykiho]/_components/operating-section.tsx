@@ -124,15 +124,13 @@ export function OperatingSection({ hospital }: { hospital: Hospital }) {
     <section
       id="hours"
       aria-labelledby="hours-title"
-      className="flex scroll-mt-14 flex-col gap-4"
+      className="-mx-page flex scroll-mt-14 flex-col gap-4 border-t-[10px] border-surface pt-7 px-page"
     >
       <SectionHeader id="hours-title" title={t('hours.title')} />
       {hourRows.length > 0 ? (
         <InfoTable rows={hourRows} />
       ) : (
-        <p className="rounded-xl bg-surface px-5 py-4 text-body-sm text-text-secondary lg:px-6">
-          {t('hours.empty')}
-        </p>
+        <p className="text-body-sm text-text-secondary">{t('hours.empty')}</p>
       )}
       {infoRows.length > 0 && (
         <>

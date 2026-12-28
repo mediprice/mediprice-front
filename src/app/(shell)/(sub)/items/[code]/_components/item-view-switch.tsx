@@ -1,30 +1,37 @@
 'use client';
 
-import { MapPin } from 'lucide-react';
+import { ChevronRight, LoaderCircle, LocateFixed } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
-import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { LocationConsentDialog } from '@/features/map/components/location-consent-dialog';
 import { useDeviceLocation } from '@/features/map/use-device-location';
+import { cn } from '@/lib/utils';
 
 import { resolveItemView } from './item-view';
 import { NearbyView } from './nearby-view';
 
 /**
- * 항목 화면의 두 보기. 위치를 쓸 수 있으면 내 주변(지도·가까운 순·가격)을 먼저 보이고, 아니면 지역 가격 목록과 "내 위치로 보기" 띠를 보인다.
+ * 항목 화면의 두 보기. 위치를 쓸 수 있으면 내 주변(지도·가까운 순·가격)을 먼저 보이고, 아니면 지역 가격 목록과 그 위 "내 위치에서 가까운 순으로 보기" 한 줄을 보인다.
  * 사용자가 지역 목록을 고르면 이 화면에 있는 동안은 그대로 둔다.
  */
 export function ItemViewSwitch({
   code,
   header,
+  note,
+  lead,
   children,
 }: {
   code: string;
-  /** 내 주변 보기에서 시트 맨 위에 다시 보일 항목 머리. */
+  /** 내 주변 보기에서 다시 보일 항목 머리. */
   header: ReactNode;
-  /** 지역 가격 목록(지금까지의 화면). */
+  /** 내 주변 목록 위에 둘 출처 한 문장. */
+  note: ReactNode;
+  /** 지역 보기의 머리와 도구줄. 위치 제안 줄은 이 바로 아래에 온다. */
+  lead: ReactNode;
+  /** 지역 가격 목록. */
   children: ReactNode;
 }) {
   const t = useTranslations('items.nearby');
@@ -45,51 +52,84 @@ export function ItemViewSwitch({
       <NearbyView
         code={code}
         position={location.position}
-        explanation={<div className="px-1 pb-2">{header}</div>}
+        explanation={header}
+        note={note}
         onShowRegional={() => setPrefersRegional(true)}
       />
     );
   }
 
-  const canOffer = view !== 'waiting';
+  const isDenied = location.status === 'denied';
+  /** 누르기 전에 무엇이 필요한지 알린다(로그인·위치 동의는 정책이라 그대로 거친다). */
+  const hint = isDenied
+    ? t('offerDenied')
+    : location.access === 'signedOut'
+      ? t('offerSignedOut')
+      : location.access === 'needsConsent'
+        ? t('offerNeedsConsent')
+        : null;
   return (
     <>
-      {canOffer && (
-        <div className="bg-bg">
-          <PageContainer className="pt-4 md:max-w-2xl lg:max-w-page">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-bg px-4 py-3 shadow-card">
-              <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
-                <MapPin
-                  aria-hidden="true"
-                  className="mt-0.5 size-5 shrink-0 text-text-secondary"
-                  strokeWidth={1.75}
-                />
-                <div className="flex flex-col gap-0.5">
-                  <p className="text-body font-semibold">{t('bannerTitle')}</p>
-                  <p className="text-body-sm text-text-secondary">
-                    {location.status === 'denied'
-                      ? t('bannerDenied')
-                      : t('bannerDescription')}
-                  </p>
-                </div>
-              </div>
-              <Button
-                variant="tint"
-                size="md"
-                isLoading={location.isLocating}
-                disabled={location.status === 'denied'}
-                onClick={() => {
-                  setPrefersRegional(false);
-                  location.requestLocation();
-                }}
-                className="w-full md:w-auto"
-              >
-                {t('bannerButton')}
-              </Button>
+      {lead}
+      <div className="border-b border-hairline bg-bg lg:border-b-0">
+        <PageContainer className="md:max-w-2xl lg:max-w-page lg:pb-4">
+          {/** 위치 상태를 확인하는 동안에도 줄 높이를 잡아 둬, 줄이 뒤늦게 떠서 목록을 밀지 않게 한다. */}
+          {view === 'waiting' ? (
+            <div aria-hidden="true" className="flex min-h-12 items-center">
+              <Skeleton className="h-5 w-52" />
             </div>
-          </PageContainer>
-        </div>
-      )}
+          ) : (
+            <button
+              type="button"
+              disabled={isDenied}
+              aria-busy={location.isLocating || undefined}
+              onClick={() => {
+                if (location.isLocating) return;
+                setPrefersRegional(false);
+                location.requestLocation();
+              }}
+              className="flex min-h-12 w-full items-center gap-2.5 rounded-lg text-left lg:w-auto"
+            >
+              <LocateFixed
+                aria-hidden="true"
+                className={cn(
+                  'size-5 shrink-0',
+                  isDenied ? 'text-text-tertiary' : 'text-primary-text',
+                )}
+              />
+              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+                <span
+                  className={cn(
+                    'text-label',
+                    isDenied && 'text-text-secondary',
+                  )}
+                >
+                  {t('offer')}
+                </span>
+                {hint && (
+                  <span className="text-caption text-text-tertiary">
+                    {hint}
+                  </span>
+                )}
+              </span>
+              {location.isLocating ? (
+                <LoaderCircle
+                  aria-hidden="true"
+                  data-allow-motion
+                  className="size-5 shrink-0 animate-spin text-text-tertiary"
+                />
+              ) : (
+                !isDenied && (
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-text-tertiary"
+                  />
+                )
+              )}
+            </button>
+          )}
+        </PageContainer>
+      </div>
       {children}
       <LocationConsentDialog {...location.consentDialog} />
     </>

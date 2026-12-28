@@ -15,8 +15,9 @@ type CallbackOptions = {
 };
 
 function clearLocationFragment() {
+  /** Next가 쓴 state를 그대로 실어야 한다. 비우면 라우터가 이 주소로 되돌리는 동작을 따로 시작해, 곧바로 이어지는 이동(세션 응답이 바로 올 때)의 주소를 덮어쓴다. */
   window.history.replaceState(
-    null,
+    window.history.state,
     '',
     window.location.pathname + window.location.search,
   );

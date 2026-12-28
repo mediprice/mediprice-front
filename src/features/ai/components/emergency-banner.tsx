@@ -15,7 +15,6 @@ export function EmergencyBanner() {
         <CircleAlert
           aria-hidden="true"
           className="mt-0.5 size-5 shrink-0 text-danger"
-          strokeWidth={1.75}
         />
         <span>
           {t.rich('emergency', {

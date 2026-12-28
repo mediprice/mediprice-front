@@ -53,16 +53,12 @@ export function ItemGroupList({
                   </span>
                 )}
                 {heading.major && heading.minor && (
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-3.5"
-                    strokeWidth={1.5}
-                  />
+                  <ChevronRight aria-hidden="true" className="size-4" />
                 )}
                 {heading.minor && <span>{heading.minor.name}</span>}
               </Heading>
             )}
-            <ul className="divide-y divide-hairline overflow-hidden bg-bg lg:rounded-xl lg:px-6 lg:shadow-card">
+            <ul className="divide-y divide-hairline">
               {group.items.map((item) => (
                 <li key={item.code}>
                   <ItemRow item={item} region={region} />

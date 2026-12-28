@@ -1,3 +1,5 @@
+import { PageTitle } from '@/components/ui/page-title';
+
 /** 운영 화면의 제목과 한 줄 설명. */
 export function AdminPageTitle({
   title,
@@ -8,7 +10,7 @@ export function AdminPageTitle({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h1 className="text-display text-balance">{title}</h1>
+      <PageTitle className="text-balance">{title}</PageTitle>
       <p className="text-body text-text-secondary">{description}</p>
     </div>
   );

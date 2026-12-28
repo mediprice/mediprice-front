@@ -25,7 +25,6 @@ export function FaqSection() {
                 <ChevronDown
                   aria-hidden="true"
                   className="size-5 shrink-0 text-text-tertiary transition-transform group-open:rotate-180"
-                  strokeWidth={1.75}
                 />
               </summary>
               <p className="pb-4 text-body-sm text-text-secondary">

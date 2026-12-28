@@ -36,11 +36,11 @@ export function SortSheet({
         aria-label={t('current', { label: currentLabel })}
         className="touch-target inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border-strong bg-bg px-3 text-label text-text-primary active:bg-surface"
       >
-        <ArrowDownUp aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        <ArrowDownUp aria-hidden="true" className="size-4" />
         {currentLabel}
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent title={t('title')}>
-        <ul className="-mx-4 flex flex-col">
+        <ul className="-mx-page flex flex-col">
           {SORTS.map((sort) => {
             const isSelected = sort === filters.sort;
             return (
@@ -52,15 +52,11 @@ export function SortSheet({
                     if (!isSelected) applyFilters({ ...filters, sort });
                     setIsOpen(false);
                   }}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 px-4 text-left text-body text-text-primary active:bg-surface aria-pressed:text-label-bold aria-pressed:text-primary-text"
+                  className="flex min-h-14 w-full items-center justify-between gap-3 px-page text-left text-body text-text-primary active:bg-surface aria-pressed:text-label-bold aria-pressed:text-primary-text"
                 >
                   {t(SORT_LABEL_KEY[sort])}
                   {isSelected && (
-                    <Check
-                      aria-hidden="true"
-                      className="size-5"
-                      strokeWidth={2}
-                    />
+                    <Check aria-hidden="true" className="size-5" />
                   )}
                 </button>
               </li>

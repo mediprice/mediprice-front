@@ -20,7 +20,7 @@ import { npayQueries } from '@/features/npay/queries';
 import { DEFAULT_REGION, sidoCodesOf } from '@/features/regions/service-region';
 
 /**
- * 머리의 요약 카드: 결론 문장, 서울·경기 범위 막대 위에 찍은 병원 번호 점, 결론과 같은 기준(같은 세부 항목 또는 가장 낮은 공개 가격)의 병원별 가격 목록.
+ * 머리의 요약: 결론 문장, 서울·경기 범위 막대 위에 찍은 병원 번호 점, 결론과 같은 기준(같은 세부 항목 또는 가장 낮은 공개 가격)의 병원별 가격 목록.
  * 가격마다 어느 세부 항목인지 이름을 붙인다. 막대는 장식이고 같은 내용을 목록이 글자로 전한다.
  */
 export function CompareSummaryPanel({
@@ -64,7 +64,7 @@ export function CompareSummaryPanel({
   const average = regional.data?.avgPrice ?? null;
 
   return (
-    <section className="mt-2.5 flex flex-col gap-5 rounded-xl bg-bg p-4 shadow-card lg:p-6">
+    <section className="mt-2.5 flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-heading text-balance">{sentence}</h2>
         {basisNote && (
@@ -147,11 +147,7 @@ export function CompareSummaryPanel({
                   )}
                   {isLowest && (
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-positive-tint py-0.5 pr-2 pl-1.5 text-caption-bold text-positive">
-                      <ArrowDown
-                        aria-hidden="true"
-                        className="size-3"
-                        strokeWidth={2}
-                      />
+                      <ArrowDown aria-hidden="true" className="size-4" />
                       {t('lowestTag')}
                     </span>
                   )}

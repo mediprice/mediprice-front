@@ -90,9 +90,16 @@ export function DirectionsButton({
   };
 
   const choose = (app: DirectionsApp) => {
+    /** 닫히는 동안 한 번 더 눌려 지도가 두 번 열리지 않게 한다. */
+    if (!isOpen) return;
     if (remember) saveDirectionsApp(app);
     setIsOpen(false);
-    go(app);
+    if (!isMobileDevice()) {
+      go(app);
+      return;
+    }
+    /** 앱을 여는 이동이 시트가 쌓은 기록 칸을 되돌리는 것과 겹치지 않게, 되돌린 뒤에 연다. */
+    window.setTimeout(() => go(app), 150);
   };
 
   return (
@@ -119,7 +126,7 @@ export function DirectionsButton({
                 <button
                   type="button"
                   onClick={() => choose(app)}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 text-left text-body hover:bg-surface"
+                  className="flex min-h-14 w-full items-center justify-between gap-3 text-left text-body hover:bg-surface active:bg-surface"
                 >
                   <span className="font-semibold">{t(`apps.${app}`)}</span>
                   <span className="flex items-center gap-0.5 text-body-sm text-text-secondary">

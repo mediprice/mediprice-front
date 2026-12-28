@@ -10,11 +10,10 @@
     "title": "항목별 가격"
   },
   "header": {
-    "source": "건강보험심사평가원 공개 가격 기준",
+    "source": "건강보험심사평가원 공개 가격이라 실제 진료비와 다를 수 있어요.",
     "loading": "항목 정보를 불러오는 중",
     "fallbackTitle": "항목별 가격",
-    "sourceWithDate": "건강보험심사평가원 공개 가격 · <nowrap>{date, date, long} 기준</nowrap>",
-    "actualCostNote": "병원이 신고한 기준 가격이라 실제 진료비와 다를 수 있어요.",
+    "sourceWithDate": "건강보험심사평가원 공개 가격({date, date, long} 기준)이라 실제 진료비와 다를 수 있어요.",
     "officialPath": "심평원 분류: {path}"
   },
   "notFound": {
@@ -24,9 +23,10 @@
   "summary": {
     "regionWithSggu": "{region} {sggu}",
     "scopeWithInstitution": "{scope} · {institution}",
-    "scope": "{scope} 기준",
-    "counts": "병원 {hospitals, number}곳 · 가격 {prices, number}건",
-    "comparableCounts": "평균과 견줄 수 있는 병원 {hospitals, number}곳 · 가격 {prices, number}건"
+    "scope": "{scope} 평균",
+    "hospitals": "병원 {hospitals, number}곳",
+    "rangeAndHospitals": "가격 범위 {min, number}~{max, number}원 · 병원 {hospitals, number}곳",
+    "failed": "평균을 불러오지 못했어요"
   },
   "filters": {
     "title": "필터",
@@ -38,8 +38,8 @@
     "sggu": "시·군·구",
     "sgguAll": "전체 시·군·구",
     "sgguNeedsRegion": "지역을 서울이나 경기 하나로 고르면 <nowrap>시·군·구</nowrap>를 고를 수 있어요.",
-    "institution": "기관 종별",
-    "institutionAll": "전체 종별",
+    "institution": "병원 종류",
+    "institutionAll": "전체 종류",
     "loading": "불러오는 중",
     "loadError": "목록을 불러오지 못했어요.",
     "mapShort": "지도"
@@ -47,7 +47,7 @@
   "chips": {
     "remove": "{label} 조건 해제",
     "sggu": "시·군·구",
-    "institution": "기관 종별"
+    "institution": "병원 종류"
   },
   "sort": {
     "title": "정렬",
@@ -58,7 +58,9 @@
   "list": {
     "title": "병원별 공개 가격",
     "count": "병원 {count, number}곳",
+    "countOf": "가격 공개 {all, number}곳 중 {count, number}곳",
     "progress": "전체 {total, number}곳 중 {shown, number}곳",
+    "loadErrorTitle": "가격을 불러오지 못했어요",
     "loadMoreError": "다음 목록을 불러오지 못했어요.",
     "narrowHint": "병원이 많아 끝까지 넘겨 보기 어려워요. 지역과 시·군·구로 좁혀 보세요.",
     "narrowAction": "시·군·구로 좁히기",
@@ -79,10 +81,9 @@
   },
   "card": {
     "meta": "{kind} · {region}",
-    "valueLabel": "이 병원",
     "startDate": "{date}부터 적용",
     "startDateUnknown": "적용일 미확인",
-    "showVariants": "세부 {count, number}건 보기",
+    "showVariants": "세부 {count, number}건",
     "hideVariants": "세부 접기",
     "variantsLabel": "{hospital}의 세부 가격",
     "basis": "{name} 기준"
@@ -91,15 +92,15 @@
     "home": "홈"
   },
   "scope": {
-    "comparable": "평균과 견주기 어려운 가격 {count, number}건은 빼고 보여 드려요.",
-    "all": "평균과 견주기 어려운 가격까지 모두 보여 드려요.",
+    "excluded": "가격 {count, number}건 제외",
+    "all": "평균과 차이가 큰 가격까지 모두 보여 드려요.",
     "reason": "평균의 1/3보다 낮거나 3배보다 높은 가격은 시간·횟수 같은 구성이 다른 세부 항목일 수 있어요.",
     "showAll": "모두 보기",
-    "showComparable": "견줄 수 있는 가격만 보기"
+    "showComparable": "차이 큰 가격 빼고 보기"
   },
   "nearby": {
     "title": "내 주변 병원",
-    "titleWithCount": "내 주변 병원 {count}곳{more, select, yes { 이상} other {}}",
+    "titleWithCount": "내 주변 병원 {count, number}곳{more, select, yes { 이상} other {}}",
     "showRegional": "지역 가격 목록 보기",
     "sortLabel": "정렬",
     "sortDistance": "가까운 순",
@@ -108,14 +109,13 @@
     "radius": "{km}km",
     "classAndDistance": "{className} · {distance}",
     "call": "전화",
-    "detail": "상세",
     "noPricePin": "가격 없음",
     "empty": "이 반경 안에는 이 항목 가격이 있는 병원이 없어요.",
     "widen": "반경 넓히기",
     "more": "더 보기",
-    "bannerTitle": "내 위치로 가까운 병원 보기",
-    "bannerDescription": "가까운 순으로 가격과 함께 보여 드려요.",
-    "bannerDenied": "브라우저 설정에서 위치 권한을 허용하면 볼 수 있어요.",
-    "bannerButton": "내 위치 사용"
+    "offer": "내 위치에서 가까운 순으로 보기",
+    "offerSignedOut": "로그인 필요",
+    "offerNeedsConsent": "위치 동의 필요",
+    "offerDenied": "브라우저 설정에서 위치 권한을 허용해 주세요"
   }
 }

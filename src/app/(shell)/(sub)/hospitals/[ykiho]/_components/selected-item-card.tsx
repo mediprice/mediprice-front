@@ -98,8 +98,7 @@ export function SelectedItemCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const { displayName, rows } = prices;
   const failure = useStickyError(prices.error, prices.refetch);
-  const formatDate = (date: string) =>
-    format.dateTime(new Date(date), 'dateShort');
+  const formatDate = (date: string) => format.dateTime(new Date(date), 'date');
   const shownRows =
     rows && !isExpanded
       ? visibleVariantRows(rows, activeRow, VISIBLE_VARIANTS)
@@ -139,7 +138,7 @@ export function SelectedItemCard({
           aria-label={t('clear')}
           className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface active:bg-surface-strong"
         >
-          <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <X aria-hidden="true" className="size-5" />
         </button>
       </div>
 
@@ -149,7 +148,7 @@ export function SelectedItemCard({
           onClick={onBackToList}
           className="-mt-3 inline-flex min-h-11 w-fit items-center gap-1 text-label-bold text-primary-text hover:underline"
         >
-          <ArrowDown aria-hidden="true" className="size-4" strokeWidth={2} />
+          <ArrowDown aria-hidden="true" className="size-4" />
           {t('backToList')}
         </button>
       )}
@@ -166,7 +165,6 @@ export function SelectedItemCard({
           error={failure.error}
           onRetry={() => void failure.retry()}
           isRetrying={failure.isRetrying}
-          className="bg-surface"
         />
       ) : isLoading || !rows ? (
         <SelectedItemSkeleton rowCount={expectedRows} />
@@ -175,7 +173,7 @@ export function SelectedItemCard({
       ) : (
         <>
           <div aria-live="polite" className="flex min-w-0 flex-col gap-1">
-            <p className="text-price-xl wrap-anywhere text-text-primary">
+            <p className="text-price-lg wrap-anywhere text-text-primary">
               <RollingNumber
                 value={activeRow.price}
                 format={(amount) => tPrice('won', { amount })}
@@ -205,7 +203,7 @@ export function SelectedItemCard({
               </legend>
               <div
                 id={listId}
-                className="flex flex-col overflow-hidden rounded-lg border border-border bg-bg"
+                className="flex flex-col divide-y divide-hairline border-y border-hairline"
               >
                 {shownRows?.map((row, index) => {
                   const name = priceRowName(row);
@@ -213,7 +211,7 @@ export function SelectedItemCard({
                     <label
                       key={`${name}-${index}`}
                       className={cn(
-                        'flex min-h-12 cursor-pointer items-center gap-3 border-b border-border px-3.5 py-2.5 last:border-b-0 hover:bg-surface',
+                        'flex min-h-12 cursor-pointer items-center gap-3 px-3.5 py-2.5 hover:bg-surface active:bg-surface',
                         'has-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus-ring',
                       )}
                     >
@@ -272,7 +270,6 @@ export function SelectedItemCard({
                       'size-4 transition-transform duration-200 ease-standard motion-reduce:transition-none',
                       isExpanded && 'rotate-180',
                     )}
-                    strokeWidth={2}
                   />
                 </button>
               )}
@@ -295,7 +292,7 @@ export function SelectedItemCard({
           className="inline-flex min-h-11 w-fit items-center gap-1 text-label-bold text-primary-text hover:underline"
         >
           {t('compare')}
-          <ChevronRight aria-hidden="true" className="size-4" strokeWidth={2} />
+          <ChevronRight aria-hidden="true" className="size-4" />
         </Link>
       )}
     </section>
@@ -310,7 +307,7 @@ const DIRECTION_STYLE = {
 } as const;
 
 /**
- * "서울·경기 평균보다 12% 저렴해요" 한 문장과, 같은 지역 최저–평균–최고 막대 위의 이 병원 점.
+ * "서울·경기 평균보다 12% 낮아요" 한 문장과, 같은 지역 최저–평균–최고 막대 위의 이 병원 점.
  * 평균의 1/3~3배 밖이면 % 대신 단위·구성이 달라 비교하기 어렵다고 쓴다(목록 행의 꼬리표와 같은 규칙).
  */
 function RegionComparison({
@@ -343,7 +340,6 @@ function RegionComparison({
         error={failure.error}
         onRetry={() => void failure.retry()}
         isRetrying={failure.isRetrying}
-        className="bg-surface"
       />
     );
   }
@@ -373,7 +369,6 @@ function RegionComparison({
         <Icon
           aria-hidden="true"
           className={cn('mt-0.5 size-5 shrink-0', tone)}
-          strokeWidth={2}
         />
         <span className="min-w-0">
           {verdict.kind === 'comparable'
@@ -437,7 +432,6 @@ function TrendNote({ trend }: { trend: PriceTrendState }) {
         error={failure.error}
         onRetry={() => void failure.retry()}
         isRetrying={failure.isRetrying}
-        className="bg-surface"
       />
     );
   }
@@ -446,11 +440,7 @@ function TrendNote({ trend }: { trend: PriceTrendState }) {
   const only = trend.summary.points.at(-1);
   return (
     <p className="flex items-start gap-1.5 text-caption text-text-secondary">
-      <ChartLine
-        aria-hidden="true"
-        className="mt-0.5 size-3.5 shrink-0"
-        strokeWidth={1.5}
-      />
+      <ChartLine aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       {only
         ? t('onlyMonth', {
             month: format.dateTime(only.date, {
@@ -475,13 +465,13 @@ function SelectedItemSkeleton({ rowCount }: { rowCount: number }) {
       {rowCount > 1 && (
         <div className="flex flex-col">
           <Skeleton className="mb-2 h-4.75 w-20" />
-          <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-bg">
+          <div className="flex flex-col divide-y divide-hairline border-y border-hairline">
             {Array.from(
               { length: Math.min(rowCount, VISIBLE_VARIANTS) },
               (_, index) => (
                 <div
                   key={index}
-                  className="flex min-h-12 items-center gap-3 border-b border-border px-3.5 py-2.5 last:border-b-0"
+                  className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
                 >
                   <Skeleton className="size-5 rounded-full" />
                   <span className="flex min-w-0 flex-1 flex-col">

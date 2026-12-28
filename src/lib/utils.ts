@@ -6,10 +6,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: [
-        'hero',
-        'display',
         'title',
-        'section',
         'heading',
         'subheading',
         'body-lg',
@@ -22,7 +19,6 @@ const twMerge = extendTailwindMerge({
         'caption-bold',
         'price-md',
         'price-lg',
-        'price-xl',
         'field',
       ],
       shadow: ['card', 'cta-glow', 'float', 'sheet', 'bar'],

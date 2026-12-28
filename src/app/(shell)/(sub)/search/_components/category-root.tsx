@@ -9,6 +9,7 @@ import {
   BreadcrumbLink,
 } from '@/components/layout/breadcrumb';
 import { PageContainer } from '@/components/layout/page-container';
+import { PageTitle } from '@/components/ui/page-title';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HOME_CATEGORIES } from '@/features/npay/catalog';
@@ -19,6 +20,7 @@ import {
 } from '@/features/regions/service-region';
 import { otherCategories } from '@/features/search/category-tree';
 import type { components } from '@/lib/api/schema';
+import { cn } from '@/lib/utils';
 
 import { KeepPhrase } from './keep-phrase';
 import { ResultsError } from './results-error';
@@ -29,11 +31,11 @@ const HOME_CODES = HOME_CATEGORIES.flatMap(({ categoryCodes }) => [
   ...categoryCodes,
 ]);
 
-/** 그 밖의 분류는 상자 없이 구분선 목록으로 둔다(시안 C). */
+/** 분류는 상자 없이 구분선 목록으로 둔다(시안 C). 자주 찾는 분야는 홈 분야 목록과 같은 줄이다. */
 const ROW =
-  '-mx-2 flex min-h-14 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface';
+  '-mx-2 flex min-h-14 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface active:bg-surface';
 
-/** 전체 분류(category=all). 홈 분야 다섯 개를 먼저 크게, 나머지 공식 대분류는 가나다순으로 보여 준다. */
+/** 전체 분류(category=all). 홈 분야 다섯 개를 먼저, 나머지 공식 대분류는 가나다순으로 보여 준다. */
 export function CategoryRoot({
   categories,
   region,
@@ -43,6 +45,7 @@ export function CategoryRoot({
 }) {
   const t = useTranslations('search.category');
   const tCrumb = useTranslations('search.breadcrumb');
+  const tHome = useTranslations('home.categories');
   const others = categories.data
     ? otherCategories(categories.data, HOME_CODES)
     : undefined;
@@ -54,7 +57,7 @@ export function CategoryRoot({
           <BreadcrumbLink href="/">{tCrumb('home')}</BreadcrumbLink>
           <BreadcrumbCurrent>{t('root')}</BreadcrumbCurrent>
         </Breadcrumb>
-        <h1 className="text-title">{t('root')}</h1>
+        <PageTitle>{t('root')}</PageTitle>
         <p className="text-body-sm text-text-secondary">
           {t('rootDescription')}
         </p>
@@ -67,7 +70,7 @@ export function CategoryRoot({
             className="space-y-3"
           >
             <SectionHeader id="search-home-categories" title={t('popular')} />
-            <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-5 lg:gap-4">
+            <ul className="grid md:grid-cols-2 md:gap-x-8 lg:grid-cols-3 lg:gap-x-12 [&>li]:border-b [&>li]:border-hairline">
               {HOME_CATEGORIES.map(({ id }) => (
                 <li key={id}>
                   <Link
@@ -75,12 +78,21 @@ export function CategoryRoot({
                       pathname: '/search',
                       query: { category: id, ...regionQuery(region) },
                     }}
-                    className="flex h-full min-h-28 flex-col justify-between gap-3 rounded-2xl bg-bg p-4 shadow-card transition-colors hover:bg-surface lg:items-center lg:py-6"
+                    className={cn(ROW, 'min-h-16')}
                   >
-                    <CategoryTile kind={id} size="lg" />
-                    <span className="text-label-bold">
-                      <KeepPhrase text={t(`home.${id}`)} />
+                    <CategoryTile kind={id} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-body font-semibold">
+                        <KeepPhrase text={t(`home.${id}`)} />
+                      </span>
+                      <span className="text-body-sm text-text-secondary">
+                        {tHome(`hints.${id}`)}
+                      </span>
                     </span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-text-tertiary"
+                    />
                   </Link>
                 </li>
               ))}
@@ -133,7 +145,6 @@ export function CategoryRoot({
                           <ChevronRight
                             aria-hidden="true"
                             className="size-5 shrink-0 text-text-tertiary"
-                            strokeWidth={1.75}
                           />
                         </Link>
                       </li>

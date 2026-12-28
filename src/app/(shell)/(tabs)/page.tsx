@@ -63,6 +63,7 @@ export default async function HomePage() {
         'home.ask',
         'home.location',
         'home.search',
+        'search.form',
         'home.tour',
       ]}
     >
@@ -74,16 +75,19 @@ export default async function HomePage() {
         })}
       />
       {/** 모바일은 상자 없이 흰 바탕에 구역을 띠로 나누고, 데스크톱은 왼쪽 묻는 칸과 오른쪽 분야 목록을 선으로 나눈다. */}
+      {/** 띠가 화면 끝까지 닿도록 두 구역을 따로 가운데 정렬하고, lg에서만 한 격자로 묶는다. */}
       <div className="bg-bg">
-        <PageContainer className="flex flex-col py-5 md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12 lg:py-14">
-          <div className="flex min-w-0 flex-col gap-4 pb-6 lg:gap-5 lg:pb-0">
+        <div className="lg:mx-auto lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12 lg:py-14 lg:px-page">
+          <PageContainer className="flex min-w-0 flex-col gap-4 pt-5 pb-6 md:max-w-2xl lg:max-w-none lg:gap-5 lg:px-0 lg:py-0">
             <HomeAsk />
             <RecentItemChips />
+          </PageContainer>
+          <div className="min-w-0 border-t-[10px] border-surface lg:border-t-0 lg:border-l lg:border-hairline lg:pl-12">
+            <PageContainer className="py-5 md:max-w-2xl lg:max-w-none lg:px-0 lg:py-0">
+              <FieldList />
+            </PageContainer>
           </div>
-          <div className="-mx-page border-t-[10px] border-surface pt-5 px-page lg:mx-0 lg:border-t-0 lg:border-l lg:border-hairline lg:pt-0 lg:pl-12">
-            <FieldList />
-          </div>
-        </PageContainer>
+        </div>
       </div>
       <Suspense>
         <HomeTour />

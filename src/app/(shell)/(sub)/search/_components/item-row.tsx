@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { PriceOverview } from '@/features/npay/components/price-overview';
+import { Skeleton } from '@/components/ui/skeleton';
 import { formatItemPath } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
 import {
@@ -12,11 +12,8 @@ import {
   sidoCodesOf,
 } from '@/features/regions/service-region';
 import type { ItemResult } from '@/features/search/queries';
-import { cn } from '@/lib/utils';
 
-import { PRICE_SLOT, PriceSkeleton } from './price-skeleton';
-
-/** 가격이 있는 항목 한 줄. 요약은 목록 조회 때 캐시에 채워져 있어 바로 보인다. */
+/** 가격이 있는 항목 한 줄. 홈의 자주 찾는 항목 줄과 같은 문법이다(왼쪽 이름·병원 수, 오른쪽 평균 하나). 요약은 목록 조회 때 캐시에 채워져 있어 바로 보인다. */
 export function ItemRow({
   item,
   region,
@@ -25,41 +22,62 @@ export function ItemRow({
   region: ServiceRegion;
 }) {
   const t = useTranslations('search.item');
+  const tPrice = useTranslations('common.price');
+  const tRegion = useTranslations('common.region');
   const summary = useQuery(
     npayQueries.summaryIn(item.code, sidoCodesOf(region)),
   );
+  const average = summary.data?.avgPrice;
 
   return (
     <Link
       href={{ pathname: `/items/${item.code}`, query: regionQuery(region) }}
-      className="group -mx-4 flex items-center gap-3 py-4 pr-2 pl-4 transition-colors hover:bg-surface active:bg-surface lg:-mx-6 lg:gap-6 lg:px-6 lg:py-5"
+      className="-mx-2 flex min-h-18 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface active:bg-surface"
     >
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-subheading">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-body font-semibold break-keep">
           {formatItemPath(item.name, item.mdivName)}
-        </p>
+        </span>
         {summary.data ? (
-          <PriceOverview summary={summary.data} className={PRICE_SLOT} />
+          <span className="text-body-sm text-text-secondary tabular-nums">
+            {tPrice('hospitals', { count: summary.data.hospitalCount })}
+          </span>
         ) : summary.isError ? (
-          <p className={cn('text-body-sm text-text-tertiary', PRICE_SLOT)}>
+          <span className="text-body-sm text-text-tertiary">
             {t('priceError')}
-          </p>
+          </span>
         ) : (
-          <PriceSkeleton />
+          <Skeleton className="my-0.5 h-4.75 w-20 lg:h-5" />
         )}
-      </div>
+      </span>
+      {summary.isPending ? (
+        <ItemPriceSkeleton />
+      ) : (
+        average != null && (
+          <span className="flex shrink-0 flex-col items-end gap-0.5 text-right">
+            <span className="text-label-bold tabular-nums">
+              {tPrice('won', { amount: average })}
+            </span>
+            <span className="text-caption text-text-tertiary">
+              {t('avgIn', { region: tRegion(region) })}
+            </span>
+          </span>
+        )
+      )}
       <ChevronRight
         aria-hidden="true"
-        className="m-3 size-5 shrink-0 text-text-secondary lg:hidden"
-        strokeWidth={1.75}
+        className="size-5 shrink-0 text-text-tertiary"
       />
-      <span
-        aria-hidden="true"
-        className="hidden shrink-0 items-center gap-0.5 rounded-lg bg-primary-tint px-5 py-2.5 text-label-bold text-primary-text transition-colors group-hover:bg-primary-tint-hover lg:inline-flex"
-      >
-        {t('viewPrices')}
-        <ChevronRight className="size-4" strokeWidth={2} />
-      </span>
     </Link>
+  );
+}
+
+/** 오른쪽 가격 자리(금액 22px + 기준 19px). ListSkeleton도 같이 쓴다. */
+export function ItemPriceSkeleton() {
+  return (
+    <span className="flex shrink-0 flex-col items-end gap-0.5">
+      <Skeleton className="h-5.5 w-20 lg:h-6" />
+      <Skeleton className="h-4.75 w-14 lg:h-5" />
+    </span>
   );
 }

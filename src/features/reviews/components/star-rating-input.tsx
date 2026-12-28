@@ -58,7 +58,6 @@ export function StarRatingInput({
               />
               <Star
                 aria-hidden="true"
-                strokeWidth={1.75}
                 className={cn(
                   'size-8/11 transition-colors duration-150 ease-standard peer-focus-visible:rounded-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring',
                   isFilled

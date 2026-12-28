@@ -26,11 +26,11 @@ export function LocationChip({
       {...props}
       href="/map"
       className={cn(
-        'inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-label text-text-secondary hover:bg-surface',
+        'inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-label text-text-secondary hover:bg-surface active:bg-surface',
         className,
       )}
     >
-      <MapPin aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      <MapPin aria-hidden="true" className="size-4" />
       <span className={cn(isNearMe && 'text-text-primary')}>
         {isNearMe ? t('nearMe') : t('set')}
       </span>

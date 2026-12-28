@@ -32,9 +32,9 @@ export function MyReviewCard({
   }[temporaryMeasure ? 'TEMPORARILY_HIDDEN' : status];
 
   return (
-    <article className="flex flex-col gap-2.5 rounded-xl bg-bg px-4 py-4 shadow-card lg:px-6 lg:py-5">
+    <article className="flex flex-col gap-2.5 py-5">
       <div className="flex items-start gap-2">
-        <h3 className="min-w-0 flex-1 text-subheading">
+        <h3 className="min-w-0 flex-1 text-body font-semibold">
           <Link
             href={`/hospitals/${encodeURIComponent(review.ykiho)}`}
             aria-label={t('viewHospital', { name: hospitalName })}
@@ -43,8 +43,7 @@ export function MyReviewCard({
             {hospitalName}
             <ChevronRight
               aria-hidden="true"
-              className="size-4.5 shrink-0 text-text-secondary"
-              strokeWidth={1.75}
+              className="size-5 shrink-0 text-text-secondary"
             />
           </Link>
         </h3>
@@ -68,7 +67,7 @@ export function MyReviewCard({
         >
           {t('meta', {
             rating: review.rating,
-            date: format.dateTime(new Date(review.createdAt), 'dateShort'),
+            date: format.dateTime(new Date(review.createdAt), 'date'),
           })}
         </span>
         <time dateTime={review.createdAt} className="sr-only">

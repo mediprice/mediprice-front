@@ -33,6 +33,7 @@ export function CompareEmpty() {
 
   return (
     <EmptyState
+      className="-mt-3 lg:-mt-2"
       icon={<Scale />}
       title={t('title')}
       description={t('description')}

@@ -33,7 +33,7 @@ export function ConsentSummary({ id }: { id: string }) {
     <div id={id} className="flex flex-col gap-3 text-body-sm">
       <ul
         aria-label={t('caption')}
-        className="flex flex-col divide-y divide-border rounded-xl bg-surface px-3.5 md:hidden"
+        className="flex flex-col divide-y divide-hairline border-y border-hairline md:hidden"
       >
         {rows.map((row) => (
           <li key={row.key} className="py-3">
@@ -45,33 +45,33 @@ export function ConsentSummary({ id }: { id: string }) {
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-hidden rounded-xl border border-border md:block">
+      <div className="hidden border-y border-hairline md:block">
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">{t('caption')}</caption>
-          <thead className="bg-surface">
+          <thead className="border-b border-hairline">
             <tr>
               {Object.values(labels).map((column) => (
                 <th
                   key={column}
                   scope="col"
-                  className="px-3 py-2.5 text-label-bold text-text-secondary"
+                  className="py-2.5 pr-4 text-label-bold text-text-secondary"
                 >
                   {column}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-hairline">
             {rows.map((row) => (
               <tr key={row.key}>
                 <th
                   scope="row"
-                  className="px-3 py-2.5 align-top text-label-bold"
+                  className="py-2.5 pr-4 align-top text-label-bold"
                 >
                   {row.items}
                 </th>
-                <td className="px-3 py-2.5 align-top">{row.purpose}</td>
-                <td className="px-3 py-2.5 align-top">{row.period}</td>
+                <td className="py-2.5 pr-4 align-top">{row.purpose}</td>
+                <td className="py-2.5 align-top">{row.period}</td>
               </tr>
             ))}
           </tbody>

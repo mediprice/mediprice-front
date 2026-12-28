@@ -35,6 +35,8 @@ export type HospitalMapProps = {
   onMapClick?: () => void;
   /** 확대·내 위치 버튼 묶음의 위치. 시트가 지도 아래를 가리는 화면은 위로 올린다. 기본은 오른쪽 아래다. */
   controlsClassName?: string;
+  /** 지도 높이 중 아래쪽이 시트에 가려진 비율(0~1). 고른 병원이 시트 뒤에 숨지 않게 보이는 영역 가운데로 옮긴다. */
+  coveredBottomRatio?: number;
 };
 
 /**
@@ -53,6 +55,7 @@ export function HospitalMap({
   showArea = true,
   onMapClick,
   controlsClassName = 'right-3 bottom-10',
+  coveredBottomRatio,
 }: HospitalMapProps) {
   const t = useTranslations('map.mapControls');
   const isReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
@@ -69,6 +72,7 @@ export function HospitalMap({
     onMoveEnd,
     isReducedMotion,
     showArea,
+    coveredBottomRatio,
   });
 
   const handleMapClick = useEffectEvent(() => onMapClick?.());
@@ -86,11 +90,7 @@ export function HospitalMap({
         role="status"
         className="flex size-full flex-col items-center justify-center gap-2 bg-surface px-6 text-center"
       >
-        <MapPinOff
-          aria-hidden="true"
-          className="size-7 text-text-tertiary"
-          strokeWidth={1.75}
-        />
+        <MapPinOff aria-hidden="true" className="size-7 text-text-tertiary" />
         <p className="text-subheading">{t('unavailableTitle')}</p>
         <p className="text-body-sm text-text-secondary">
           {t('unavailableDescription')}
@@ -128,7 +128,7 @@ export function HospitalMap({
               }
               className="flex size-11 items-center justify-center text-text-primary hover:bg-surface active:bg-surface-strong"
             >
-              <Plus aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              <Plus aria-hidden="true" className="size-5" />
             </button>
             <span aria-hidden="true" className="h-px bg-hairline" />
             <button
@@ -139,7 +139,7 @@ export function HospitalMap({
               }
               className="flex size-11 items-center justify-center text-text-primary hover:bg-surface active:bg-surface-strong"
             >
-              <Minus aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              <Minus aria-hidden="true" className="size-5" />
             </button>
           </div>
         </div>

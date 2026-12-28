@@ -10,10 +10,12 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLoginGuard, useSession } from '@/features/auth/use-session';
+import { useWhenOnline } from '@/features/feedback/require-online';
 import { ReviewNoticeBanner } from '@/features/reviews/components/review-notice-banner';
 import { reviewQueries } from '@/features/reviews/queries';
 import { useReviewNotice } from '@/features/reviews/review-notice';
 import { reviewWriteHref } from '@/features/reviews/write-href';
+import { startNavigation } from '@/lib/navigation/start-navigation';
 
 import { ReviewCard } from './review-card';
 import { SectionError } from './section-error';
@@ -23,6 +25,7 @@ import { useStickyError } from './use-sticky-error';
 export function ReviewSection({ ykiho }: { ykiho: string }) {
   const t = useTranslations('hospitals.detail.reviews');
   const tReviews = useTranslations('reviews.section');
+  const whenOnline = useWhenOnline();
   const router = useRouter();
   const { status } = useSession();
   const guard = useLoginGuard();
@@ -36,7 +39,7 @@ export function ReviewSection({ ykiho }: { ykiho: string }) {
     <section
       id="reviews"
       aria-labelledby="reviews-title"
-      className="flex scroll-mt-14 flex-col gap-4"
+      className="-mx-page flex scroll-mt-14 flex-col gap-4 border-t-[10px] border-surface pt-7 px-page"
     >
       <SectionHeader
         id="reviews-title"
@@ -50,7 +53,10 @@ export function ReviewSection({ ykiho }: { ykiho: string }) {
           <Button
             variant="tint"
             size="sm"
-            onClick={guard('review', () => router.push(reviewWriteHref(ykiho)))}
+            onClick={guard('review', () => {
+              const href = reviewWriteHref(ykiho);
+              if (startNavigation(href)) router.push(href);
+            })}
           >
             <PenLine aria-hidden="true" />
             {tReviews('write')}
@@ -59,7 +65,7 @@ export function ReviewSection({ ykiho }: { ykiho: string }) {
       />
       {status === 'anonymous' && (
         <p className="flex items-center gap-1.5 text-caption text-text-secondary">
-          <Lock aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+          <Lock aria-hidden="true" className="size-4" />
           {t('loginNote')}
         </p>
       )}
@@ -72,19 +78,24 @@ export function ReviewSection({ ykiho }: { ykiho: string }) {
           onRetry={() => void failure.retry()}
         />
       ) : reviews.isPending ? (
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-24 rounded-xl" />
-          <Skeleton className="h-24 rounded-xl" />
-        </div>
+        <ul aria-busy="true" className="divide-y divide-hairline">
+          {[0, 1].map((index) => (
+            <li key={index} className="space-y-2 py-4">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-56 max-w-full" />
+            </li>
+          ))}
+        </ul>
       ) : items.length === 0 ? (
         <EmptyState
           icon={<MessageSquareText />}
           title={t('emptyTitle')}
           description={t('emptyDescription')}
-          className="rounded-xl bg-surface py-10"
+          className="py-10"
         />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-hairline">
           {items.map((review) => (
             <li key={review.id}>
               <ReviewCard
@@ -102,7 +113,9 @@ export function ReviewSection({ ykiho }: { ykiho: string }) {
           size="md"
           className="w-full"
           isLoading={reviews.isFetchingNextPage}
-          onClick={() => void reviews.fetchNextPage()}
+          onClick={whenOnline(
+            () => void reviews.fetchNextPage({ cancelRefetch: false }),
+          )}
         >
           {t('more')}
         </Button>

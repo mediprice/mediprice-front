@@ -66,7 +66,6 @@ export function ClaimRow({
             <MessageSquareReply
               aria-hidden="true"
               className="size-4 shrink-0"
-              strokeWidth={1.75}
             />
             {t('hasObjection')}
           </p>

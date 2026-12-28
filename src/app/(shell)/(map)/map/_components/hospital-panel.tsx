@@ -68,15 +68,15 @@ export function HospitalPanelHeader({
       <button
         type="button"
         onClick={onBack}
-        className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface"
+        className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
       >
-        <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <ChevronLeft aria-hidden="true" className="size-5" />
         {t('back')}
       </button>
       <h2
         data-hospital-title
         tabIndex={-1}
-        className="text-title break-keep outline-none"
+        className="text-heading break-keep outline-none"
       >
         {hospital ? hospital.name : <Skeleton className="h-7 w-56" />}
       </h2>
@@ -139,17 +139,22 @@ function ClassAndDistance({
 }
 
 /**
- * 병원 패널 본문: 받을 수 있는 것(분류별로 묶은 항목과 가격). 항목을 누르면 병원 상세와 같은 가격 카드가 이 자리에서 열린다.
+ * 병원 패널 본문: 공개 가격 항목(분류별로 묶은 항목과 가격). 항목을 누르면 병원 상세와 같은 가격 카드가 이 자리에서 열린다.
  * 분야 칩을 골랐으면 그 분야만 먼저 보여 주고, 다른 분야는 펼쳐서 본다.
  */
 export function HospitalOfferings({
   ykiho,
   categoryCodes,
+  item: mapItem,
+  itemName,
   fieldName,
   onOpenItem,
 }: {
   ykiho: string;
   categoryCodes: readonly string[] | null;
+  /** 지도에서 보던 항목. 있으면 그 항목(과 같은 분류)을 맨 앞에 두고 상세 링크에도 실어 보낸다. */
+  item: string | null;
+  itemName: string;
   fieldName: string | null;
   /** 항목 가격 카드를 열 때(시트 스크롤을 맨 위로). */
   onOpenItem: () => void;
@@ -191,9 +196,23 @@ export function HospitalOfferings({
   }
   const all = offerings.data;
   const isFiltered = categoryCodes !== null && !showAllFields;
-  const visible = sortOfferings(
+  const sorted = sortOfferings(
     isFiltered ? filterOfferings(all, categoryCodes) : all,
   );
+  const pinned = sorted.find((offering) => offering.npayCode === mapItem);
+  const visible = pinned
+    ? [
+        pinned,
+        ...sorted.filter(
+          (offering) =>
+            offering !== pinned &&
+            offering.categoryName === pinned.categoryName,
+        ),
+        ...sorted.filter(
+          (offering) => offering.categoryName !== pinned.categoryName,
+        ),
+      ]
+    : sorted;
 
   return (
     <div className="flex flex-col gap-5 pt-2 px-page pb-6">
@@ -214,6 +233,11 @@ export function HospitalOfferings({
           </p>
         )}
       </div>
+      {mapItem && !pinned && visible.length > 0 && (
+        <p className="text-body-sm text-text-secondary">
+          {t('noItemPrice', { item: itemName })}
+        </p>
+      )}
       {visible.length === 0 ? (
         <p className="text-body-sm text-text-secondary">{t('noOfferings')}</p>
       ) : (
@@ -235,7 +259,9 @@ export function HospitalOfferings({
         ))
       )}
       <Button asChild variant="outline" size="md" className="w-full">
-        <Link href={hospitalHref(ykiho, null)}>{t('detail')}</Link>
+        <Link href={hospitalHref(ykiho, pinned ? mapItem : null)}>
+          {t('detail')}
+        </Link>
       </Button>
     </div>
   );
@@ -274,7 +300,7 @@ function OfferingGroup({
             <button
               type="button"
               onClick={() => onSelect(offering.npayCode)}
-              className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-surface"
+              className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-surface active:bg-surface"
             >
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-body break-keep">
@@ -292,7 +318,6 @@ function OfferingGroup({
               <ChevronRight
                 aria-hidden="true"
                 className="size-5 shrink-0 text-text-tertiary"
-                strokeWidth={1.75}
               />
             </button>
           </li>
@@ -336,9 +361,9 @@ function ItemPriceView({
       <button
         type="button"
         onClick={onBack}
-        className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface"
+        className="-ml-2 flex min-h-10 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
       >
-        <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <ChevronLeft aria-hidden="true" className="size-5" />
         {t('backToOfferings')}
       </button>
       <SelectedItemCard

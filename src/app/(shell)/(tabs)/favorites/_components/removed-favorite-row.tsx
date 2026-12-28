@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 const UNDO_MS = 6000;
 
 /**
- * 뺀 카드 자리에 잠깐 남는 "관심에서 뺐어요 · 되돌리기" 줄. 시간이 지나면 사라지지만,
+ * 뺀 줄 자리에 잠깐 남는 "관심에서 뺐어요 · 되돌리기" 줄. 시간이 지나면 사라지지만,
  * 마우스를 올리거나 키보드로 포커스한 동안에는 멈춘다(WCAG 2.2.1).
  */
 export function RemovedFavoriteRow({
@@ -29,7 +29,7 @@ export function RemovedFavoriteRow({
   const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
   const isPaused = isHovered || isKeyboardFocused;
 
-  /** 뺀 카드 자리라 포커스를 이어받는다. onFocus가 키보드 포커스인지 판단한다. */
+  /** 뺀 줄 자리라 포커스를 이어받는다. onFocus가 키보드 포커스인지 판단한다. */
   useEffect(() => {
     undoRef.current?.focus();
   }, []);
@@ -51,7 +51,7 @@ export function RemovedFavoriteRow({
         setIsKeyboardFocused(event.target.matches(':focus-visible'))
       }
       onBlur={() => setIsKeyboardFocused(false)}
-      className="flex min-h-16 items-center gap-3 rounded-xl border border-dashed border-border-strong bg-bg py-2 pr-2 pl-4 lg:min-h-20 lg:pl-6"
+      className="flex min-h-16 items-center gap-3 py-2"
     >
       <p className="min-w-0 flex-1 text-body-sm text-text-secondary">
         {t.rich('removedInline', {
@@ -68,7 +68,10 @@ export function RemovedFavoriteRow({
         variant="ghost"
         size="md"
         aria-label={t('undoLabel', { name })}
-        onClick={onUndo}
+        /** 하트를 두 번 누른 둘째 누름이 방금 생긴 이 버튼에 닿아 바로 되돌리는 일을 막는다. */
+        onClick={(event) => {
+          if (event.detail < 2) onUndo();
+        }}
       >
         <Undo2 aria-hidden="true" />
         {t('undo')}

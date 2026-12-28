@@ -24,13 +24,13 @@ export function ReviewCard({
   const meta = [
     review.visitedOn &&
       t('visited', {
-        date: format.dateTime(new Date(review.visitedOn), 'dateShort'),
+        date: format.dateTime(new Date(review.visitedOn), 'date'),
       }),
     review.paidAmount != null && t('paid', { amount: review.paidAmount }),
   ].filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-2 rounded-xl bg-surface px-5 py-4 lg:px-6">
+    <article className="flex flex-col gap-2 py-4">
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
           <p className="text-label-bold text-text-primary">{author}</p>
@@ -40,7 +40,7 @@ export function ReviewCard({
             dateTime={review.createdAt}
             className="text-caption text-text-secondary"
           >
-            {format.dateTime(new Date(review.createdAt), 'dateShort')}
+            {format.dateTime(new Date(review.createdAt), 'date')}
           </time>
         </div>
         {!isHidden && (

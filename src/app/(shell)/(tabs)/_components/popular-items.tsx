@@ -45,7 +45,7 @@ export function PopularItems({
       className="inline-flex min-h-11 items-center gap-1 text-label-bold text-text-primary hover:text-primary-text"
     >
       {t('popular.viewAll')}
-      <ChevronRight aria-hidden="true" className="size-4" strokeWidth={2} />
+      <ChevronRight aria-hidden="true" className="size-4" />
     </Link>
   );
 
@@ -69,7 +69,7 @@ export function PopularItems({
             <li key={item.code}>
               <Link
                 href={`/items/${item.code}`}
-                className="-mx-2 flex min-h-18 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface"
+                className="-mx-2 flex min-h-18 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface active:bg-surface"
               >
                 {isRanked && (
                   <span className="w-5 shrink-0 text-center text-label-bold text-primary-text tabular-nums">
@@ -94,7 +94,6 @@ export function PopularItems({
                 <ChevronRight
                   aria-hidden="true"
                   className="size-5 shrink-0 text-text-tertiary"
-                  strokeWidth={1.75}
                 />
               </Link>
             </li>

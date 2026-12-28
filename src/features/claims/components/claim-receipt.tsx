@@ -27,13 +27,12 @@ export function ClaimReceipt<T extends string>({
   return (
     <section
       aria-labelledby="claim-receipt-title"
-      className="flex flex-col gap-5 rounded-xl bg-surface p-5 max-[22rem]:p-4 lg:p-6"
+      className="flex flex-col gap-5"
     >
       <div className="flex items-start gap-2">
         <CircleCheck
           aria-hidden="true"
           className="mt-1 size-6 shrink-0 text-positive"
-          strokeWidth={1.75}
         />
         <h2
           ref={titleRef}

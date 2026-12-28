@@ -4,11 +4,12 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { LoginRequired } from '@/features/auth/components/login-required';
-import { MySideNav } from '@/features/auth/components/my-side-nav';
-import { MySubPageHeader } from '@/features/auth/components/my-sub-page-header';
+import {
+  MySubPageBody,
+  MySubPageHeader,
+} from '@/features/auth/components/my-sub-page-header';
 import { signOut } from '@/features/auth/session';
 import { showToast } from '@/features/feedback/toast-store';
 
@@ -32,11 +33,10 @@ export function AccountView() {
   return (
     <>
       <MySubPageHeader title={t('title')} description={t('description')} />
-      <PageContainer className="pt-4 pb-section md:max-w-2xl lg:grid lg:max-w-page lg:grid-cols-[14rem_1fr] lg:items-start lg:gap-8 lg:pt-0">
-        <MySideNav />
+      <MySubPageBody>
         <LoginRequired reason="account">
           {(user) => (
-            <div className="flex max-w-2xl flex-col gap-8">
+            <div className="flex flex-col gap-7">
               <AccountInfoCard
                 user={user}
                 footer={
@@ -44,7 +44,9 @@ export function AccountView() {
                     variant="neutral"
                     size="md"
                     isLoading={logout.isPending}
-                    onClick={() => logout.mutate()}
+                    onClick={(event) => {
+                      if (event.detail < 2) logout.mutate();
+                    }}
                     className="w-full md:w-fit"
                   >
                     {t('logout')}
@@ -58,7 +60,7 @@ export function AccountView() {
             </div>
           )}
         </LoginRequired>
-      </PageContainer>
+      </MySubPageBody>
     </>
   );
 }

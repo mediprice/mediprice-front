@@ -7,6 +7,7 @@ import {
 
 import { consentKeys, consentQueries } from '@/features/auth/queries';
 import type { PriceBand } from '@/features/npay/average-verdict';
+import type { NpayPriceCondition } from '@/features/npay/queries';
 import { apiClient } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { ANONYMOUS_REQUEST_HEADER } from '@/lib/api/paths';
@@ -14,7 +15,13 @@ import type { components } from '@/lib/api/schema';
 import { unwrap } from '@/lib/api/unwrap';
 
 import { locationUsageApi } from './location-usage-api';
-import { clampRadius, clampToKorea, coarsenLatLng } from './map-geo';
+import {
+  centralPoint,
+  clampRadius,
+  clampToKorea,
+  coarsenLatLng,
+  type LatLng,
+} from './map-geo';
 
 export type NearbyHospital = components['schemas']['NearbyHospitalResponse'];
 export type NearbyCondition = components['schemas']['NearbyCondition'] &
@@ -37,6 +44,10 @@ export type NearbySearch = {
 };
 
 export type NearbySort = 'distance' | 'price';
+
+/** 시·군·구 중심을 어림할 때 좌표를 읽을 병원 수. */
+const DISTRICT_SAMPLE = 5;
+const ONE_DAY = 24 * 60 * 60 * 1000;
 
 /** 지도에 한꺼번에 올려도 느려지지 않는 크기. 더 보려면 목록에서 다음 페이지를 받는다. */
 const NEARBY_PAGE_SIZE = 50;
@@ -77,6 +88,53 @@ export const mapQueries = {
       ...consentQueries.status(),
       staleTime: 0,
       enabled: isSignedIn,
+    }),
+  /**
+   * 좁힌 시·군·구의 중심. 지역 API에 좌표가 없어, 그 지역에서 이 항목 가격을 공개한 병원 몇 곳 가운데 한가운데 병원의 좌표를 쓴다.
+   * 좌표를 하나도 못 얻으면 null이고, 지도는 시청·도청 기준으로 연다.
+   */
+  districtCenter: (npayCode: string, condition: NpayPriceCondition) =>
+    queryOptions({
+      queryKey: [
+        ...mapKeys.all,
+        'districtCenter',
+        npayCode,
+        condition,
+      ] as const,
+      queryFn: async (): Promise<{ center: LatLng; name: string } | null> => {
+        const prices = await unwrap(
+          apiClient.GET('/api/npay-items/{npayCode}/prices', {
+            params: {
+              path: { npayCode },
+              query: {
+                condition,
+                sortCondition: {},
+                pageQuery: { page: 0, size: 30 },
+              },
+            },
+          }),
+        );
+        const ids = [...new Set(prices.content.map((row) => row.ykiho))];
+        const details = await Promise.all(
+          ids.slice(0, DISTRICT_SAMPLE).map((ykiho) =>
+            unwrap(
+              apiClient.GET('/api/hospitals/{ykiho}', {
+                params: { path: { ykiho } },
+              }),
+            ).catch(() => null),
+          ),
+        );
+        const center = centralPoint(
+          details.flatMap((detail) =>
+            detail?.latitude != null && detail.longitude != null
+              ? [{ lat: detail.latitude, lng: detail.longitude }]
+              : [],
+          ),
+        );
+        const name = prices.content[0]?.sgguName;
+        return center && name ? { center, name } : null;
+      },
+      staleTime: ONE_DAY,
     }),
   /** 가까운 순. 항목 코드를 주면 그 항목 가격이 있는 병원만, 병원별 최저가(minPrice)와 함께 온다. 흐린 위치가 계정과 묶이지 않게 로그인 없이 보낸다. */
   nearby: (search: NearbySearch) => {

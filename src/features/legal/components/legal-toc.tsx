@@ -47,7 +47,6 @@ export function LegalToc({
         <ChevronDown
           aria-hidden="true"
           className="size-5 shrink-0 text-text-secondary transition-transform duration-200 ease-standard group-open:rotate-180"
-          strokeWidth={2}
         />
       </summary>
       <nav aria-label={t('toc')} className="px-4 pb-3">

@@ -66,13 +66,11 @@ export function ReportDialog({
                 <CircleCheck
                   aria-hidden="true"
                   className="mt-0.5 size-5 shrink-0 text-positive"
-                  strokeWidth={1.75}
                 />
               ) : (
                 <Info
                   aria-hidden="true"
                   className="mt-0.5 size-5 shrink-0 text-primary-text"
-                  strokeWidth={1.75}
                 />
               )}
               {outcome === 'done'

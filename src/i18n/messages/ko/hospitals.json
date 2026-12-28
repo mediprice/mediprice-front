@@ -2,15 +2,16 @@
   "detail": {
     "metaTitle": "병원 상세",
     "topBarTitle": "병원 상세",
+    "loadErrorTitle": "병원 정보를 불러오지 못했어요",
     "notFound": {
       "description": "주소가 바뀌었거나 더 이상 공개되지 않는 병원일 수 있어요.",
-      "home": "홈으로 가기"
+      "home": "홈으로"
     },
     "header": {
       "call": "전화 {phone}",
       "homepage": "홈페이지",
       "doctors": "의사 {count, plural, other {#명}}",
-      "newWindow": "새 창"
+      "newWindow": "새 탭"
     },
     "nav": {
       "label": "병원 정보 구역",
@@ -28,7 +29,7 @@
       "compare": "다른 병원 가격 비교",
       "clear": "선택 해제",
       "appliedOn": "{date} 적용",
-      "comparison": "{direction, select, below {{region} 평균보다 <em>{percent, number}% 저렴해요</em>} above {{region} 평균보다 <em>{percent, number}% 비싸요</em>} other {{region} 평균과 <em>비슷해요</em>}}",
+      "comparison": "{direction, select, below {공개 가격이 {region} 평균보다 <em>{percent, number}% 낮아요</em>} above {공개 가격이 {region} 평균보다 <em>{percent, number}% 높아요</em>} other {공개 가격이 {region} 평균과 <em>비슷해요</em>}}",
       "noRegionPrice": "{region}에는 비교할 공개 가격이 아직 없어요.",
       "basis": "{region} 병원 {count, plural, other {#곳}}의 세부 항목별 공개 가격 기준",
       "incomparable": "이 세부 항목은 단위·구성이 달라 {region} 평균과 비교하기 어려워요",
@@ -112,7 +113,7 @@
       "title": "위치",
       "postNo": "우편번호 {postNo}",
       "openMap": "지도에서 보기",
-      "newWindow": "새 창",
+      "newWindow": "(새 탭에서 열림)",
       "noAddress": "주소 정보가 없어요."
     },
     "areaMap": {

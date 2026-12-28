@@ -442,24 +442,29 @@ export const hospitalQueries = {
 
 토큰은 `src/app/globals.css`에 있다. Figma(Mediprice) 변수·텍스트 스타일·이펙트 스타일에서 시작했고, 대비와 가독성 QA에서 바꾼 값은 파일에 이유를 적어 두었다. Figma는 하나의 안이므로 QA 결과가 우선한다. 우리 코드는 이 이름만 쓴다.
 
-| 종류     | 클래스 예                                                                                                                                                                                                                          |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 색       | `bg-primary` `hover:bg-primary-hover` `active:bg-primary-pressed` `text-primary-text` `bg-primary-tint`(`-hover`, `-pressed`, 선택 상태·칩에만) `bg-surface` `bg-surface-strong` `border-hairline`                                 |
-| 글자색   | `text-text-primary` `text-text-secondary` `text-text-tertiary` `text-text-disabled` `text-on-primary`                                                                                                                              |
-| 상태     | `text-positive` `bg-positive-tint` `text-warning` `bg-warning-tint` `text-danger` `bg-danger`(`-hover`, `-pressed`) `bg-danger-tint` `bg-overlay`                                                                                  |
-| 선       | `border-border` `border-border-strong` `outline-focus-ring`, 파란 면 위는 `focus-inverse`                                                                                                                                          |
-| 타이포   | `text-hero` `text-display` `text-title` `text-section` `text-heading` `text-subheading` `text-body-lg` `text-body`(16px) `text-body-sm`(15px) `text-label(-bold)` `text-caption(-strong/-bold)` `text-price-md/lg/xl` `text-field` |
-| 모서리   | 카드·다이얼로그 `rounded-xl`, 버튼·입력·배너 `rounded-lg`, 타일·세그먼트·태그 `rounded-md`, 칩 `rounded-full`, 시트 상단 `rounded-t-3xl`, 모바일 페이지 머리 띠 아래 `rounded-b-4xl`(28px, `lg:rounded-none`)                      |
-| 그림자   | `shadow-card` `shadow-cta-glow` `shadow-float` `shadow-sheet` `shadow-bar`. 쓰임은 카드·떠 있는 것(다이얼로그)·시트·하단 바·대표 CTA로만 나눈다                                                                                    |
-| 레이아웃 | `max-w-page` `px-page`(16·24·32px + 노치) `py-section`(40 → lg 64px) `h-top-nav` `h-top-bar` `h-tab-bar` `pb-tab-bar` `pb-safe` `pt-safe` `px-safe` `pl-safe-<n>`·`pr-safe-<n>`(최소 여백과 노치 중 큰 값) `touch-target`          |
-| 겹침     | `z-(--z-header)` `z-(--z-tab-bar)` `z-(--z-bottom-cta)` `z-(--z-overlay)` `z-(--z-toast)` `z-(--z-skip-link)`. 숫자 `z-40`을 직접 쓰지 않는다                                                                                      |
-| 움직임   | 상태 전환은 `ease-standard` 150–200ms, 처음 나타나는 것(스크롤 등장·범위 막대·숫자 롤업)은 `ease-enter`. `prefers-reduced-motion`이면 전역에서 멈춘다(상태를 알리는 스피너만 `data-allow-motion`)                                  |
+| 종류     | 클래스 예                                                                                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 색       | `bg-primary` `hover:bg-primary-hover` `active:bg-primary-pressed` `text-primary-text` `bg-primary-tint`(`-hover`, `-pressed`, 선택 상태·칩에만) `bg-surface` `bg-surface-strong` `border-hairline`                        |
+| 글자색   | `text-text-primary` `text-text-secondary` `text-text-tertiary` `text-text-disabled` `text-on-primary`                                                                                                                     |
+| 상태     | `text-positive` `bg-positive-tint` `text-warning` `bg-warning-tint` `text-danger` `bg-danger`(`-hover`, `-pressed`) `bg-danger-tint` `bg-overlay`                                                                         |
+| 선       | `border-border` `border-border-strong` `outline-focus-ring`, 파란 면 위는 `focus-inverse`                                                                                                                                 |
+| 타이포   | `text-title` `text-heading` `text-subheading` `text-body-lg` `text-body`(16px) `text-body-sm`(15px) `text-label(-bold)` `text-caption(-strong/-bold)` `text-price-md/lg` `text-field`                                     |
+| 모서리   | 카드·다이얼로그 `rounded-xl`, 버튼·입력·배너 `rounded-lg`, 타일·세그먼트·태그 `rounded-md`, 칩 `rounded-full`, 시트 상단 `rounded-t-3xl`, 모바일 페이지 머리 띠 아래 `rounded-b-4xl`(28px, `lg:rounded-none`)             |
+| 그림자   | `shadow-card` `shadow-cta-glow` `shadow-float` `shadow-sheet` `shadow-bar`. 쓰임은 카드·떠 있는 것(다이얼로그)·시트·하단 바·대표 CTA로만 나눈다                                                                           |
+| 레이아웃 | `max-w-page` `px-page`(16·24·32px + 노치) `py-section`(40 → lg 64px) `h-top-nav` `h-top-bar` `h-tab-bar` `pb-tab-bar` `pb-safe` `pt-safe` `px-safe` `pl-safe-<n>`·`pr-safe-<n>`(최소 여백과 노치 중 큰 값) `touch-target` |
+| 겹침     | `z-(--z-header)` `z-(--z-tab-bar)` `z-(--z-bottom-cta)` `z-(--z-overlay)` `z-(--z-toast)` `z-(--z-skip-link)`. 숫자 `z-40`을 직접 쓰지 않는다                                                                             |
+| 움직임   | 상태 전환은 `ease-standard` 150–200ms, 처음 나타나는 것(스크롤 등장·범위 막대·숫자 롤업)은 `ease-enter`. `prefers-reduced-motion`이면 전역에서 멈춘다(상태를 알리는 스피너만 `data-allow-motion`)                         |
 
-- 타이포는 모바일 우선이다. `hero` `display` `title` `section` `price-lg` `price-xl`은 모바일 값(28·28·24·20·22·26px)이고 `lg`부터 데스크톱 값(34·32·26·26·24·30px)으로 자동으로 바뀐다. 읽는 거리가 먼 데스크톱에서는 `caption`(13→14px), `body-sm`·`label`(15→16px)도 한 단계 커진다. 배경 그라데이션과 왼쪽 선 강조는 쓰지 않는다(단색 띠, 옅은 바탕으로 구분). 화면에서 `lg:text-*`를 따로 붙이지 않는다.
-- 제목 크기는 단계를 따른다. 페이지 H1은 `text-display`(홈 히어로만 `text-hero`), 페이지 섹션 H2는 `text-section`(`SectionHeader`), 섹션 안 하위 묶음과 카드·알림·옆 칸 제목은 `text-heading` 이하를 쓴다. 어떤 제목도 그 화면의 H1보다 크게 보이지 않게 한다. 예외: 지도처럼 화면 대부분을 도구가 차지하는 화면의 도구 막대 H1과, 절이 많은 법률 문서의 절 H2는 `text-heading`을 쓴다.
+- 타이포는 모바일 우선이다. 글자 크기는 모바일 13·15·16·17·20·24px, 데스크톱 14·16·17·20·24·32px 여섯 단계뿐이다. `title`만 `lg`부터 24→32px로 자동으로 커지고, 읽는 거리가 먼 데스크톱에서는 `caption`(13→14px), `body-sm`·`label`(15→16px)도 한 단계 커진다. 배경 그라데이션과 왼쪽 선 강조는 쓰지 않는다(단색 띠, 옅은 바탕으로 구분). 화면에서 `lg:text-*`를 따로 붙이지 않는다.
+- 제목은 두 단계다. 화면 제목 H1은 `PageTitle`(`text-title`, 화면마다 하나), 구역 제목 H2는 `SectionHeader`나 `text-heading`(20px)이다. 시트·대화상자·옆 칸 제목도 `text-heading`, 그 아래 묶음 제목은 `text-subheading` 이하를 쓴다. 모바일 하위 화면은 상단 바(`SubTopBar`)가 화면 이름을 말하므로, H1이 바와 같은 말이면 `<PageTitle inBar>`로 모바일에서는 낭독기에만 남긴다(항목명·병원명·검색어처럼 바와 다른 내용이면 보인다). 빈 상태(`EmptyState`)의 제목은 태그가 h1이어도 `text-subheading` 그대로다.
+- 대표 금액(항목 평균, 고른 항목 가격)은 `text-price-lg`(24px), 목록 줄의 금액은 `text-price-md`(20px) 또는 `text-label-bold`다.
+- 글 입력(input·textarea·날짜·`Select`)은 `FIELD_CLASS`(`components/ui/field.ts`) 한 모양이다: 회색 채움, `rounded-lg`, 테두리 없음, 오류는 `aria-invalid`의 빨간 테두리. 검색 상자만 같은 회색 채움의 알약이다.
+- 날짜는 `format.dateTime(date, 'date')` 하나로 쓴다("2026년 12월 26일"). 숫자와 점으로 쓰는 짧은 형식은 두지 않는다.
+- 아이콘(lucide) 굵기는 `globals.css`의 `.lucide` 규칙(1.75) 하나가 정한다. `strokeWidth`를 따로 주지 않는다. 크기는 `size-4`(글 옆)·`size-5`(기본)·`size-6`(내비)만 쓰고, 빈 상태 그림만 28px이다.
+- 빈 화면·404·오류는 모두 `EmptyState`를 쓰고 세로로 가운데 두지 않는다. 위 내용 바로 아래에 두어 아이콘이 모바일 64px, 데스크톱 88px쯤 떨어지게 한다.
 - 타이포 토큰 하나에 크기·행간·자간·굵기가 함께 들어 있다. `font-bold` 같은 굵기 클래스를 따로 붙이지 않는다(활성 상태처럼 굵기만 바꿀 때는 예외).
 - 본문은 16px(`text-body`)이 기본이다. 13px(`text-caption`)은 출처·날짜 같은 메타 정보에만 쓰고, 가격 조건("1회 기준")처럼 판단에 필요한 정보에는 쓰지 않는다.
-- 대비: 글자는 배경과 4.5:1 이상(큰 글자 3:1). `text-tertiary`까지는 흰색·surface·surface-strong 위에서 통과한다. 입력창처럼 테두리만으로 구분되는 컨트롤은 `border-border`(1.3:1)가 아니라 `border-border-strong`(3.3:1)을 쓴다.
+- 대비: 글자는 배경과 4.5:1 이상(큰 글자 3:1). `text-tertiary`까지는 흰색·surface·surface-strong 위에서 통과한다. 칩·라디오·윤곽 버튼처럼 테두리만으로 구분되는 컨트롤은 `border-border`(1.3:1)가 아니라 `border-border-strong`(3.3:1)을 쓴다.
 - Tailwind 기본 팔레트(`blue-600`, `slate-50`), `white`·`black`, 기본 글자 크기(`text-sm`~`text-9xl`), shadcn 별칭(`bg-background`, `text-muted-foreground`)은 쓰지 않는다(lint). 기본 팔레트는 CSS도 만들어지지 않는다.
 - 간격은 Tailwind 기본 4px 단위를 그대로 쓴다(`gap-3` = 12px, `w-70` = 280px).
 - arbitrary value(`[...]`)는 토큰으로 표현할 수 없을 때만 쓴다(safe-area 계산, grid template).

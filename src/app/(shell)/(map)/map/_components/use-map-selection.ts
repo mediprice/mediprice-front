@@ -19,8 +19,19 @@ export function useMapSelection(initial: string | null) {
       setSelectedId(current);
     };
     window.addEventListener('popstate', sync);
+    /**
+     * 병원 상세에서 뒤로 돌아오면 라우터가 카드를 열기 전 주소(?h 없음)의 값으로 이 화면을 다시 그린다. 서버 값에는 없는데
+     * 주소에 고른 병원이 있으면 이 화면이 쌓은 칸이므로 그 병원을 다시 고른다.
+     */
+    if (
+      initial === null &&
+      new URLSearchParams(window.location.search).has(PARAM)
+    ) {
+      hasPushed.current = true;
+      sync();
+    }
     return () => window.removeEventListener('popstate', sync);
-  }, []);
+  }, [initial]);
 
   function select(next: string | null) {
     const action = selectionHistoryAction({

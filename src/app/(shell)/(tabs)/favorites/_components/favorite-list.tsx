@@ -53,6 +53,8 @@ export function FavoriteList() {
     favorite.name ?? t('unavailableName');
 
   function handleRemove(favorite: FavoriteHospital, index: number) {
+    /** 빠르게 두 번 눌러도 같은 병원을 두 번 빼지 않는다. */
+    if (undo?.favorite.ykiho === favorite.ykiho) return;
     setFailure(null);
     setUndo({ favorite, index });
     toggle.mutate({ ykiho: favorite.ykiho, isFavorite: false });
@@ -82,7 +84,6 @@ export function FavoriteList() {
     return (
       <EmptyState
         icon={<Heart />}
-        className="rounded-xl bg-bg"
         title={t('errorTitle')}
         description={tErrors(errorMessageKey(favorites.error))}
         action={
@@ -122,7 +123,7 @@ export function FavoriteList() {
         ref={headingRef}
         tabIndex={-1}
         className={cn(
-          'text-subheading outline-none',
+          'text-heading outline-none',
           items.length === 0 && !undoRow && 'sr-only',
         )}
       >
@@ -136,11 +137,14 @@ export function FavoriteList() {
           {failure}
         </p>
       )}
-      <FavoritesCompareBand />
+      <FavoritesCompareBand
+        reserve={
+          items.some((favorite) => favorite.available) || undoRow !== null
+        }
+      />
       {items.length === 0 && !undoRow ? (
         <EmptyState
           icon={<Heart />}
-          className="rounded-xl bg-bg"
           title={t('emptyTitle')}
           description={t('emptyDescription')}
           action={
@@ -150,7 +154,7 @@ export function FavoriteList() {
           }
         />
       ) : (
-        <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:mt-4 lg:gap-4">
+        <ul className="mt-1 flex flex-col divide-y divide-hairline">
           {items.map((favorite, index) => (
             <Fragment key={favorite.ykiho}>
               {undoRow && index === undoIndex && renderUndo(undoRow)}

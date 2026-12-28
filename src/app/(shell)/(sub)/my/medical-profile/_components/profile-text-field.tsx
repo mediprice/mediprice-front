@@ -1,13 +1,14 @@
 import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
+import { FIELD_CLASS } from '@/components/ui/field';
 import {
   medicalProfileErrorKey,
   TEXT_MAX_LENGTH,
 } from '@/features/medical-profile/schemas';
 import { cn } from '@/lib/utils';
 
-/** 글 칸 하나(카드). 글자 수는 저장할 때처럼 앞뒤 공백을 빼고 센다. */
+/** 글 칸 하나(라벨과 입력). 글자 수는 저장할 때처럼 앞뒤 공백을 빼고 센다. */
 export function ProfileTextField({
   id,
   label,
@@ -27,13 +28,8 @@ export function ProfileTextField({
   const count = text.trim().length;
   const isOver = count > TEXT_MAX_LENGTH;
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-2 rounded-xl bg-bg p-4 shadow-card lg:p-6',
-        className,
-      )}
-    >
-      <label htmlFor={id} className="text-subheading">
+    <div className={cn('flex flex-col gap-2', className)}>
+      <label htmlFor={id} className="text-label-bold">
         {label}
       </label>
       <textarea
@@ -41,7 +37,7 @@ export function ProfileTextField({
         rows={3}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-count${error ? ` ${id}-error` : ''}`}
-        className="min-h-24 w-full resize-y rounded-lg border border-border-strong bg-bg px-4 py-3 text-field aria-invalid:border-danger"
+        className={cn(FIELD_CLASS, 'min-h-24 py-3')}
         {...props}
       />
       <div className="flex items-start justify-between gap-3">

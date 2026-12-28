@@ -12,10 +12,13 @@ import { type DailyUsage, SendCostHint } from './send-cost-hint';
 /** 질문이 하나면 고르는 즉시 보내고, 둘이면 각각 고른 뒤 한 번에 보낸다. 어느 쪽이든 보내면 1회 쓴다고 알린다. */
 export function QuestionOptions({
   questions,
+  reply,
   onAnswer,
   usage,
 }: {
   questions: TurnQuestion[];
+  /** 말풍선 문장. 질문이 하나이고 이 문장과 같으면 제목을 눈에는 숨긴다. */
+  reply?: string;
   onAnswer: (text: string) => void;
   usage: DailyUsage;
 }) {
@@ -51,7 +54,14 @@ export function QuestionOptions({
             aria-labelledby={labelId}
             className="flex flex-col gap-2"
           >
-            <p id={labelId} className="text-label-bold text-text-secondary">
+            <p
+              id={labelId}
+              className={
+                isSingle && question.text.trim() === reply?.trim()
+                  ? 'sr-only'
+                  : 'text-label-bold text-text-secondary'
+              }
+            >
               {question.text}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -59,11 +69,8 @@ export function QuestionOptions({
                 <Chip
                   key={option}
                   selected={isSingle ? undefined : selected[index] === option}
-                  aria-pressed={
-                    isSingle ? undefined : selected[index] === option
-                  }
                   onClick={() => handlePick(index, option)}
-                  className="h-auto min-h-9 py-1.5 whitespace-normal"
+                  className="h-auto min-h-11 py-1.5 whitespace-normal"
                 >
                   {option}
                 </Chip>

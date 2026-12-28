@@ -21,7 +21,7 @@ export default async function ReviewClaimPage({
   const id = parseReviewId(reviewId);
   if (id === null) notFound();
   return (
-    <ClientMessages namespaces={['claims', 'legal.document']}>
+    <ClientMessages namespaces={['claims', 'legal.document', 'reviews.leave']}>
       <ClaimView ykiho={decodeYkiho(ykiho)} reviewId={id} />
     </ClientMessages>
   );

@@ -21,8 +21,8 @@ import type {
 import { CompareSummaryPanel } from './compare-summary-panel';
 
 /**
- * 비교 머리. 선택 항목이 있으면 제목 아래 요약 카드를 둔다. 모든 병원이 같은 이름의 세부 항목을 공개했으면 "3곳 중 OO병원이 가장 저렴해요"와 가장 높은 곳과의 차이를,
- * 아니면 "가장 낮은 공개 가격은 OO병원이에요"와 어느 세부 항목의 값인지를 쓴다(같은 조건의 비교가 아니라서 "저렴"이라 하지 않는다).
+ * 비교 머리. 선택 항목이 있으면 제목 아래 요약 카드를 둔다. 모든 병원이 같은 이름의 세부 항목을 공개했으면 "3곳 중 OO병원이 가장 낮아요"와 가장 높은 곳과의 차이를,
+ * 아니면 "가장 낮은 공개 가격은 OO병원이에요"와 어느 세부 항목의 값인지를 쓴다(같은 조건의 비교가 아니라서 병원 이름을 주어로 쓰지 않는다).
  */
 export function CompareHeader({
   item,
@@ -98,13 +98,9 @@ export function CompareHeader({
           )}
           <BreadcrumbCurrent>{t('breadcrumbCurrent')}</BreadcrumbCurrent>
         </Breadcrumb>
-        <h1 className="text-display">{title}</h1>
+        <h1 className="text-title max-lg:sr-only">{title}</h1>
         <p className="flex items-center gap-1.5 text-body-sm text-text-tertiary">
-          <Info
-            aria-hidden="true"
-            className="size-4 shrink-0"
-            strokeWidth={1.75}
-          />
+          <Info aria-hidden="true" className="size-4 shrink-0" />
           {t('source')}
         </p>
         {isSummaryLoading && (

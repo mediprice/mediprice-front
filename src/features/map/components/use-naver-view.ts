@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { isWithinView, type LatLng } from '@/features/map/map-geo';
+import { type LatLng, panIntoVisibleView } from '@/features/map/map-geo';
 import { runCleanup } from '@/features/map/naver-sdk';
 import type { NaverCircle } from '@/features/map/naver-types';
 
@@ -38,6 +38,7 @@ export function useNaverView({
   onMoveEnd,
   isReducedMotion,
   showArea = true,
+  coveredBottomRatio = 0,
 }: {
   handle: NaverHandle | null;
   container: HTMLDivElement | null;
@@ -49,6 +50,8 @@ export function useNaverView({
   isReducedMotion: boolean;
   /** 검색 반경 원을 그릴지. 병원 한 곳의 위치처럼 반경이 뜻이 없으면 끈다. */
   showArea?: boolean;
+  /** 지도 높이 중 아래쪽이 시트에 가려진 비율(0~1). 고른 병원을 보이는 영역 가운데로 옮길 때 쓴다. */
+  coveredBottomRatio?: number;
 }) {
   const fittedSearch = useRef(search);
   const selectedPosition = useRef<LatLng | null>(null);
@@ -58,15 +61,20 @@ export function useNaverView({
     const position = selectedPosition.current;
     if (!handle || !position || isHidden(handle)) return;
     const { api, map } = handle;
-    const target = new api.LatLng(position.lat, position.lng);
     const projection = map.getProjection();
-    const isInside = isWithinView(
-      projection.fromCoordToOffset(target),
-      projection.fromCoordToOffset(map.getCenter()),
-      map.getSize(),
+    const center = projection.fromCoordToOffset(map.getCenter());
+    const size = map.getSize();
+    const shift = panIntoVisibleView(
+      projection.fromCoordToOffset(new api.LatLng(position.lat, position.lng)),
+      center,
+      size,
       PAN_PADDING,
+      size.height * coveredBottomRatio,
     );
-    if (isInside) return;
+    if (!shift) return;
+    const target = projection.fromOffsetToCoord(
+      new api.Point(center.x + shift.x, center.y + shift.y),
+    );
     if (animate) map.panTo(target);
     else map.setCenter(target);
   });
@@ -167,5 +175,11 @@ export function useNaverView({
         ? null
         : { lat: selectedLat, lng: selectedLng };
     panToSelected(!isReducedMotion);
-  }, [selectedId, selectedLat, selectedLng, isReducedMotion]);
+  }, [
+    selectedId,
+    selectedLat,
+    selectedLng,
+    isReducedMotion,
+    coveredBottomRatio,
+  ]);
 }

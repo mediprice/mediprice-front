@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
+import { FIELD_CLASS } from '@/components/ui/field';
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -17,8 +18,10 @@ import {
   type NicknameForm,
   nicknameSchema,
 } from '@/features/auth/schemas';
+import { showToast } from '@/features/feedback/toast-store';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
+import { cn } from '@/lib/utils';
 
 export function NicknameDialog({
   open,
@@ -69,6 +72,7 @@ function NicknameFormBody({
     mutationFn: (form: NicknameForm) => updateMyName(form.name),
     onSuccess: (user) => {
       queryClient.setQueryData(sessionKeys.current(), user);
+      showToast(t('saved'));
       onDone();
     },
     onError: (error) => {
@@ -99,7 +103,7 @@ function NicknameFormBody({
           maxLength={50}
           aria-invalid={fieldError ? true : undefined}
           aria-describedby={`${id}-hint${fieldError ? ` ${id}-error` : ''}`}
-          className="h-12 w-full rounded-lg border border-border-strong bg-bg px-4 text-field aria-invalid:border-danger"
+          className={cn(FIELD_CLASS, 'h-12')}
           {...register('name')}
         />
         <p id={`${id}-hint`} className="text-body-sm text-text-secondary">

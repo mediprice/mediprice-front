@@ -36,7 +36,7 @@ export function ConsentCheck({
           type="checkbox"
           aria-describedby={hint ? `${id}-hint` : undefined}
           className={cn(
-            'mt-0.5 size-5 shrink-0 cursor-pointer accent-primary',
+            'mt-0.5 size-5 shrink-0 cursor-pointer accent-primary aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-danger',
             isLarge && 'size-6',
           )}
           {...props}

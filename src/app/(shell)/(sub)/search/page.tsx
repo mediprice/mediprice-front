@@ -87,13 +87,6 @@ export default async function SearchPage({
               showPriceNotice
             />
           }
-          emptyActions={
-            <SuggestionButtons
-              links={['category', 'hospital']}
-              keyword={keyword}
-              region={state.region}
-            />
-          }
         />
       )}
 
@@ -120,7 +113,7 @@ export default async function SearchPage({
       )}
 
       {state.mode === 'prompt' && (
-        <PageContainer className="pt-4 pb-section lg:pt-10">
+        <PageContainer className="pb-section">
           <h1 className="sr-only">{t('topBar.search')}</h1>
           <EmptyState
             icon={<Search />}

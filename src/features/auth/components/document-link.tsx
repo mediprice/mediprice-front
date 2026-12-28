@@ -19,11 +19,7 @@ export function DocumentLink({
       className="touch-target inline-flex w-fit items-center gap-1 rounded-sm py-1 text-body-sm text-primary-text underline underline-offset-4 hover:decoration-2"
     >
       {children}
-      <ExternalLink
-        aria-hidden="true"
-        className="size-4 shrink-0"
-        strokeWidth={1.75}
-      />
+      <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
       <span className="sr-only">{t('newTab')}</span>
     </a>
   );

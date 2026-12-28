@@ -38,7 +38,6 @@ export function LiveFeeResult({
           <SearchX
             aria-hidden="true"
             className="size-4 shrink-0 text-text-secondary"
-            strokeWidth={1.75}
           />
           {t('none')}
         </p>
@@ -84,11 +83,7 @@ export function LiveFeeResult({
         <p className="text-body-sm text-text-secondary">{t('disclaimer')}</p>
       )}
       <p className="flex items-start gap-1.5 text-caption text-text-tertiary">
-        <Info
-          aria-hidden="true"
-          className="mt-0.5 size-3.5 shrink-0"
-          strokeWidth={1.5}
-        />
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {t('source', {
           time: format.dateTime(new Date(result.fetchedAt), 'dateTime'),
         })}

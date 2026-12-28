@@ -51,7 +51,6 @@ export function ConsentGate() {
         aria-hidden="true"
         data-allow-motion
         className="size-8 animate-spin text-primary"
-        strokeWidth={1.75}
       />
       <p className="text-body text-text-secondary">{t('checking')}</p>
     </div>

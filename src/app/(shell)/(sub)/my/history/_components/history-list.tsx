@@ -51,7 +51,6 @@ export function HistoryList() {
     return (
       <EmptyState
         icon={<Clock />}
-        className="rounded-xl bg-bg"
         title={t('errorTitle')}
         description={tErrors(errorMessageKey(histories.error))}
         action={
@@ -107,7 +106,6 @@ export function HistoryList() {
       {entries.length === 0 ? (
         <EmptyState
           icon={<Clock />}
-          className="rounded-xl bg-bg"
           title={t('emptyTitle')}
           description={t('emptyDescription')}
           action={
@@ -146,7 +144,7 @@ export function HistoryList() {
               {failure}
             </p>
           )}
-          <ul className="flex flex-col gap-3 lg:gap-4">
+          <ul className="flex flex-col divide-y divide-hairline">
             {visible.map((entry) => (
               <li key={entry.id}>
                 <HistoryEntry
@@ -163,7 +161,7 @@ export function HistoryList() {
               clear.reset();
               setIsConfirming(true);
             }}
-            className="mt-6 w-full bg-bg hover:bg-surface-strong lg:w-auto"
+            className="mt-6 w-fit"
           >
             {t('clearAll')}
           </Button>

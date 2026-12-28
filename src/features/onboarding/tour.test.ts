@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { shouldShowTour, TOUR_STEPS } from './tour';
 
 describe('TOUR_STEPS', () => {
-  it('증상 상자, 위치, 분야, 직접 찾아보기 순서다', () => {
-    expect(TOUR_STEPS).toEqual(['ask', 'location', 'fields', 'try']);
+  it('증상 상자, 위치 순서다', () => {
+    expect(TOUR_STEPS).toEqual(['ask', 'location']);
   });
 });
 

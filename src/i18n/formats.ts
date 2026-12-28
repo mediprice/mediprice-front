@@ -2,8 +2,8 @@ import type { Formats } from 'next-intl';
 
 export const formats = {
   dateTime: {
+    /** 화면에 보이는 날짜는 이 하나로 쓴다("2026년 12월 26일"). 목록·문장 어디서나 같다. */
     date: { year: 'numeric', month: 'long', day: 'numeric' },
-    dateShort: { year: 'numeric', month: '2-digit', day: '2-digit' },
     dateTime: {
       year: 'numeric',
       month: 'long',

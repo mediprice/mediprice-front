@@ -25,14 +25,11 @@ export function ConsentField({
   const format = useFormatter();
   const sent = aiProfileSent(LEGAL_FACTS.ai.medicalProfileSentToProvider);
   return (
-    <section
-      aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-4 rounded-xl bg-bg p-4 shadow-card lg:p-6"
-    >
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2
           id={`${id}-title`}
-          className="flex flex-wrap items-center gap-2 text-subheading"
+          className="flex flex-wrap items-center gap-2 text-heading"
         >
           {t('consent.title')}
           <Tag tone="outline">{t('consent.optional')}</Tag>
@@ -43,7 +40,7 @@ export function ConsentField({
       </div>
       <dl
         id={`${id}-notice`}
-        className="flex flex-col divide-y divide-hairline"
+        className="flex flex-col divide-y divide-hairline border-y border-hairline"
       >
         {NOTICES.map((notice) => (
           <div key={notice} className="flex flex-col gap-0.5 py-3">
@@ -73,11 +70,7 @@ export function ConsentField({
         className="inline-flex min-h-11 w-fit items-center gap-1 text-body-sm text-primary-text underline underline-offset-4 hover:decoration-2"
       >
         {t('consent.policyLink')}
-        <ExternalLink
-          aria-hidden="true"
-          className="size-4 shrink-0"
-          strokeWidth={1.75}
-        />
+        <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
         <span className="sr-only">{t('consent.newTab')}</span>
       </a>
       <div className="flex items-start gap-3">
@@ -86,7 +79,7 @@ export function ConsentField({
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={`${id}-notice${error ? ` ${id}-error` : ''}`}
-          className="touch-target mt-0.5 size-5 shrink-0 accent-primary"
+          className="touch-target mt-0.5 size-5 shrink-0 accent-primary aria-invalid:outline-2 aria-invalid:outline-offset-2 aria-invalid:outline-danger"
           {...props}
         />
         <label htmlFor={id} className="text-body">

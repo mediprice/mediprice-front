@@ -5,6 +5,8 @@ import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
+import { MY_SECTION_BAND } from '@/features/auth/components/my-sub-page-header';
+import { cn } from '@/lib/utils';
 
 import { WithdrawDialog } from './withdraw-dialog';
 
@@ -16,7 +18,7 @@ export function WithdrawSection() {
   return (
     <section
       aria-labelledby="withdraw-title"
-      className="flex flex-col gap-3 border-t border-hairline pt-8"
+      className={cn('flex flex-col gap-3', MY_SECTION_BAND)}
     >
       <SectionHeader
         id="withdraw-title"
@@ -28,7 +30,7 @@ export function WithdrawSection() {
         size="md"
         ref={triggerRef}
         onClick={() => setIsConfirming(true)}
-        className="w-full md:w-fit"
+        className="w-fit"
       >
         {t('withdraw')}
       </Button>

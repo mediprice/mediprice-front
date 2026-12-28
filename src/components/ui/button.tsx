@@ -13,7 +13,7 @@ const buttonVariants = cva(
     'relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center text-label-bold text-balance',
     'transition-[color,background-color,border-color,box-shadow] duration-150 ease-standard motion-reduce:transition-none',
     'data-loading:pointer-events-none inactive:pointer-events-none inactive:text-text-disabled inactive:shadow-none',
-    '[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:[stroke-width:1.75]',
+    '[&_svg]:size-5 [&_svg]:shrink-0',
   ],
   {
     variants: {
@@ -38,7 +38,8 @@ const buttonVariants = cva(
         lg: 'min-h-13 px-5 py-3',
         md: 'min-h-11 px-4 py-2.5',
         sm: 'touch-target min-h-9 px-3 py-1.5',
-        icon: 'size-11',
+        /** 모양은 원이어도 누름 영역은 사각형이다(줄 전체가 링크인 목록에서 모서리 누름이 줄 링크로 새지 않게). */
+        icon: 'touch-target size-11',
       },
       /** 화면의 대표 행동 하나(페이지 CTA, 하단 고정 버튼)에만 쓴다. */
       elevated: { true: 'shadow-cta-glow', false: '' },
@@ -46,6 +47,31 @@ const buttonVariants = cva(
     defaultVariants: { variant: 'primary', size: 'lg', elevated: false },
   },
 );
+
+type Click = { at: number; x: number; y: number };
+
+/**
+ * 마지막으로 받아들인 누름. 버튼이 아니라 화면 자리로 견준다. 줄이 지워져 올라온 다음 줄의 버튼이나 그 자리에 새로 뜬 버튼에
+ * 닿은 둘째 누름도 같은 두 번 누름이다.
+ */
+let lastClick: Click = { at: -Infinity, x: 0, y: 0 };
+
+/** 같은 자리(손가락 폭 안)를 0.3초 안에 다시 누른 것인지. */
+export function isRepeatClick(last: Click, next: Click) {
+  return (
+    next.at - last.at < 300 &&
+    Math.abs(next.x - last.x) < 24 &&
+    Math.abs(next.y - last.y) < 24
+  );
+}
+
+/** 누름을 받아들일지 정하고, 받아들였으면 기억한다. Button이 아닌 토글 버튼도 같은 판정을 쓴다. */
+export function acceptClick(event: MouseEvent<HTMLElement>) {
+  const click = { at: event.timeStamp, x: event.clientX, y: event.clientY };
+  if (isRepeatClick(lastClick, click)) return false;
+  lastClick = click;
+  return true;
+}
 
 export function Button({
   className,
@@ -79,9 +105,12 @@ export function Button({
     );
   }
 
-  /** disabled로 막으면 포커스가 사라지므로 로딩 중에는 aria-disabled와 클릭 차단을 쓴다. */
+  /**
+   * disabled로 막으면 포커스가 사라지므로 로딩 중에는 aria-disabled와 클릭 차단을 쓴다.
+   * isLoading은 다음 그리기에야 반영되므로, 같은 자리를 연달아 누른 둘째 누름(0.3초 안)도 여기서 버려 중복 전송을 막는다.
+   */
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    if (isLoading) {
+    if (isLoading || !acceptClick(event)) {
       event.preventDefault();
       return;
     }

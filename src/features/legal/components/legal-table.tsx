@@ -20,11 +20,16 @@ export function LegalTable({
 }) {
   const captionId = useId();
   const isWide = minWidth === 'lg';
+  /** 5열부터는 본문 폭(896px)에서 칸이 4~5자로 꺾여, 넓은 화면에서도 행마다 풀어 쓴다. */
+  const isStacked = columns.length > 4;
   return (
     <div>
       <ul
         aria-label={caption}
-        className={cn('space-y-3', isWide ? 'lg:hidden' : 'md:hidden')}
+        className={cn(
+          'space-y-3',
+          !isStacked && (isWide ? 'lg:hidden' : 'md:hidden'),
+        )}
       >
         {rows.map((cells, rowIndex) => (
           <li key={rowIndex} className="rounded-xl bg-surface p-4">
@@ -38,7 +43,14 @@ export function LegalTable({
                     </dd>
                   </div>
                 ) : (
-                  <div key={cellIndex} className="space-y-0.5">
+                  <div
+                    key={cellIndex}
+                    className={cn(
+                      'space-y-0.5',
+                      isStacked &&
+                        'md:grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-4 md:space-y-0',
+                    )}
+                  >
                     <dt className="text-label text-text-secondary">
                       {columns[cellIndex]}
                     </dt>
@@ -58,7 +70,7 @@ export function LegalTable({
         tabIndex={0}
         className={cn(
           'hidden overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-          isWide ? 'lg:block' : 'md:block',
+          !isStacked && (isWide ? 'lg:block' : 'md:block'),
         )}
       >
         <table

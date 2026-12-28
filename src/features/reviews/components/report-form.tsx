@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
+import { FIELD_CLASS } from '@/components/ui/field';
 import { type Review, reviewMutations } from '@/features/reviews/queries';
 import {
   invalidFields,
@@ -19,6 +20,7 @@ import {
 } from '@/features/reviews/schemas';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
+import { cn } from '@/lib/utils';
 
 export type ReportOutcome = 'done' | 'already';
 
@@ -93,7 +95,7 @@ export function ReportForm({
             dateTime={review.createdAt}
             className="text-caption text-text-secondary"
           >
-            {format.dateTime(new Date(review.createdAt), 'dateShort')}
+            {format.dateTime(new Date(review.createdAt), 'date')}
           </time>
         </p>
         <p className="line-clamp-2 text-body-sm text-text-primary">
@@ -151,7 +153,7 @@ export function ReportForm({
           placeholder={t('detailPlaceholder')}
           aria-invalid={detailError ? true : undefined}
           aria-describedby={`${id}-detail-count${detailError ? ` ${id}-detail-error` : ''}`}
-          className="min-h-24 w-full resize-y rounded-xl border border-border-strong bg-bg px-4 py-3 text-field placeholder:text-text-tertiary aria-invalid:border-danger"
+          className={cn(FIELD_CLASS, 'min-h-24 py-3')}
           {...register('detail')}
         />
         <p
