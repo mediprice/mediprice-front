@@ -27,7 +27,7 @@
     "accessLogMonths": 2,
     "backupDays": 60,
     "reviewOnWithdrawal": "anonymize",
-    "rightsClaimDays": null,
+    "rightsClaimDays": 1095,
     "locationUsageDays": 180
   },
   "ai": {
