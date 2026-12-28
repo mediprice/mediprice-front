@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import { ScrollMemory } from '@/components/layout/scroll-memory';
 import { ClientMessages } from '@/i18n/client-messages';
@@ -10,7 +10,9 @@ export const metadata: Metadata = { robots: { index: false } };
 export default function SearchLayout({ children }: { children: ReactNode }) {
   return (
     <ClientMessages namespaces={['search', 'home.categories']}>
-      <ScrollMemory />
+      <Suspense fallback={null}>
+        <ScrollMemory />
+      </Suspense>
       {children}
     </ClientMessages>
   );
