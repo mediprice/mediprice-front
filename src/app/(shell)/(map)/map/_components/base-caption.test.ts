@@ -21,4 +21,9 @@ describe('baseCaptionKey', () => {
     expect(baseCaptionKey('fallback', 'seoul')).toBe('seoulCityHall');
     expect(baseCaptionKey('fallback', 'gyeonggi')).toBe('gyeonggiOffice');
   });
+
+  it('접속 주소로 어림한 위치면 대략적인 위치 기준이라고 알린다', () => {
+    expect(baseCaptionKey('fallback', 'metro', true)).toBe('approxLocation');
+    expect(baseCaptionKey('location', 'metro', true)).toBe('myLocation');
+  });
 });

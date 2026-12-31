@@ -26,6 +26,7 @@ import {
 } from '@/features/ai/conversation-store';
 import { useSession } from '@/features/auth/use-session';
 import { LocationConsentDialog } from '@/features/map/components/location-consent-dialog';
+import { mapQueries } from '@/features/map/queries';
 import { useDeviceLocation } from '@/features/map/use-device-location';
 import { medicalProfileQueries } from '@/features/medical-profile/queries';
 import { MEDICAL_CONSENT_VERSION } from '@/features/medical-profile/schemas';
@@ -49,6 +50,7 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
         location: { ...position, label: t('myLocation'), source: 'device' },
       }),
   });
+  const { data: approxPosition } = useQuery(mapQueries.approxLocation());
   const profile = useQuery({
     ...medicalProfileQueries.mine(),
     enabled: sessionStatus === 'authenticated',
@@ -122,6 +124,24 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
               <p className="text-body-sm text-text-secondary">
                 {t('location.denied')}
               </p>
+            )}
+            {approxPosition && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  update({
+                    location: {
+                      ...approxPosition,
+                      label: t('approxLocation'),
+                      source: 'ip',
+                    },
+                  })
+                }
+                className="w-fit"
+              >
+                {t('location.useApprox')}
+              </Button>
             )}
           </>
         )}

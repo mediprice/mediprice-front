@@ -15,7 +15,8 @@ export type AgeBand = (typeof AGE_BANDS)[number];
 
 /** AI 찾기 "내 상황" 판의 값. 이 대화에만 쓰고, 새 대화를 시작하면 지운다. */
 export type SituationContext = {
-  location: (LatLng & { label: string; source: 'device' }) | null;
+  /** ip: 접속 주소로 어림한 위치. 기기 위치가 아니라서 위치 동의·이용 기록 대상이 아니다. */
+  location: (LatLng & { label: string; source: 'device' | 'ip' }) | null;
   ageBand: AgeBand | null;
   allergies: string;
 };
@@ -108,12 +109,14 @@ export function profileLoadState(
   return profile.birthYear === null && !hasAllergies ? 'empty' : 'ready';
 }
 
-/** 이번 턴에 실을 내 상황. 위치는 지금 쓸 수 있을 때(로그인·위치 동의가 확인됨)만 싣고, 아니면 빼고 나머지는 그대로 둔다. */
+/** 이번 턴에 실을 내 상황. 기기 위치는 지금 쓸 수 있을 때(로그인·위치 동의가 확인됨)만 싣고, 아니면 빼고 나머지는 그대로 둔다. 어림한 위치는 그대로 싣는다. */
 export function contextForTurn(
   context: SituationContext,
   isLocationAllowed: boolean,
 ): SituationContext {
-  return isLocationAllowed ? context : { ...context, location: null };
+  return isLocationAllowed || context.location?.source === 'ip'
+    ? context
+    : { ...context, location: null };
 }
 
 /**

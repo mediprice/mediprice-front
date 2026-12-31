@@ -133,6 +133,14 @@ describe('contextForTurn', () => {
     expect(contextForTurn(located, true).location).not.toBeNull();
   });
 
+  it('접속 주소로 어림한 위치는 동의와 관계없이 싣는다', () => {
+    const approx = {
+      ...located,
+      location: { ...located.location, source: 'ip' as const },
+    };
+    expect(contextForTurn(approx, false)).toEqual(approx);
+  });
+
   it('동의·로그인을 확인하는 중이거나 없으면 위치를 빼고 나머지는 그대로 둔다', () => {
     expect(contextForTurn(located, false)).toEqual({
       ...located,

@@ -49,7 +49,8 @@
     "dismiss": "안내 닫기",
     "place": {
       "seoul": "서울시청",
-      "gyeonggi": "경기도청"
+      "gyeonggi": "경기도청",
+      "approx": "대략적인 위치"
     }
   },
   "locationConsent": {
@@ -96,6 +97,7 @@
       "myLocation": "내 위치 기준",
       "mapCenter": "지도 중심 기준",
       "district": "{name} 기준",
+      "approxLocation": "대략적인 위치 기준(인터넷 접속 주소로 추정) · {hint, select, login {내 위치는 로그인 후 사용} denied {브라우저 위치 권한이 꺼져 있어요} other {\"내 위치로 이동\" 버튼으로 변경}}",
       "seoulCityHall": "서울시청 기준 · {hint, select, login {내 위치는 로그인 후 사용} denied {브라우저 위치 권한이 꺼져 있어요} other {\"내 위치로 이동\" 버튼으로 변경}}",
       "gyeonggiOffice": "경기도청 기준 · {hint, select, login {내 위치는 로그인 후 사용} denied {브라우저 위치 권한이 꺼져 있어요} other {\"내 위치로 이동\" 버튼으로 변경}}"
     }
