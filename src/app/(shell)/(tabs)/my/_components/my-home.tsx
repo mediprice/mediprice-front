@@ -34,13 +34,13 @@ export function MyHome() {
     return (
       <>
         {/** 로그인 여부를 아직 모르므로 두 모양 모두에 맞는 제목 한 줄과 카드 하나로 자리를 잡는다(대부분은 로그인 안내 카드가 된다). */}
-        <MyPageHeader>
+        <MyPageHeader column="md">
           <div role="status">
             <Skeleton className="h-8 w-28 lg:h-10.5" />
             <span className="sr-only">{tCommon('status.loading')}</span>
           </div>
         </MyPageHeader>
-        <MySubPageBody>
+        <MySubPageBody isHub>
           <Skeleton className="h-64 w-full rounded-xl" />
         </MySubPageBody>
       </>
@@ -50,10 +50,10 @@ export function MyHome() {
   if (!user) {
     return (
       <>
-        <MyPageHeader>
+        <MyPageHeader column="md">
           <PageTitle>{tNav('my')}</PageTitle>
         </MyPageHeader>
-        <MySubPageBody>
+        <MySubPageBody isHub>
           {status === 'error' ? (
             <EmptyState
               icon={<CircleAlert />}
@@ -81,7 +81,7 @@ export function MyHome() {
   const name = displayName(user);
   return (
     <>
-      <MyPageHeader>
+      <MyPageHeader column="md">
         <div className="flex items-center gap-4">
           <UserAvatar name={name} />
           <div className="flex min-w-0 flex-col gap-1">

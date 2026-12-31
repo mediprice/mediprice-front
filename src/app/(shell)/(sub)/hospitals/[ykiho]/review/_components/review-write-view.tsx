@@ -12,7 +12,10 @@ import {
   BreadcrumbCurrent,
   BreadcrumbLink,
 } from '@/components/layout/breadcrumb';
-import { PageContainer } from '@/components/layout/page-container';
+import {
+  COLUMN_WIDTH,
+  PageContainer,
+} from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
 import { Button } from '@/components/ui/button';
 import { PageTitle } from '@/components/ui/page-title';
@@ -30,6 +33,7 @@ import { setReviewNotice } from '@/features/reviews/review-notice';
 import type { ReviewWriteFrom } from '@/features/reviews/write-href';
 import { startNavigation } from '@/lib/navigation/start-navigation';
 import { useLeaveGuard } from '@/lib/navigation/use-leave-guard';
+import { cn } from '@/lib/utils';
 
 import { ReviewWriteBody } from './review-write-body';
 import { TargetHospitalCard } from './target-hospital-card';
@@ -59,7 +63,10 @@ export function ReviewWriteView({
   return (
     <div>
       <SubTopBar title={title} backHref={backHref} />
-      <MyPageHeader className="max-lg:hidden">
+      <MyPageHeader
+        className="max-lg:hidden"
+        column={isMyContext ? undefined : 'md'}
+      >
         {isMyContext ? (
           <Breadcrumb>
             <BreadcrumbLink href="/my">{tNav('my')}</BreadcrumbLink>
@@ -86,7 +93,7 @@ export function ReviewWriteView({
         className={
           isMyContext
             ? 'pt-4 pb-section lg:grid lg:grid-cols-[14rem_minmax(0,42rem)] lg:items-start lg:gap-8 lg:pt-0'
-            : 'pt-4 pb-section lg:pt-0 [&>*]:lg:max-w-2xl'
+            : cn('pt-4 pb-section lg:pt-0', COLUMN_WIDTH.md)
         }
       >
         {isMyContext && <MySideNav />}

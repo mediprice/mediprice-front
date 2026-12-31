@@ -11,7 +11,10 @@ import {
   BreadcrumbCurrent,
   BreadcrumbLink,
 } from '@/components/layout/breadcrumb';
-import { PageContainer } from '@/components/layout/page-container';
+import {
+  COLUMN_WIDTH,
+  PageContainer,
+} from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
 import { PageTitle } from '@/components/ui/page-title';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,6 +23,7 @@ import { ClaimPanel } from '@/features/claims/components/claim-panel';
 import { hospitalQueries } from '@/features/hospitals/queries';
 import { findCachedHospitalReview } from '@/features/reviews/cached-review';
 import { RatingStars } from '@/features/reviews/components/rating-stars';
+import { cn } from '@/lib/utils';
 
 export function ClaimView({
   ykiho,
@@ -42,7 +46,7 @@ export function ClaimView({
   return (
     <>
       <SubTopBar title={t('title')} backHref={hospitalHref} />
-      <MyPageHeader>
+      <MyPageHeader column="lg">
         <Breadcrumb>
           <BreadcrumbLink href="/">{tNav('home')}</BreadcrumbLink>
           {hospital.data && (
@@ -68,7 +72,12 @@ export function ClaimView({
           </a>
         </p>
       </MyPageHeader>
-      <PageContainer className="flex flex-col gap-6 pt-6 pb-section md:max-w-2xl lg:max-w-page lg:pt-8 [&>*]:lg:max-w-3xl">
+      <PageContainer
+        className={cn(
+          'flex flex-col gap-6 pt-6 pb-section md:max-w-2xl lg:pt-8',
+          COLUMN_WIDTH.lg,
+        )}
+      >
         <section
           aria-labelledby="claim-target-title"
           className="flex flex-col gap-2 border-b border-hairline pb-6"
