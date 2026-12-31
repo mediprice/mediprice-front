@@ -131,7 +131,6 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       notice={state.notice}
       item={item}
       region={initialParams.region}
-      isApprox={state.isApproxCenter}
       back={initialParams.back ?? null}
       needsLogin={state.locationHint === 'login'}
       isRetrying={state.isLocating || state.isCheckingAccess}
@@ -199,7 +198,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       sort={sort}
       onSortChange={setSort}
       baseCaption={t(
-        `tab.base.${baseCaptionKey(state.source, initialParams.region, state.isApproxCenter)}`,
+        `tab.base.${baseCaptionKey(state.source, initialParams.region)}`,
         { name: state.districtName ?? '', hint: state.locationHint },
       )}
       isError={query.isError && !query.isFetchNextPageError}

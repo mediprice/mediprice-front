@@ -82,19 +82,6 @@ export const mapKeys = {
 };
 
 export const mapQueries = {
-  /** 접속 주소(IP)로 어림한 위치. 한 번만 묻고, 모르거나 실패하면 null이라 지역 중심으로 넘어간다. */
-  approxLocation: () =>
-    queryOptions({
-      queryKey: ['map', 'approx-location'],
-      queryFn: async (): Promise<LatLng | null> => {
-        const response = await fetch('/bff/approx-location');
-        if (!response.ok) return null;
-        const body: { position: LatLng | null } = await response.json();
-        return body.position;
-      },
-      staleTime: Infinity,
-      retry: false,
-    }),
   /** 위치 기능을 판단할 동의 현황. 다른 탭·기기의 철회를 놓치지 않게 화면에 붙을 때마다 다시 받고, 받는 동안은 판단을 미룬다. */
   locationConsent: (isSignedIn: boolean) =>
     queryOptions({

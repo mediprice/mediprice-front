@@ -54,7 +54,7 @@ function districtConditionOf(initial: MapParams) {
 const currentPath = () => window.location.pathname + window.location.search;
 
 /**
- * 검색 중심을 URL(공유한 지역) → 항목 화면에서 좁힌 시·군·구 → 현재 위치 → 접속 주소로 어림한 위치 → 지역 중심 순서로 정한다. 현재 위치는 로그인 + 위치 동의 + 브라우저 권한이
+ * 검색 중심을 URL(공유한 지역) → 항목 화면에서 좁힌 시·군·구 → 현재 위치 → 지역 중심 순서로 정한다. 현재 위치는 로그인 + 위치 동의 + 브라우저 권한이
  * 모두 있을 때만 읽는다(docs 13.5). 권한이 이미 있으면 로그인·동의 상태와 위치를 받을 때까지 조회를 미뤄 요청이 두 번
  * 나가지 않게 한다. 현재 위치는 URL에 남기지 않는다(공유 링크로 새지 않게).
  */
@@ -76,8 +76,6 @@ export function useMapSearch(initial: MapParams) {
   const [knownAccess, setKnownAccess] = useState(access);
   if (access !== null && access !== knownAccess) setKnownAccess(access);
   const geo = useGeolocation();
-  const approx = useQuery(mapQueries.approxLocation());
-  const fallbackCenter = approx.data ?? regionCenter(initial.region);
   const consent = useLocationConsent({
     onAgreed: () => void locate(),
     /** 동의 창을 닫으면 지역 기준 그대로 두고 그 사실을 알린다. */
@@ -111,8 +109,7 @@ export function useMapSearch(initial: MapParams) {
   /** 세션·동의 상태가 권한보다 늦게 오면 그때 다시 판단한다(locationEntryStep이 기다리라고 하는 동안은 조회하지 않는다). */
   if (entry === 'wait') {
     const step = locationEntryStep({ access, permission: geo.permission });
-    /** 현재 위치를 안 쓸 때는 어림한 위치를 받을 때까지 기다려 지역 중심을 먼저 조회하지 않는다. */
-    if (step === 'locate' || (step !== 'wait' && !approx.isPending)) {
+    if (step !== 'wait') {
       setEntry(step);
       if (step !== 'locate') {
         showFallbackIfEmpty();
@@ -125,7 +122,7 @@ export function useMapSearch(initial: MapParams) {
     access: knownAccess,
     source,
     search,
-    fallback: fallbackCenter,
+    fallback: regionCenter(initial.region),
   });
   if (afterLoss) {
     setSearch(afterLoss.search);
@@ -141,7 +138,10 @@ export function useMapSearch(initial: MapParams) {
   function showFallbackIfEmpty() {
     setSearch(
       (current) =>
-        current ?? { center: fallbackCenter, radius: initial.radius },
+        current ?? {
+          center: regionCenter(initial.region),
+          radius: initial.radius,
+        },
     );
   }
 
@@ -216,8 +216,6 @@ export function useMapSearch(initial: MapParams) {
     search,
     /** 지금 검색 중심이 어디서 왔는지(내 위치·지도 이동·공유 주소·지역 중심). */
     source,
-    /** 지역 중심 대신 접속 주소로 어림한 위치를 보고 있다. */
-    isApproxCenter: source === 'fallback' && approx.data != null,
     radius,
     /** source가 district일 때 그 시·군·구 이름. */
     districtName: district.data?.name ?? null,
