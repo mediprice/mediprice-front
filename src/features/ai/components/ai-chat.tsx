@@ -84,7 +84,11 @@ export function AiChat() {
   /** 기기 위치를 실은 턴은 보낼 때마다 위치 이용 사실을 기록한다(지도와 같은 규칙). 위치를 지금 쓸 수 없으면 빼고 보낸다. */
   const send = (text: string, sendScope: DailyScope) => {
     const isSent = sendTurn(text, sendScope);
-    if (isSent && isLocationAllowed && conversation.context.location) {
+    if (
+      isSent &&
+      isLocationAllowed &&
+      conversation.context.location?.source === 'device'
+    ) {
       recordLocationUsage();
     }
     return isSent;
@@ -94,13 +98,13 @@ export function AiChat() {
     conversationStore.getState().setLocationAllowed(isLocationAllowed);
   }, [isLocationAllowed]);
 
-  /** 위치 동의를 철회했거나 로그아웃했으면 판에 남은 위치를 지운다. */
+  /** 위치 동의를 철회했거나 로그아웃했으면 판에 남은 기기 위치를 지운다. */
   useEffect(() => {
     if (locationAccess !== 'needsConsent' && locationAccess !== 'signedOut') {
       return;
     }
     const state = conversationStore.getState();
-    if (state.context.location) {
+    if (state.context.location?.source === 'device') {
       state.setContext({ ...state.context, location: null });
     }
   }, [locationAccess]);

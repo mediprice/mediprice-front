@@ -32,6 +32,7 @@ export function LocationNoticeBanner({
   notice,
   item,
   region,
+  isApprox,
   back,
   needsLogin,
   isRetrying,
@@ -41,6 +42,8 @@ export function LocationNoticeBanner({
   notice: LocationNotice;
   item: string | null;
   region: ServiceRegion;
+  /** 지역 중심 대신 접속 주소로 어림한 위치를 보여 주고 있다. */
+  isApprox: boolean;
   /** 항목 가격 화면의 필터 쿼리. 목록으로 돌아갈 때 쓴다. */
   back: string | null;
   /** 로그인해야 내 위치를 쓸 수 있다는 것을 버튼을 누르기 전에 알린다. */
@@ -50,7 +53,13 @@ export function LocationNoticeBanner({
   onDismiss: () => void;
 }) {
   const t = useTranslations('map.location');
-  const place = t(region === 'gyeonggi' ? 'place.gyeonggi' : 'place.seoul');
+  const place = t(
+    isApprox
+      ? 'place.approx'
+      : region === 'gyeonggi'
+        ? 'place.gyeonggi'
+        : 'place.seoul',
+  );
   const isDeferred = notice === 'deferred';
 
   return (

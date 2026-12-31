@@ -95,7 +95,7 @@ const storedSchema = z.object({
           lat: z.number(),
           lng: z.number(),
           label: z.string().max(40),
-          source: z.literal('device'),
+          source: z.enum(['device', 'ip']),
         })
         .nullable(),
       ageBand: z.enum(AGE_BANDS).nullable(),
