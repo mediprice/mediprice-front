@@ -77,7 +77,7 @@ function InstallHint({
       role="dialog"
       aria-modal="false"
       aria-labelledby="install-hint-title"
-      className="fixed inset-x-3 bottom-[calc(var(--spacing-tab-bar)+env(safe-area-inset-bottom,0px)+0.75rem)] z-(--z-overlay) flex flex-col gap-3 rounded-xl bg-bg p-4 shadow-float"
+      className="fixed inset-x-3 bottom-[calc(var(--spacing-tab-bar)+env(safe-area-inset-bottom,0px)+0.75rem)] z-(--z-overlay) flex flex-col gap-3 rounded-xl bg-bg p-4 shadow-float lg:right-6 lg:bottom-6 lg:left-auto lg:w-96"
     >
       <p id="install-hint-title" className="text-subheading">
         {t('title')}
@@ -208,6 +208,19 @@ export function HomeTour() {
       : rect && spaceAbove >= CARD_SPACE
         ? { bottom: window.innerHeight - rect.top + 12 }
         : { bottom: 'calc(var(--spacing-tab-bar) + 0.75rem)' };
+  /** 넓은 화면은 화면 폭을 다 쓰지 않고 대상 왼쪽 끝에 맞춘 좁은 카드로 둔다. */
+  const CARD_WIDTH = 384;
+  const cardBox =
+    rect && !isMobile
+      ? {
+          width: CARD_WIDTH,
+          left: Math.max(
+            16,
+            Math.min(rect.left, window.innerWidth - CARD_WIDTH - 16),
+          ),
+          right: 'auto',
+        }
+      : undefined;
   return (
     <Dialog.Root
       open
@@ -251,7 +264,7 @@ export function HomeTour() {
             ref={cardRef}
             tabIndex={-1}
             className="absolute inset-x-4 flex flex-col gap-2 rounded-xl bg-bg p-4 shadow-float outline-none"
-            style={cardStyle}
+            style={{ ...cardStyle, ...cardBox }}
           >
             <Dialog.Title id="tour-title" className="text-subheading">
               {t(`steps.${step}.title`)}
