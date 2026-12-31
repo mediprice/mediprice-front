@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isShownReason, withoutNotice } from './result-text';
+import { isShownReason, sharedReasons, withoutNotice } from './result-text';
 
 const NOTICE =
   '건강보험이 적용되는 진료비(진찰료 등)는 포함되지 않은 비급여 가격이에요.';
@@ -39,5 +39,16 @@ describe('isShownReason', () => {
 
   it('상황과 항목의 관련을 설명하는 이유는 보여 준다', () => {
     expect(isShownReason('허리 통증과 관련된 항목이에요.')).toBe(true);
+  });
+});
+
+describe('sharedReasons', () => {
+  it('두 후보 이상에 붙은 이유만 고른다', () => {
+    const shared = sharedReasons([
+      '대상포진 예방을 위한 백신 주사제입니다.',
+      ' 대상포진 예방을 위한 백신 주사제입니다. ',
+      '무릎 관절을 찍는 검사입니다.',
+    ]);
+    expect([...shared]).toEqual(['대상포진 예방을 위한 백신 주사제입니다.']);
   });
 });
