@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { AreaScope } from '@/features/ai/area-filters';
+import { sharedReasons } from '@/features/ai/result-text';
 import type { TurnItem } from '@/features/ai/schemas';
 import {
   DEFAULT_REGION,
@@ -33,6 +34,7 @@ export function ResultList({
   const tRegion = useTranslations('common.region');
   const headingId = useId();
   const regionId = useId();
+  const shared = sharedReasons(entries.map(({ item }) => item.reason));
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
@@ -80,7 +82,12 @@ export function ResultList({
       >
         {entries.map(({ item, detail }) => (
           <li key={item.code}>
-            <ResultItemCard item={item} detail={detail} scope={scope} />
+            <ResultItemCard
+              item={item}
+              detail={detail}
+              scope={scope}
+              isReasonShared={shared.has(item.reason.trim())}
+            />
           </li>
         ))}
         {Array.from({ length: pendingCount }, (_, index) => (

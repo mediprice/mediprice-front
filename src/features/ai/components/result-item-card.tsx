@@ -37,10 +37,12 @@ export function ResultItemCard({
   item,
   detail,
   scope,
+  isReasonShared = false,
 }: {
   item: TurnItem;
   detail: ItemDetail;
   scope: AreaScope;
+  isReasonShared?: boolean;
 }) {
   const t = useTranslations('ai.result');
   const tRegion = useTranslations('common.region');
@@ -58,8 +60,9 @@ export function ResultItemCard({
 
   const href =
     `/items/${encodeURIComponent(item.code)}${query ? `?${query}` : ''}` as const;
-  /** AI가 쉬운 말로 적은 이유가 있으면 그것을 제목으로 올리고, 공개 자료의 항목 이름("근골격계-슬관절 · 일반")은 아래에 작게 둔다. */
-  const plainName = isShownReason(item.reason) ? item.reason : null;
+  /** AI가 쉬운 말로 적은 이유가 있으면 그것을 제목으로 올리고, 공개 자료의 항목 이름("근골격계-슬관절 · 일반")은 아래에 작게 둔다. 다른 후보와 이유가 같으면 제목이 겹치므로 항목 이름을 제목으로 쓴다. */
+  const plainName =
+    !isReasonShared && isShownReason(item.reason) ? item.reason : null;
   const heading = (
     <>
       {/** 분야 이름이 항목 이름과 같으면 같은 말이 되풀이되므로 다를 때만 보인다. */}

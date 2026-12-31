@@ -16,3 +16,15 @@ export function isShownReason(reason: string) {
   const text = reason.trim();
   return text.length > 0 && !text.includes(JUDGE_MARKER);
 }
+
+/** 여러 후보에 똑같이 붙은 이유. 제목으로 쓰면 카드 제목이 모두 같아져 구분할 수 없다. */
+export function sharedReasons(reasons: string[]) {
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const reason of reasons) {
+    const text = reason.trim();
+    if (seen.has(text)) shared.add(text);
+    seen.add(text);
+  }
+  return shared;
+}
