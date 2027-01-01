@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { installHintKind } from './install-hint';
+import {
+  dismissInstallHint,
+  installHintKind,
+  readInstallHintDismissed,
+} from './install-hint';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const base = {
   standalone: false,
@@ -29,5 +37,26 @@ describe('installHintKind', () => {
       installHintKind({ ...base, hasPromptEvent: true, dismissed: true }),
     ).toBeNull();
     expect(installHintKind(base)).toBeNull();
+  });
+});
+
+describe('readInstallHintDismissed', () => {
+  it('닫기 전에는 false, 닫은 뒤에는 true다', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => store.set(key, value),
+      },
+    });
+    expect(readInstallHintDismissed()).toBe(false);
+    dismissInstallHint();
+    expect(store.get('mediprice:install-hint-dismissed')).toBe('1');
+    expect(readInstallHintDismissed()).toBe(true);
+  });
+
+  it('저장소를 못 쓰면 닫은 것으로 친다', () => {
+    expect(readInstallHintDismissed()).toBe(true);
+    expect(() => dismissInstallHint()).not.toThrow();
   });
 });

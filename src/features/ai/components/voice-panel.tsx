@@ -1,50 +1,19 @@
 'use client';
 
-import { Pencil, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MAX_INPUT_LENGTH } from '@/features/ai/schemas';
 import {
   MAX_RECORDING_SECONDS,
   type VoiceState,
 } from '@/features/ai/voice-state';
-import { cn } from '@/lib/utils';
 
-const WAVE_HEIGHTS = [
-  'h-3',
-  'h-5',
-  'h-7',
-  'h-4',
-  'h-8',
-  'h-6',
-  'h-9',
-  'h-5',
-  'h-7',
-  'h-4',
-  'h-6',
-  'h-8',
-  'h-5',
-  'h-9',
-  'h-6',
-  'h-4',
-  'h-7',
-  'h-5',
-  'h-8',
-  'h-6',
-  'h-4',
-  'h-7',
-  'h-5',
-  'h-3',
-];
-const WAVE_DELAYS = [
-  '[animation-delay:0ms]',
-  '[animation-delay:150ms]',
-  '[animation-delay:300ms]',
-  '[animation-delay:450ms]',
-];
+import { VoiceActions } from './voice-actions';
+import { VoiceConfirm } from './voice-confirm';
+import { VoiceWave } from './voice-wave';
 
 type VoicePanelProps = {
   state: Exclude<VoiceState, { phase: 'off' }>;
@@ -138,7 +107,7 @@ function PanelBody({
       return (
         <>
           <div className="flex flex-col gap-3">
-            <Wave isActive={state.phase === 'recording'} />
+            <VoiceWave isActive={state.phase === 'recording'} />
             {state.phase === 'recording' && state.interim && (
               <p className="text-body text-text-primary">{state.interim}</p>
             )}
@@ -158,14 +127,14 @@ function PanelBody({
               </span>
             </p>
           </div>
-          <Actions>
+          <VoiceActions>
             {cancel}
             {state.phase === 'recording' && (
               <Button size="md" onClick={onFinish}>
                 {t('recording.done')}
               </Button>
             )}
-          </Actions>
+          </VoiceActions>
         </>
       );
     case 'transcribing':
@@ -182,12 +151,12 @@ function PanelBody({
               {t('transcribing.status')}
             </p>
           </div>
-          <Actions>{cancel}</Actions>
+          <VoiceActions>{cancel}</VoiceActions>
         </>
       );
     case 'confirm':
       return (
-        <ConfirmBody
+        <VoiceConfirm
           key={state.text}
           text={state.text}
           onRerecord={onRerecord}
@@ -200,99 +169,15 @@ function PanelBody({
           <p className="text-body text-text-secondary">
             {t(`error.${state.error}.body`)}
           </p>
-          <Actions>
+          <VoiceActions>
             <Button variant="tint" size="md" onClick={onTypeInstead}>
               {t('typeInstead')}
             </Button>
             <Button size="md" onClick={onRetry}>
               {t(`error.${state.error}.action`)}
             </Button>
-          </Actions>
+          </VoiceActions>
         </>
       );
   }
-}
-
-function ConfirmBody({
-  text,
-  onRerecord,
-  onSend,
-}: {
-  text: string;
-  onRerecord: () => void;
-  onSend: (text: string) => void;
-}) {
-  const t = useTranslations('ai.voice.confirm');
-  const fieldId = useId();
-  const hintId = useId();
-  const [draft, setDraft] = useState(text);
-  return (
-    <>
-      <div className="flex flex-col gap-2 rounded-lg border border-border-strong p-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring">
-        <label htmlFor={fieldId} className="sr-only">
-          {t('label')}
-        </label>
-        <textarea
-          id={fieldId}
-          value={draft}
-          maxLength={MAX_INPUT_LENGTH}
-          aria-describedby={hintId}
-          onChange={(event) => setDraft(event.target.value)}
-          className="field-sizing-content max-h-40 min-h-12 w-full resize-none bg-transparent text-field text-text-primary focus-visible:outline-none"
-        />
-        <p
-          id={hintId}
-          className="flex items-center gap-1.5 text-caption text-text-tertiary"
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-          {t('hint')}
-        </p>
-      </div>
-      <Actions>
-        <Button variant="tint" size="md" onClick={onRerecord}>
-          {t('rerecord')}
-        </Button>
-        <Button
-          size="md"
-          disabled={draft.trim().length === 0}
-          onClick={() => onSend(draft)}
-        >
-          {t('send')}
-        </Button>
-      </Actions>
-    </>
-  );
-}
-
-function Actions({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid auto-cols-fr grid-flow-col gap-2 lg:flex lg:justify-end">
-      {children}
-    </div>
-  );
-}
-
-function Wave({ isActive }: { isActive: boolean }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-10 items-center justify-center gap-1"
-    >
-      {WAVE_HEIGHTS.map((height, index) => (
-        <span
-          key={index}
-          className={cn(
-            'w-0.75 rounded-full transition-[height] duration-200 ease-standard',
-            isActive
-              ? cn(
-                  'animate-pulse bg-primary',
-                  height,
-                  WAVE_DELAYS[index % WAVE_DELAYS.length],
-                )
-              : 'h-0.75 bg-border-strong',
-          )}
-        />
-      ))}
-    </div>
-  );
 }

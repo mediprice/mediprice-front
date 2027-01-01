@@ -6,13 +6,15 @@ let store: Record<string, string>;
 
 beforeEach(() => {
   store = {};
-  vi.stubGlobal('sessionStorage', {
-    getItem: (key: string) => store[key] ?? null,
-    setItem: (key: string, value: string) => {
-      store[key] = value;
-    },
-    removeItem: (key: string) => {
-      delete store[key];
+  vi.stubGlobal('window', {
+    sessionStorage: {
+      getItem: (key: string) => store[key] ?? null,
+      setItem: (key: string, value: string) => {
+        store[key] = value;
+      },
+      removeItem: (key: string) => {
+        delete store[key];
+      },
     },
   });
 });
@@ -42,14 +44,16 @@ describe('queueAsk / takeQueuedAsk', () => {
   });
 
   it('저장소를 쓸 수 없으면 조용히 넘어간다', () => {
-    vi.stubGlobal('sessionStorage', {
-      getItem: () => {
-        throw new Error('blocked');
+    vi.stubGlobal('window', {
+      sessionStorage: {
+        getItem: () => {
+          throw new Error('blocked');
+        },
+        setItem: () => {
+          throw new Error('blocked');
+        },
+        removeItem: () => {},
       },
-      setItem: () => {
-        throw new Error('blocked');
-      },
-      removeItem: () => {},
     });
     expect(() => queueAsk('x', 'send')).not.toThrow();
     expect(takeQueuedAsk()).toBeNull();

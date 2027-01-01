@@ -1,7 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod/mini';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from 'zustand/middleware';
+
+import { readItem, removeItem, writeItem } from '@/lib/safe-storage';
 
 import {
   buildCompareHref,
@@ -53,6 +59,13 @@ const storedSchema = z.object({
     .check(z.maxLength(MAX_COMPARE)),
 });
 
+/** 저장소가 막힌 브라우저에서도 persist가 붙도록(없으면 rehydrate 호출이 깨진다) 예외 없는 헬퍼로 감싼다. */
+const sessionStateStorage: StateStorage = {
+  getItem: (key) => readItem('session', key),
+  setItem: (key, value) => writeItem('session', key, value),
+  removeItem: (key) => removeItem('session', key),
+};
+
 export const useCompareStore = create<CompareState>()(
   persist(
     (set, get) => {
@@ -102,7 +115,7 @@ export const useCompareStore = create<CompareState>()(
     {
       name: COMPARE_STORAGE_KEY,
       version: 1,
-      storage: createJSONStorage(() => sessionStorage),
+      storage: createJSONStorage(() => sessionStateStorage),
       partialize: (state) => ({ hospitals: state.hospitals }),
       /** 저장소 값은 다른 버전이나 사용자가 고친 값일 수 있어 검증하고, 틀리면 빈 비교함으로 시작한다. */
       merge: (persisted, current) => {

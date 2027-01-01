@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 import { acceptClick } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { formatLocation } from '@/features/regions/format-location';
 import { cn } from '@/lib/utils';
 
 import { AverageTag } from './average-tag';
+import { HospitalPriceVariants } from './hospital-price-variants';
 
 /** 대표 세부 항목의 가격·이름·링크를 함께 써서 꼬리표와 가격이 같은 세부 항목을 말하게 한다. */
 export function HospitalPriceGroupCard<T extends string>({
@@ -152,50 +153,13 @@ export function HospitalPriceGroupCard<T extends string>({
       </div>
 
       {hasVariants && (
-        <ul
+        <HospitalPriceVariants
           id={listId}
-          hidden={!isExpanded}
-          aria-label={t('variantsLabel', { hospital: group.hospitalName })}
-          className="relative z-10 order-7 mt-1 mb-1.5 flex basis-full flex-col divide-y divide-hairline border-l-2 border-hairline pl-3 xl:col-span-full xl:row-start-3"
-        >
-          {group.variants.map((row, index) => (
-            <li key={index}>
-              <VariantRow variant={row} />
-            </li>
-          ))}
-        </ul>
+          isExpanded={isExpanded}
+          hospitalName={group.hospitalName}
+          variants={group.variants}
+        />
       )}
     </article>
-  );
-}
-
-function VariantDate({ startDate }: { startDate: string | null }) {
-  const t = useTranslations('items.card');
-  const format = useFormatter();
-  return (
-    <span className="text-caption text-text-tertiary">
-      {startDate
-        ? t('startDate', {
-            date: format.dateTime(new Date(startDate), 'date'),
-          })
-        : t('startDateUnknown')}
-    </span>
-  );
-}
-
-function VariantRow({ variant }: { variant: HospitalPrice }) {
-  const tPrice = useTranslations('common.price');
-  return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2.5">
-      <span className="min-w-0 text-body-sm text-text-primary">
-        {variant.itemName}
-      </span>
-      <span className="text-label-bold tabular-nums">
-        {tPrice('won', { amount: variant.price })}
-      </span>
-      <span className="basis-full">
-        <VariantDate startDate={variant.startDate} />
-      </span>
-    </div>
   );
 }

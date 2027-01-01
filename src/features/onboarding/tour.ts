@@ -1,3 +1,5 @@
+import { readItem, safeStorage, writeItem } from '@/lib/safe-storage';
+
 /** 실제 홈의 data-tour 요소를 이 순서로 밝힌다. */
 export const TOUR_STEPS = ['ask', 'location'] as const;
 export type TourStep = (typeof TOUR_STEPS)[number];
@@ -20,15 +22,10 @@ export function shouldShowTour(input: {
 
 /** 저장소를 못 쓰면 본 것으로 쳐서 매번 뜨지 않게 한다. */
 export function readTourSeen(): boolean {
-  try {
-    return localStorage.getItem(tourSeenKey()) === '1';
-  } catch {
-    return true;
-  }
+  if (!safeStorage('local')) return true;
+  return readItem('local', tourSeenKey()) === '1';
 }
 
 export function markTourSeen() {
-  try {
-    localStorage.setItem(tourSeenKey(), '1');
-  } catch {}
+  writeItem('local', tourSeenKey(), '1');
 }

@@ -10,6 +10,8 @@ import type {
 } from '@/features/comparison/queries';
 import { cn } from '@/lib/utils';
 
+import { CellPrice } from './cell-price';
+
 export const LABEL_CELL =
   'sticky left-0 z-10 border-r border-hairline bg-surface py-3 pr-2.5 pl-(--page-gutter) align-top text-left text-caption-strong text-text-secondary lg:px-6 lg:py-4 lg:text-label';
 
@@ -135,46 +137,5 @@ export function PriceRow({
       })}
       {trailing}
     </tr>
-  );
-}
-
-/** 좁은 열(모바일 144px)에서 금액은 한 줄로 두고, 넘칠 때만 "~" 뒤에서 줄을 바꾼다. */
-function CellPrice({
-  min,
-  max,
-  className,
-}: {
-  min: number | null | undefined;
-  max: number | null | undefined;
-  className?: string;
-}) {
-  const t = useTranslations('common.price');
-  const low = min ?? max;
-  const high = max ?? min;
-  let isMaxNext = false;
-  if (low == null || high == null) {
-    return (
-      <span className={cn('text-text-tertiary', className)}>{t('none')}</span>
-    );
-  }
-  return (
-    <span className={cn('tabular-nums', className)}>
-      {low === high
-        ? t('won', { amount: low })
-        : t.rich('rangeParts', {
-            min: low,
-            max: high,
-            amount: (chunks) => {
-              const isMax = isMaxNext;
-              isMaxNext = true;
-              return (
-                <>
-                  {isMax && <wbr />}
-                  <span className="whitespace-nowrap">{chunks}</span>
-                </>
-              );
-            },
-          })}
-    </span>
   );
 }

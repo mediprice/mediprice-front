@@ -11,8 +11,8 @@ import { OpenStatusLine } from '@/features/hospitals/components/open-status-line
 import { offeringTitle, pickHighlights } from '@/features/hospitals/offerings';
 import { hospitalQueries } from '@/features/hospitals/queries';
 import type { LatLng } from '@/features/map/map-geo';
-import { useDistanceLabel } from '@/features/map/use-distance-label';
 
+import { ClassAndDistance } from './class-and-distance';
 import { OfferingPriceText } from './offering-price-text';
 
 export function HospitalPeekCard({
@@ -67,7 +67,7 @@ export function HospitalPeekCard({
             {hospital ? hospital.name : <Skeleton className="h-7 w-48" />}
           </h2>
           <p className="text-body-sm text-text-secondary">
-            <SubLine
+            <ClassAndDistance
               className={hospital?.className ?? null}
               distanceMeters={distanceMeters}
             />
@@ -138,29 +138,4 @@ export function HospitalPeekCard({
       </div>
     </div>
   );
-}
-
-function SubLine({
-  className,
-  distanceMeters,
-}: {
-  className: string | null;
-  distanceMeters: number | null;
-}) {
-  return distanceMeters === null ? (
-    <>{className}</>
-  ) : (
-    <WithDistance className={className} meters={distanceMeters} />
-  );
-}
-
-function WithDistance({
-  className,
-  meters,
-}: {
-  className: string | null;
-  meters: number;
-}) {
-  const distance = useDistanceLabel(meters);
-  return <>{[className, distance].filter(Boolean).join(' · ')}</>;
 }

@@ -1,14 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { LocateFixed, RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { BottomSheet, type SheetSnap } from '@/components/ui/bottom-sheet';
-import { Button } from '@/components/ui/button';
-import { LazyHospitalMap } from '@/features/map/components/lazy-hospital-map';
 import { LocationConsentDialog } from '@/features/map/components/location-consent-dialog';
 import { type MapParams, mapQueryWithoutItem } from '@/features/map/map-params';
 import type { NearbySort } from '@/features/map/queries';
@@ -19,11 +16,15 @@ import { startNavigation } from '@/lib/navigation/start-navigation';
 import { cn } from '@/lib/utils';
 
 import { baseCaptionKey } from './base-caption';
-import { HospitalOfferings, HospitalPanelHeader } from './hospital-panel';
+import { HospitalOfferings } from './hospital-offerings';
+import { HospitalPanelHeader } from './hospital-panel-header';
 import { HospitalPeekCard } from './hospital-peek-card';
 import { LocationNoticeBanner } from './location-notice-banner';
 import { MapOverlayBar } from './map-overlay-bar';
-import { NearbyHead, NearbyRows } from './nearby-sheet-list';
+import { MapPane } from './map-pane';
+import { NearbyHead } from './nearby-head';
+import { NearbyRows } from './nearby-rows';
+import { useListReturn } from './use-list-return';
 import { useMapSearch } from './use-map-search';
 import { useMapSelection } from './use-map-selection';
 import { useNearbyResults } from './use-nearby-results';
@@ -74,41 +75,13 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   }
 
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
-  /** 목록으로 돌아오면 병원으로 들어갈 때의 스크롤 자리와 누른 줄의 포커스를 되살린다. */
-  const listReturn = useRef<{ scrollTop: number; rowId: string } | null>(null);
-  const previousId = useRef(selectedId);
+  const rememberRow = useListReturn(selectedId, scroller);
 
   function choose(id: string | null) {
-    if (id && !selectedId && scroller) {
-      listReturn.current = { scrollTop: scroller.scrollTop, rowId: id };
-    }
+    if (id && !selectedId) rememberRow(id);
     select(id);
     setSnap('peek');
   }
-
-  useEffect(() => {
-    const previous = previousId.current;
-    previousId.current = selectedId;
-    if (previous === selectedId || !scroller) return;
-    requestAnimationFrame(() => {
-      if (selectedId) {
-        scroller.scrollTo({ top: 0 });
-        focusVisible('[data-hospital-title]');
-        return;
-      }
-      const saved = listReturn.current;
-      listReturn.current = null;
-      if (!saved) return;
-      scroller.scrollTo({ top: saved.scrollTop });
-      focusVisible(`[data-row-id="${CSS.escape(saved.rowId)}"]`);
-    });
-  }, [selectedId, scroller]);
-
-  const locateLabel = state.isLocating
-    ? t('actions.locating')
-    : state.locationHint === 'login'
-      ? t('actions.myLocationLogin')
-      : t('actions.myLocation');
 
   const overlayProps = {
     item,
@@ -133,55 +106,19 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   );
 
   const map = (
-    <div className="relative size-full bg-surface">
-      {state.search && (
-        <LazyHospitalMap
-          search={state.search}
-          markers={markers}
-          selectedId={selectedId}
-          onSelect={(id) => choose(id)}
-          onMapClick={() => {
-            if (selectedId) choose(null);
-          }}
-          onMoveEnd={state.setMapCenter}
-          userPosition={state.userPosition}
-          controlsClassName="right-3 top-[calc(env(safe-area-inset-top,0px)+7.75rem)] lg:top-auto lg:bottom-10"
-          controls={
-            <Button
-              variant="onTint"
-              size="icon"
-              aria-label={locateLabel}
-              title={locateLabel}
-              isLoading={state.isLocating || state.isCheckingAccess}
-              onClick={state.requestLocation}
-              className="rounded-full shadow-float"
-            >
-              <LocateFixed aria-hidden="true" />
-            </Button>
-          }
-        />
-      )}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] px-page lg:hidden">
+    <MapPane
+      state={state}
+      markers={markers}
+      selectedId={selectedId}
+      onChoose={choose}
+      overlay={
         <MapOverlayBar
           {...overlayProps}
           variant="floating"
           className="pointer-events-auto"
         />
-      </div>
-      {state.canSearchHere && (
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top,0px)+7.75rem)] flex justify-center px-3 lg:top-4">
-          <Button
-            variant="onTint"
-            size="md"
-            onClick={state.searchHere}
-            className="pointer-events-auto rounded-full shadow-float"
-          >
-            <RotateCw aria-hidden="true" />
-            {t('actions.searchHere')}
-          </Button>
-        </div>
-      )}
-    </div>
+      }
+    />
   );
 
   const listHead = (
@@ -308,12 +245,4 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       />
     </>
   );
-}
-
-/** 같은 내용이 모바일·데스크톱용으로 둘 있을 때(하나는 숨김) 보이는 쪽에 포커스를 둔다. */
-function focusVisible(selector: string) {
-  const target = [...document.querySelectorAll<HTMLElement>(selector)].find(
-    (element) => element.offsetParent !== null,
-  );
-  target?.focus({ preventScroll: true });
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Info } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -12,7 +11,6 @@ import {
 } from '@/components/layout/breadcrumb';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tag } from '@/components/ui/tag';
-import { coverageNotice } from '@/features/npay/coverage-notice';
 import { itemExplanation } from '@/features/npay/item-explanation';
 import { formatItemPath } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
@@ -22,7 +20,9 @@ import {
   type ServiceRegion,
 } from '@/features/regions/service-region';
 import { ShareButton } from '@/features/share/share-button';
-import { cn } from '@/lib/utils';
+
+import { ItemCoverageNotice } from './item-coverage-notice';
+import { SourceLine } from './source-line';
 
 /** 모바일 출처는 평균 아래에 따로 두므로 여기서는 데스크톱에서만 보인다. */
 export function ItemHeader({
@@ -65,7 +65,6 @@ export function ItemHeader({
 
   const title = formatItemPath(data.name, data.mdivName);
   const explanation = itemExplanation(data);
-  const coverage = coverageNotice(code);
   /** 검색에서 바로 넘어왔는데 이름이 검색어와 다르면(일상 말로 찾은 공식 이름) 어떤 말로 찾았는지 알려 준다. */
   const compact = (text: string) => text.replace(/\s/g, '').toLowerCase();
   const showSearched =
@@ -119,56 +118,8 @@ export function ItemHeader({
           )}
         </div>
       )}
-      {coverage && (
-        <div
-          role="note"
-          className="flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm"
-        >
-          <Info
-            aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-primary"
-          />
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="font-semibold">
-              {t(`coverageNotice.${coverage.id}.title`)}
-            </p>
-            <p className="text-text-secondary">
-              {t(`coverageNotice.${coverage.id}.body`)}
-            </p>
-            <a
-              href={coverage.sourceUrl}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex min-h-11 w-fit items-center gap-1 text-primary-text underline underline-offset-4 hover:decoration-2"
-            >
-              {t('coverageNotice.source')}
-              <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
-              <span className="sr-only">{t('coverageNotice.newTab')}</span>
-            </a>
-          </div>
-        </div>
-      )}
+      <ItemCoverageNotice code={code} />
       <SourceLine dataDate={dataDate} className="max-lg:hidden" />
     </div>
-  );
-}
-
-/** 가격 화면마다 평균 가까이에 둔다. */
-export function SourceLine({
-  dataDate,
-  className,
-}: {
-  dataDate: string | null;
-  className?: string;
-}) {
-  const t = useTranslations('items.header');
-  return (
-    <p className={cn('text-caption text-text-tertiary', className)}>
-      {dataDate
-        ? t('sourceWithDate', {
-            date: new Date(`${dataDate}T00:00:00+09:00`),
-          })
-        : t('source')}
-    </p>
   );
 }

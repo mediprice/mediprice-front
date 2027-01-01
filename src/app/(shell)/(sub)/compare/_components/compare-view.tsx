@@ -1,53 +1,31 @@
 'use client';
 
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
-import { Building2, ChevronDown, CircleAlert, Info } from 'lucide-react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Building2, CircleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { SectionHeader } from '@/components/ui/section-header';
-import {
-  comparisonBasis,
-  lowestOf,
-  summarizeComparison,
-} from '@/features/comparison/compare-basis';
-import {
-  buildCompareHref,
-  MAX_COMPARE,
-} from '@/features/comparison/compare-params';
-import { latestDate, orderHospitals } from '@/features/comparison/compare-rows';
+import { buildCompareHref } from '@/features/comparison/compare-params';
+import { orderHospitals } from '@/features/comparison/compare-rows';
 import { useCompareStore } from '@/features/comparison/compare-store';
 import { comparisonQueries } from '@/features/comparison/queries';
-import { priceRowName } from '@/features/hospitals/price-groups';
-import { hospitalQueries } from '@/features/hospitals/queries';
-import { comparableBand } from '@/features/npay/average-verdict';
 import { formatItemPath } from '@/features/npay/item-name';
-import { npayQueries } from '@/features/npay/queries';
-import { DEFAULT_REGION, sidoCodesOf } from '@/features/regions/service-region';
-import { ShareButton } from '@/features/share/share-button';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
 import { startNavigation } from '@/lib/navigation/start-navigation';
-import { timeoutSignal } from '@/lib/timeout-signal';
-import { cn } from '@/lib/utils';
 
-import { BasketSyncNotice } from './basket-sync-notice';
+import { CompareBody } from './compare-body';
 import { CompareEmpty } from './compare-empty';
 import { CompareHeader } from './compare-header';
 import { CompareSkeleton } from './compare-skeleton';
-import { CompareTable } from './compare-table';
 import { MixedItemsNotice } from './mixed-items-notice';
-
-/** 함께 공개한 항목은 많으면 100개라 처음에는 이만큼만 펼친다. */
-const INITIAL_COMMON_ITEMS = 8;
-
-/** 적용일은 보조 정보라 응답이 늦어도 표가 계속 불러오는 중으로 보이지 않게 이 시간 뒤에는 "–"로 둔다. */
-const DATE_TIMEOUT_MS = 8000;
+import { useComparisonBasis } from './use-comparison-basis';
+import { useMissingHospitals } from './use-missing-hospitals';
 
 const hasCode = (error: unknown, code: string) =>
   error instanceof ApiError && error.code === code;
@@ -67,8 +45,6 @@ export function CompareView({
   const tActions = useTranslations('common.actions');
   const tMeta = useTranslations('metadata');
   const router = useRouter();
-  const regionId = useId();
-  const headingId = useId();
   const regionRef = useRef<HTMLDivElement>(null);
   const [isCommonExpanded, setIsCommonExpanded] = useState(false);
   const removeFromBasket = useCompareStore((state) => state.remove);
@@ -96,37 +72,13 @@ export function CompareView({
   const error = base.error ?? (isItemMissing ? null : selected.error);
   const isPending = base.isPending || (needsItemQuery && selected.isPending);
 
-  /** 공유받은 주소에 더 이상 공개되지 않는 병원이 섞여 있으면 그 병원만 빼고 다시 연다(전체 비교를 막지 않게). */
   const isHospitalMissing = hasCode(base.error, 'HOSPITAL_NOT_FOUND');
-  const checks = useQueries({
-    queries: ykihos.map((ykiho) => ({
-      ...hospitalQueries.detail(ykiho),
-      enabled: isHospitalMissing,
-      retry: false,
-    })),
+  const { isChecking, remaining } = useMissingHospitals({
+    ykihos,
+    item,
+    dropped,
+    isHospitalMissing,
   });
-  const isChecking =
-    isHospitalMissing && checks.some((check) => check.isPending);
-  const missing =
-    isHospitalMissing && !isChecking
-      ? ykihos.filter(
-          (_, index) =>
-            hasCode(checks[index]?.error, 'HOSPITAL_NOT_FOUND') ||
-            (checks[index]?.error instanceof ApiError &&
-              checks[index].error.status === 404),
-        )
-      : [];
-  const remaining = ykihos.filter((ykiho) => !missing.includes(ykiho));
-  const missingKey = missing.join(',');
-  useEffect(() => {
-    if (!missingKey || remaining.length === 0) return;
-    for (const ykiho of missingKey.split(',')) removeFromBasket(ykiho);
-    router.replace(
-      buildCompareHref(remaining, item, dropped + missingKey.split(',').length),
-      { scroll: false },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- remaining은 missingKey에서 나온다.
-  }, [missingKey]);
 
   const hospitals = base.data
     ? orderHospitals(base.data.hospitals, ykihos)
@@ -140,85 +92,15 @@ export function CompareView({
     ? formatItemPath(itemRow.itemName, itemRow.categoryName)
     : null;
 
-  /** 병원별 세부 항목은 적용일과, 같은 세부 항목끼리 견줄 수 있는지 보는 데 쓴다. */
-  const variantQueries = useQueries({
-    queries: hospitals.map((hospital) => {
-      const options = hospitalQueries.itemPrices(
-        hospital.ykiho,
-        itemRow?.npayCode ?? '',
-        itemRow?.itemName ?? '',
-      );
-      return {
-        ...options,
-        queryFn: async (
-          context: Parameters<NonNullable<typeof options.queryFn>>[0],
-        ) => {
-          const timeout = timeoutSignal(DATE_TIMEOUT_MS, context.signal);
-          try {
-            return (
-              (await options.queryFn?.({
-                ...context,
-                signal: timeout.signal,
-              })) ?? []
-            );
-          } finally {
-            timeout.clear();
-          }
-        },
-        enabled: itemRow != null,
-        /** 보조 정보라 실패하면 다시 기다리게 하지 않고 바로 "–"로 둔다. */
-        retry: false,
-      };
-    }),
-  });
-  const isVariantsPending = variantQueries.some(
-    (query) => query.fetchStatus === 'fetching' && !query.data,
-  );
-  /** 서울·경기 평균의 1/3~3배 밖 가격(시간·횟수가 다른 세부 항목)은 결론에 쓰지 않는다. */
-  const regional = useQuery({
-    ...npayQueries.summaryIn(
-      itemRow?.npayCode ?? '',
-      sidoCodesOf(DEFAULT_REGION),
-    ),
-    enabled: itemRow != null,
-  });
-  const band = comparableBand(regional.data?.avgPrice);
-  const basis = itemRow
-    ? comparisonBasis(
-        itemRow,
-        hospitals,
-        variantQueries.map((query) =>
-          query.data?.map((row) => ({
-            name: priceRowName(row),
-            price: row.price,
-          })),
-        ),
-        band,
-      )
-    : null;
-  /** 세부 항목을 받을 때까지(최대 DATE_TIMEOUT_MS) 결론을 미뤄, 제목과 표의 기준 가격이 중간에 바뀌지 않게 한다. */
-  const settledBasis =
-    basis && !error && !isPending && !isVariantsPending && !regional.isLoading
-      ? basis
-      : null;
-  const summary = settledBasis
-    ? summarizeComparison(settledBasis, hospitals)
-    : null;
-
-  /** undefined는 불러오는 중, null은 날짜 없음(실패·미공개 포함)이다. */
-  const dates = variantQueries.map((query) =>
-    query.data
-      ? latestDate(query.data.map((row) => row.startDate))
-      : query.fetchStatus === 'fetching'
-        ? undefined
-        : null,
-  );
+  const { basis, settledBasis, summary, dates, isVariantsPending } =
+    useComparisonBasis({
+      hospitals,
+      itemRow,
+      isTableSettled: !error && !isPending,
+    });
 
   const otherItems =
     base.data?.items.filter((row) => row.npayCode !== itemRow?.npayCode) ?? [];
-  const visibleItems = isCommonExpanded
-    ? otherItems
-    : otherItems.slice(0, INITIAL_COMMON_ITEMS);
   const addHref = activeItem ? (`/items/${activeItem}` as const) : '/search';
 
   const documentTitle = itemName
@@ -297,96 +179,27 @@ export function CompareView({
     if (isPending) return <CompareSkeleton columns={ykihos.length} />;
 
     return (
-      <div className="flex flex-col gap-4">
-        <SectionHeader
-          id={headingId}
-          title={t('page.sectionTitle')}
-          /** 머리 요약이 같은 조건이 아니라고 이미 말했으면 표 앞에서 되풀이하지 않는다. */
-          description={
-            summary && summary.basis !== 'sameVariant'
-              ? undefined
-              : t('page.notice')
-          }
-          action={<ShareButton dropParams={['dropped']} />}
-          className="max-lg:flex-wrap"
-        />
-        <BasketSyncNotice
-          hospitals={hospitals.map((hospital) => ({
-            ykiho: hospital.ykiho,
-            name: hospital.name,
-            itemCode: activeItem,
-          }))}
-        />
-        {dropped > 0 && (
-          <Notice>{t('page.dropped', { count: dropped })}</Notice>
-        )}
-        {isItemMissing && <Notice>{t('page.itemNotFound')}</Notice>}
-        {hospitals.length < 2 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warning-tint px-4 py-3 text-body-sm text-warning">
-            <span className="flex items-start gap-2">
-              <CircleAlert
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0"
-              />
-              {t('page.single')}
-            </span>
-            <Button asChild variant="onTint" size="sm" className="lg:hidden">
-              <Link href={addHref}>{t('page.addHospital')}</Link>
-            </Button>
-          </div>
-        )}
-        {hospitals.length === 2 && (
-          <Button asChild variant="tint" size="md" className="w-full lg:hidden">
-            <Link href={addHref}>{t('page.addHospital')}</Link>
-          </Button>
-        )}
-        <CompareTable
-          hospitals={hospitals}
-          slots={MAX_COMPARE - hospitals.length}
-          addHref={addHref}
-          item={activeItem}
-          itemRow={itemRow}
-          itemLowest={basis ? lowestOf(basis.entries) : undefined}
-          itemBasis={settledBasis}
-          itemName={itemName}
-          dates={dates}
-          commonItems={hospitals.length < 2 ? [] : visibleItems}
-          commonTotal={hospitals.length < 2 ? 0 : otherItems.length}
-          onRemove={handleRemove}
-          regionRef={regionRef}
-          regionId={regionId}
-          headingId={headingId}
-        />
-        <div className="flex flex-col items-center gap-2">
-          {hospitals.length >= 2 &&
-            otherItems.length > INITIAL_COMMON_ITEMS && (
-              <Button
-                variant="outline"
-                size="md"
-                aria-expanded={isCommonExpanded}
-                aria-controls={regionId}
-                onClick={() => setIsCommonExpanded((value) => !value)}
-                className="w-full lg:w-auto lg:min-w-60"
-              >
-                {isCommonExpanded
-                  ? t('common.showLess')
-                  : t('common.showAll', { count: otherItems.length })}
-                <ChevronDown
-                  aria-hidden="true"
-                  className={cn(
-                    'transition-transform duration-150 ease-standard',
-                    isCommonExpanded && 'rotate-180',
-                  )}
-                />
-              </Button>
-            )}
-          {base.data?.truncated && (
-            <p className="text-caption text-text-tertiary">
-              {t('common.truncated', { count: base.data.items.length })}
-            </p>
-          )}
-        </div>
-      </div>
+      <CompareBody
+        hospitals={hospitals}
+        item={activeItem}
+        itemRow={itemRow}
+        itemName={itemName}
+        basis={basis}
+        settledBasis={settledBasis}
+        summary={summary}
+        dates={dates}
+        otherItems={otherItems}
+        truncatedCount={
+          base.data?.truncated ? base.data.items.length : undefined
+        }
+        dropped={dropped}
+        isItemMissing={isItemMissing}
+        addHref={addHref}
+        isCommonExpanded={isCommonExpanded}
+        onToggleCommon={() => setIsCommonExpanded((value) => !value)}
+        onRemove={handleRemove}
+        regionRef={regionRef}
+      />
     );
   }
 
@@ -412,14 +225,5 @@ export function CompareView({
         <div>{renderBody()}</div>
       </PageContainer>
     </>
-  );
-}
-
-function Notice({ children }: { children: string }) {
-  return (
-    <p className="flex items-start gap-2 rounded-lg bg-surface px-4 py-3 text-body-sm text-text-primary">
-      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      {children}
-    </p>
   );
 }

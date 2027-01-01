@@ -12,6 +12,7 @@ import { CompareNumber } from '@/features/comparison/components/compare-number';
 import type { ComparisonHospital } from '@/features/comparison/queries';
 import { cn } from '@/lib/utils';
 
+import { CompareColgroup } from './compare-colgroup';
 import { LABEL_CELL } from './price-row';
 
 /** 표가 가로 스크롤 상자 안이라 머리 행을 sticky로 붙일 수 없어, 같은 열 폭의 복사본을 겹치고 가로 위치를 맞춘다. */
@@ -91,15 +92,7 @@ export function StickyNames({
         )}
       >
         <table style={tableStyle} className={tableClassName}>
-          <colgroup>
-            <col className="w-24 md:w-32 lg:w-47.5" />
-            {hospitals.map((hospital) => (
-              <col key={hospital.ykiho} />
-            ))}
-            {Array.from({ length: slots }, (_, index) => (
-              <col key={index} className="w-0 lg:w-auto" />
-            ))}
-          </colgroup>
+          <CompareColgroup hospitals={hospitals} slots={slots} />
           <tbody>
             <tr>
               <td className={LABEL_CELL}>{label}</td>

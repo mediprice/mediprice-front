@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   filterOfferings,
+  groupByCategory,
   type HospitalOffering,
   offeringDetail,
   offeringPrice,
@@ -137,6 +138,27 @@ describe('pickHighlights 중복', () => {
     expect(pickHighlights(list, null).map((o) => o.npayCode)).toEqual([
       'V1',
       'V3',
+    ]);
+  });
+});
+
+describe('groupByCategory', () => {
+  it('이어진 같은 분류끼리 묶고, 분류 이름이 없으면 빈 이름으로 묶는다', () => {
+    const list = [
+      offering('A1', 'A', 1),
+      offering('A2', 'A', 2),
+      offering('B1', 'B', 3),
+      offering('N1', 'N', 4, { categoryName: null }),
+    ];
+    expect(
+      groupByCategory(list).map((group) => [
+        group.name,
+        group.offerings.map((o) => o.npayCode),
+      ]),
+    ).toEqual([
+      ['분류A', ['A1', 'A2']],
+      ['분류B', ['B1']],
+      ['', ['N1']],
     ]);
   });
 });

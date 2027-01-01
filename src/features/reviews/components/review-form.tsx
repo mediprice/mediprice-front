@@ -1,20 +1,17 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CircleAlert, PencilLine } from 'lucide-react';
-import Link from 'next/link';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
-import { FIELD_CLASS } from '@/components/ui/field';
 import {
   isReviewAlreadyExists,
   type Review,
   reviewMutations,
-  reviewQueries,
 } from '@/features/reviews/queries';
 import {
   clearReviewDraft,
@@ -26,17 +23,16 @@ import {
 import {
   buildReviewFormSchema,
   invalidFields,
-  REVIEW_CONTENT_MAX,
   REVIEW_FORM_FIELDS,
   type ReviewForm as ReviewFormValues,
   type ReviewFormInput,
   todayInSeoul,
 } from '@/features/reviews/schemas';
-import { reviewWriteHref } from '@/features/reviews/write-href';
 import { errorMessageKey } from '@/lib/api/error-message';
-import { cn } from '@/lib/utils';
 
+import { AlreadyWrittenNotice } from './already-written-notice';
 import { FieldError } from './field-error';
+import { ReviewContentField } from './review-content-field';
 import { StarRatingInput } from './star-rating-input';
 import { VisitFields } from './visit-fields';
 
@@ -194,40 +190,12 @@ export function ReviewForm({
         <FieldError id={`${id}-rating-error`} message={ratingError} />
       </fieldset>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor={`${id}-content`} className="text-label-bold">
-          {t('content')}
-        </label>
-        <textarea
-          id={`${id}-content`}
-          rows={7}
-          maxLength={REVIEW_CONTENT_MAX}
-          placeholder={t('contentPlaceholder')}
-          aria-invalid={contentError ? true : undefined}
-          aria-describedby={`${id}-content-hint${contentError ? ` ${id}-content-error` : ''}`}
-          className={cn(FIELD_CLASS, 'min-h-44 py-3.5')}
-          {...register('content')}
-        />
-        <div
-          id={`${id}-content-hint`}
-          className="flex flex-wrap items-start justify-between gap-x-4 text-caption text-text-secondary"
-        >
-          <span>{t('contentRange')}</span>
-          <span aria-hidden="true" className="ml-auto tabular-nums">
-            {t('contentCount', {
-              count: content.length,
-              max: REVIEW_CONTENT_MAX,
-            })}
-          </span>
-          <span className="sr-only">
-            {t('contentCountLabel', {
-              count: content.length,
-              max: REVIEW_CONTENT_MAX,
-            })}
-          </span>
-        </div>
-        <FieldError id={`${id}-content-error`} message={contentError} />
-      </div>
+      <ReviewContentField
+        id={`${id}-content`}
+        text={content}
+        error={contentError}
+        {...register('content')}
+      />
 
       <VisitFields
         register={register}
@@ -282,33 +250,5 @@ export function ReviewForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-/** 한 병원에는 후기를 하나만 쓸 수 있어, 쓴 후기를 찾으면 고치러 못 찾으면 내 후기 목록으로 보낸다. */
-function AlreadyWrittenNotice({ ykiho }: { ykiho: string }) {
-  const t = useTranslations('reviews.form');
-  const existing = useQuery(reviewQueries.myReviewAtHospital(ykiho));
-  const href = existing.data
-    ? reviewWriteHref(ykiho, { edit: existing.data.id })
-    : ('/my/reviews' as const);
-  return (
-    <div
-      role="alert"
-      className="flex flex-col gap-3 rounded-xl bg-surface px-4 py-4 lg:px-5"
-    >
-      <div className="flex flex-col gap-0.5">
-        <p className="text-label-bold">{t('alreadyWrittenTitle')}</p>
-        <p className="text-body-sm text-text-secondary">
-          {t('alreadyWrittenDescription')}
-        </p>
-      </div>
-      <Button asChild variant="tint" size="md" className="w-fit">
-        <Link href={href}>
-          <PencilLine aria-hidden="true" />
-          {t('alreadyWrittenEdit')}
-        </Link>
-      </Button>
-    </div>
   );
 }

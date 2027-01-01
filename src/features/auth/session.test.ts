@@ -301,4 +301,23 @@ describe('로그아웃하면 이 탭에 남은 회원의 글을 지운다', () =
     expect(storage.getItem(reviewDraftKey('Y2', 7))).toBeNull();
     expect(storage.getItem('mediprice:other')).toBe('keep');
   });
+
+  it('초안 모듈을 불러오지 못해도 저장소의 대화와 초안을 지운다', async () => {
+    storage.clear();
+    storage.setItem(CONVERSATION_STORAGE_KEY, '{"state":{}}');
+    storage.setItem(reviewDraftKey('Y1'), '{"content":"친절했어요"}');
+    storage.setItem('mediprice:other', 'keep');
+    vi.resetModules();
+    vi.doMock('@/features/reviews/review-draft', () => {
+      throw new Error('chunk load failed');
+    });
+    const fresh = await import('./session');
+
+    await fresh.signOut(BASE, new QueryClient());
+    vi.doUnmock('@/features/reviews/review-draft');
+
+    expect(storage.getItem(CONVERSATION_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(reviewDraftKey('Y1'))).toBeNull();
+    expect(storage.getItem('mediprice:other')).toBe('keep');
+  });
 });

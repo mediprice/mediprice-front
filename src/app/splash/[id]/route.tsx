@@ -15,9 +15,6 @@ export function generateStaticParams() {
   return SPLASH_SCREENS.map(({ id }) => ({ id }));
 }
 
-/** globals.css의 어두운 바탕색과 같은 값이다. */
-const DARK_BG = '#121418';
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -34,7 +31,8 @@ export async function GET(
         justifyContent: 'center',
         width: '100%',
         height: '100%',
-        background: screen.scheme === 'dark' ? DARK_BG : BRAND_COLORS.bg,
+        background:
+          screen.scheme === 'dark' ? BRAND_COLORS.bgDark : BRAND_COLORS.bg,
       }}
     >
       <BrandSymbol

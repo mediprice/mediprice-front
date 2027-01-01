@@ -1,9 +1,13 @@
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { API, server } from '@/test/server';
 
 import { fetchPopularItems, fetchSiteStats } from './home-data';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('fetchSiteStats', () => {
   it('통계를 돌려준다', async () => {
@@ -29,10 +33,12 @@ describe('fetchSiteStats', () => {
   it.each([
     ['404', () => new HttpResponse(null, { status: 404 })],
     ['장애', () => HttpResponse.error()],
-  ])('%s이면 null이다', async (_, resolver) => {
+  ])('%s이면 로그를 남기고 null이다', async (_, resolver) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     server.use(http.get(`${API}/api/stats`, resolver));
 
     expect(await fetchSiteStats()).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
   });
 });
 
@@ -66,7 +72,8 @@ describe('fetchPopularItems', () => {
     expect(limit).toBe('6');
   });
 
-  it('실패하면 빈 배열이다', async () => {
+  it('실패하면 로그를 남기고 빈 배열이다', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     server.use(
       http.get(
         `${API}/api/npay-items/popular`,
@@ -75,5 +82,6 @@ describe('fetchPopularItems', () => {
     );
 
     expect(await fetchPopularItems(6)).toEqual([]);
+    expect(warn).toHaveBeenCalledOnce();
   });
 });

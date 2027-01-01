@@ -54,6 +54,7 @@ export function SectionNav({
         ? root.scrollTop + root.clientHeight >= root.scrollHeight - 4
         : window.innerHeight + window.scrollY >=
           document.documentElement.scrollHeight - 4;
+      /** Object.fromEntries는 키를 string으로 넓히므로 SECTIONS로 만든 키임을 단언한다. */
       const tops = Object.fromEntries(
         SECTIONS.map((id) => [
           id,

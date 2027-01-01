@@ -2,9 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { CircleCheck } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useOptimistic, useRef, useState, useTransition } from 'react';
+import { useRef, useState } from 'react';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { AdminPageTitle } from '@/features/admin/components/admin-page-title';
@@ -18,10 +17,11 @@ import {
   type ReportAction,
 } from '@/features/admin/queries';
 import {
-  buildReportFiltersQuery,
+  buildReportFiltersHref,
   REPORT_STATUS_FILTERS,
   type ReportFilters,
 } from '@/features/admin/report-filters';
+import { useQueueFilters } from '@/features/admin/use-queue-filters';
 
 const LIST_HEADING_ID = 'admin-report-list';
 const FILTER_LABEL_ID = 'admin-report-filter';
@@ -30,10 +30,11 @@ type Notice = { id: number; action: ReportAction };
 
 export function ReportsView({ filters }: { filters: ReportFilters }) {
   const t = useTranslations('admin.reports');
-  const router = useRouter();
-  const [isNavigating, startTransition] = useTransition();
-  /** 서버가 새 searchParams로 다시 그릴 때까지 고른 값을 먼저 보여 주고 바로 불러온다. */
-  const [current, setCurrent] = useOptimistic(filters);
+  const {
+    current,
+    isNavigating,
+    apply: navigate,
+  } = useQueueFilters(filters, buildReportFiltersHref);
   const query = useQuery(adminQueries.reports(current));
 
   const [selected, setSelected] = useState<AdminReport | null>(null);
@@ -45,13 +46,7 @@ export function ReportsView({ filters }: { filters: ReportFilters }) {
 
   function apply(next: ReportFilters) {
     setNotice(null);
-    startTransition(() => {
-      setCurrent(next);
-      const search = buildReportFiltersQuery(next);
-      router.replace(search ? `/admin/reports?${search}` : '/admin/reports', {
-        scroll: false,
-      });
-    });
+    navigate(next);
   }
 
   function handlePageChange(page: number) {

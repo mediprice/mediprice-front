@@ -7,14 +7,15 @@ type SdkWindow = {
   naver?: { maps?: NaverMapsApi };
   navermap_authFailure?: () => void;
 };
+type SdkScript = {
+  src: string;
+  async: boolean;
+  onload: (() => void) | null;
+  onerror: (() => void) | null;
+};
 type SdkDocument = {
-  createElement(tag: 'script'): {
-    src: string;
-    async: boolean;
-    onload: (() => void) | null;
-    onerror: (() => void) | null;
-  };
-  head: { append(node: never): void };
+  createElement(tag: 'script'): SdkScript;
+  head: { append(node: SdkScript): void };
 };
 type SdkTarget = { window: SdkWindow; document: SdkDocument };
 
@@ -77,7 +78,7 @@ export function loadNaverMaps(
       else reject(new Error('Naver Maps SDK loaded without naver.maps'));
     };
     script.onerror = () => reject(new Error('Naver Maps SDK failed to load'));
-    target.document.head.append(script as never);
+    target.document.head.append(script);
   }).catch((error: unknown) => {
     loading = null;
     throw error;

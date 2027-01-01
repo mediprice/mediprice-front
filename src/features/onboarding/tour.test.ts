@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { shouldShowTour, TOUR_STEPS } from './tour';
+import { markTourSeen, readTourSeen, shouldShowTour, TOUR_STEPS } from './tour';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('TOUR_STEPS', () => {
   it('증상 상자, 위치 순서다', () => {
@@ -31,5 +35,29 @@ describe('shouldShowTour', () => {
     expect(shouldShowTour({ isMobile: false, seen: true, forced: true })).toBe(
       true,
     );
+  });
+});
+
+describe('readTourSeen', () => {
+  it('홈 화면 앱과 브라우저의 본 기록을 따로 둔다', () => {
+    const store = new Map<string, string>();
+    let isApp = false;
+    vi.stubGlobal('window', {
+      matchMedia: () => ({ matches: isApp }),
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => store.set(key, value),
+      },
+    });
+    expect(readTourSeen()).toBe(false);
+    markTourSeen();
+    expect(store.get('mediprice:tour-seen')).toBe('1');
+    expect(readTourSeen()).toBe(true);
+    isApp = true;
+    expect(readTourSeen()).toBe(false);
+  });
+
+  it('저장소를 못 쓰면 본 것으로 친다', () => {
+    expect(readTourSeen()).toBe(true);
   });
 });

@@ -9,6 +9,7 @@ export const BRAND_COLORS = {
   primaryTint: '#edf2ff',
   onPrimary: '#ffffff',
   bg: '#ffffff',
+  bgDark: '#121418',
   textPrimary: '#1b1d21',
   textSecondary: '#555b66',
 } as const;

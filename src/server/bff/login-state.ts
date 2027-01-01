@@ -6,6 +6,8 @@ import type { NextRequest, NextResponse } from 'next/server';
 
 import { BFF_BASE } from '@/lib/api/paths';
 
+import { baseCookieOptions } from './cookies';
+
 /** 백엔드와 맞춘 계약: 32바이트 base64url, httpOnly, Path=/bff, SameSite=Lax, 10분. */
 const LOGIN_STATE_COOKIE = 'mp_login_state';
 const LOGIN_STATE_MAX_AGE_SECONDS = 10 * 60;
@@ -15,13 +17,7 @@ export function createLoginState() {
 }
 
 function cookieOptions(maxAge: number) {
-  return {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: BFF_BASE,
-    maxAge,
-  } as const;
+  return { ...baseCookieOptions(), path: BFF_BASE, maxAge };
 }
 
 export function setLoginStateCookie(response: NextResponse, value: string) {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   clearRecentItems,
@@ -10,12 +10,21 @@ import {
 
 function memoryStorage() {
   const values = new Map<string, string>();
-  return {
+  const localStorage = {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => void values.set(key, value),
     removeItem: (key: string) => void values.delete(key),
   };
+  Object.defineProperty(globalThis, 'window', {
+    value: { localStorage },
+    configurable: true,
+  });
+  return localStorage;
 }
+
+afterEach(() => {
+  Reflect.deleteProperty(globalThis, 'window');
+});
 
 describe('pushRecentItem', () => {
   it('방금 본 항목을 맨 앞에 두고 같은 항목은 하나만 남긴다', () => {
@@ -58,13 +67,13 @@ describe('parseRecentItems', () => {
 describe('recordRecentItem / clearRecentItems', () => {
   it('저장소에 남기고 지운다', () => {
     const storage = memoryStorage();
-    recordRecentItem({ code: 'A', name: '가' }, storage);
-    recordRecentItem({ code: 'B', name: '나' }, storage);
+    recordRecentItem({ code: 'A', name: '가' });
+    recordRecentItem({ code: 'B', name: '나' });
     expect(parseRecentItems(storage.getItem(RECENT_ITEMS_KEY))).toEqual([
       { code: 'B', name: '나' },
       { code: 'A', name: '가' },
     ]);
-    clearRecentItems(storage);
+    clearRecentItems();
     expect(storage.getItem(RECENT_ITEMS_KEY)).toBeNull();
   });
 });

@@ -123,8 +123,7 @@ export function ReviewWriteView({
                   isMyContext ? 'my' : ykiho,
                   editId ? 'updated' : 'created',
                 );
-                startNavigation(backHref);
-                router.replace(backHref);
+                if (startNavigation(backHref)) router.replace(backHref);
               }}
             />
           </LoginRequired>

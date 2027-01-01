@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  buildReportFiltersQuery,
+  buildReportFiltersHref,
   parseReportFilters,
   toReportsRequest,
 } from './report-filters';
@@ -37,17 +37,21 @@ describe('parseReportFilters', () => {
   });
 });
 
-describe('buildReportFiltersQuery', () => {
+describe('buildReportFiltersHref', () => {
   it('기본값은 링크에서 뺀다', () => {
-    expect(buildReportFiltersQuery({ status: 'pending', page: 1 })).toBe('');
+    expect(buildReportFiltersHref({ status: 'pending', page: 1 })).toBe(
+      '/admin/reports',
+    );
   });
 
   it('기본이 아닌 값만 넣고, 읽으면 같은 필터가 된다', () => {
     const filters = { status: 'all', page: 4 } as const;
-    const query = buildReportFiltersQuery(filters);
-    expect(query).toBe('status=all&page=4');
+    const href = buildReportFiltersHref(filters);
+    expect(href).toBe('/admin/reports?status=all&page=4');
     expect(
-      parseReportFilters(Object.fromEntries(new URLSearchParams(query))),
+      parseReportFilters(
+        Object.fromEntries(new URL(href, 'http://app.test').searchParams),
+      ),
     ).toEqual(filters);
   });
 });

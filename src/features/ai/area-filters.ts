@@ -7,7 +7,10 @@ import {
 
 import type { TurnArea } from './schemas';
 
-const METRO = { '110000': 'seoul', '310000': 'gyeonggi' } as const;
+const METRO: Record<string, ServiceRegion> = {
+  '110000': 'seoul',
+  '310000': 'gyeonggi',
+};
 
 /** 좌표까지 아는 장소라 그 주변 병원을 가까운 순으로 보여 준다. */
 export type NearPlace = { place: string; center: LatLng };
@@ -50,7 +53,7 @@ export function areaScope(
       near: null,
     };
   }
-  const region = METRO[area.sidoCode as keyof typeof METRO];
+  const region = METRO[area.sidoCode];
   if (!region) {
     return {
       kind: 'outside',

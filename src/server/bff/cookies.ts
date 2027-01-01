@@ -37,29 +37,29 @@ export function sessionCookieNames() {
   };
 }
 
-function baseOptions() {
+export function baseCookieOptions() {
   return { httpOnly: true, sameSite: 'lax', secure: isSecure() } as const;
 }
 
 function expire(response: NextResponse, name: string, path: string) {
-  response.cookies.set(name, '', { ...baseOptions(), path, maxAge: 0 });
+  response.cookies.set(name, '', { ...baseCookieOptions(), path, maxAge: 0 });
 }
 
 export function setSessionCookies(response: NextResponse, tokens: Tokens) {
   const names = sessionCookieNames();
   response.cookies.set(names.access, tokens.accessToken, {
-    ...baseOptions(),
+    ...baseCookieOptions(),
     path: ACCESS_PATH,
     maxAge: tokens.expiresIn,
   });
   response.cookies.set(names.refresh, tokens.refreshToken, {
-    ...baseOptions(),
+    ...baseCookieOptions(),
     path: REFRESH_PATH,
     maxAge: REFRESH_MAX_AGE_SECONDS,
   });
   /** Refresh는 일반 API 요청에 실리지 않으므로, Access가 만료된 회원과 비회원을 구별할 표시를 같은 수명으로 둔다. */
   response.cookies.set(names.signedIn, '1', {
-    ...baseOptions(),
+    ...baseCookieOptions(),
     path: ACCESS_PATH,
     maxAge: REFRESH_MAX_AGE_SECONDS,
   });

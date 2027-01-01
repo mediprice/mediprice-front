@@ -18,12 +18,13 @@ import {
   prefetchItemPage,
 } from './_components/item-data';
 import { ItemGate } from './_components/item-gate';
-import { ItemHeader, SourceLine } from './_components/item-header';
+import { ItemHeader } from './_components/item-header';
 import { buildItemMetadata } from './_components/item-metadata';
 import { ItemViewSwitch } from './_components/item-view-switch';
 import { MobileToolbar } from './_components/mobile-toolbar';
 import { PriceResults } from './_components/price-results';
 import { PriceSummary } from './_components/price-summary';
+import { SourceLine } from './_components/source-line';
 
 export async function generateMetadata({
   params,
