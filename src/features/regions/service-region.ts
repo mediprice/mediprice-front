@@ -18,7 +18,7 @@ export function parseServiceRegion(value: unknown): ServiceRegion {
   return regionSchema.parse(value);
 }
 
-/** 백엔드는 시도 하나만 받으므로 서울·경기는 두 코드로 나눠 조회한다. 빈 배열은 조건 없는(전국) 조회다. */
+/** 서울·경기는 두 시도 코드다. 빈 배열은 조건 없는(전국) 조회다. */
 export function sidoCodesOf(region: ServiceRegion): string[] {
   if (region === 'metro') return [SIDO_CODE.seoul, SIDO_CODE.gyeonggi];
   if (region === 'all') return [];

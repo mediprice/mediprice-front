@@ -8,10 +8,11 @@ import { ApiError } from '@/lib/api/errors';
 
 /**
  * 4xx는 다시 보내도 결과가 같고 401은 refresh가 따로 처리하므로 재시도하지 않는다.
- * 5xx·네트워크 오류는 잠깐 뒤 한 번만 다시 보낸다. 여러 번 기다리면 오류 화면까지 7~10초 동안 뼈대만 보인다.
+ * 429(요청이 잠깐 몰림)와 5xx·네트워크 오류는 잠깐 뒤 한 번만 다시 보낸다. 여러 번 기다리면 오류 화면까지 7~10초 동안 뼈대만 보인다.
  */
 export function shouldRetryQuery(failureCount: number, error: unknown) {
-  if (error instanceof ApiError && error.status < 500) return false;
+  if (error instanceof ApiError && error.status < 500 && error.status !== 429)
+    return false;
   return failureCount < 1;
 }
 

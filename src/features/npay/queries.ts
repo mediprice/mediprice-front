@@ -59,7 +59,7 @@ export const npayQueries = {
       staleTime: ONE_HOUR,
     }),
 
-  /** 서울·경기처럼 여러 시도의 요약을 각각 받아 합친다. 빈 배열이면 전국 요약 하나다. */
+  /** 서울·경기처럼 여러 시도를 한 번에 보내 합친 요약을 받는다. 빈 배열이면 전국이다. */
   summaryIn: (
     code: string,
     sidoCodes: readonly string[],
@@ -67,21 +67,15 @@ export const npayQueries = {
   ) =>
     queryOptions({
       queryKey: npayKeys.summaryIn(code, sidoCodes),
-      queryFn: async () => {
-        const conditions = sidoCodes.length
-          ? sidoCodes.map((sidoCode) => ({ sidoCode: [sidoCode] }))
-          : [{}];
-        const summaries = await Promise.all(
-          conditions.map((condition) =>
-            unwrap(
-              client.GET('/api/npay-items/{npayCode}/price-summary', {
-                params: { path: { npayCode: code }, query: { condition } },
-              }),
-            ),
-          ),
-        );
-        return mergeSummaries(code, summaries);
-      },
+      queryFn: () =>
+        unwrap(
+          client.GET('/api/npay-items/{npayCode}/price-summary', {
+            params: {
+              path: { npayCode: code },
+              query: { condition: { sidoCode: [...sidoCodes] } },
+            },
+          }),
+        ),
     }),
 
   /** 시도별 조건에 시군구·종별이 더해진 경우. 조건마다 요약을 받아 합친다. */

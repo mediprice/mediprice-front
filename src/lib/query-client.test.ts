@@ -11,6 +11,12 @@ describe('shouldRetryQuery', () => {
     },
   );
 
+  it('429 응답은 한 번만 재시도한다', () => {
+    const error = new ApiError(429, 'TOO_MANY_REQUESTS', '');
+    expect(shouldRetryQuery(0, error)).toBe(true);
+    expect(shouldRetryQuery(1, error)).toBe(false);
+  });
+
   it('5xx 응답은 한 번만 재시도한다', () => {
     const error = new ApiError(502, 'UPSTREAM_UNAVAILABLE', '');
     expect(shouldRetryQuery(0, error)).toBe(true);
