@@ -14,7 +14,7 @@ function summaryOf(code: string, sidoCode: string | null) {
   return {
     npayCode: code,
     minPrice: 1000,
-    maxPrice: sidoCode === '110000' ? 9000 : 5000,
+    maxPrice: sidoCode === '110000,310000' ? 9000 : 5000,
     avgPrice: 4000,
     priceCount: 10,
     hospitalCount: 5,
@@ -56,12 +56,7 @@ describe('prefetchPopularPrices', () => {
 
     const state = await prefetchPopularPrices(['A1', 'B2']);
 
-    expect(requested.sort()).toEqual([
-      'A1:110000',
-      'A1:310000',
-      'B2:110000',
-      'B2:310000',
-    ]);
+    expect(requested.sort()).toEqual(['A1:110000,310000', 'B2:110000,310000']);
     const keys = state.queries.map((query) => query.queryKey);
     expect(keys).toEqual([
       npayKeys.summaryIn('A1', sidoCodesOf(DEFAULT_REGION)),
