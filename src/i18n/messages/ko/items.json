@@ -99,6 +99,14 @@
     "showAll": "모두 보기",
     "showComparable": "차이 큰 가격 빼고 보기"
   },
+  "coverageNotice": {
+    "manualTherapy": {
+      "title": "2026년 7월 1일부터 건강보험이 적용돼요",
+      "body": "치료를 위한 도수치료는 어느 병원이든 1회 43,850원이에요(환자 부담 95%). 아래 비급여 가격은 피로 해소나 체형 교정처럼 건강보험이 안 되는 도수치료에만 해당할 수 있어요."
+    },
+    "source": "보건복지부 발표 보기",
+    "newTab": "(새 탭에서 열림)"
+  },
   "nearby": {
     "title": "내 주변 병원",
     "titleWithCount": "내 주변 병원 {count, number}곳{more, select, yes { 이상} other {}}",
