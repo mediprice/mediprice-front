@@ -142,6 +142,28 @@ describe('forwardHeaders', () => {
     ).toBe(false);
   });
 
+  it('Cloudflare를 거쳐 왔으면 Cloudflare가 적은 사용자 IP를 보낸다', () => {
+    const viaCloudflare = new Headers({
+      'x-real-ip': '172.68.1.2',
+      'cf-connecting-ip': '203.0.113.7',
+    });
+    const forged = new Headers({
+      'x-real-ip': '198.51.100.9',
+      'cf-connecting-ip': '203.0.113.7',
+    });
+
+    expect(
+      forwardHeaders(viaCloudflare, undefined, 'secret-0123456789').get(
+        'x-mediprice-client-ip',
+      ),
+    ).toBe('203.0.113.7');
+    expect(
+      forwardHeaders(forged, undefined, 'secret-0123456789').get(
+        'x-mediprice-client-ip',
+      ),
+    ).toBe('198.51.100.9');
+  });
+
   it('브라우저가 보낸 비밀값·IP 헤더는 그대로 넘기지 않는다', () => {
     const forged = new Headers({
       'x-mediprice-bff-secret': 'guess',
