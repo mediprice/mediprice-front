@@ -14,7 +14,7 @@ export type HospitalSitemapEntry =
 
 const sitemapApi = createPublicApi({ revalidate: 86_400, timeoutMs: 10_000 });
 
-/** 가격이 있는 병원(ykiho 순)을 limit까지 읽는다. 첫 페이지로 전체 페이지 수를 알고 나머지를 함께 읽는다. 실패하면 던진다. */
+/** 첫 페이지로 전체 페이지 수를 알고 나머지를 함께 읽으며, 실패하면 던진다. */
 export async function listHospitalEntries(
   limit: number,
   client: ApiClient = sitemapApi,

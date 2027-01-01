@@ -10,10 +10,7 @@ import { cn } from '@/lib/utils';
 import { useFilterLabels } from './use-filter-labels';
 import { useComparableSummary } from './use-price-summary';
 
-/**
- * 현재 조건의 평균을 크게, 최저~최고와 병원 수를 작게 보여 준다(극단값을 머리로 쓰지 않는다, docs 14장).
- * 모바일은 제목 아래 상자 없는 세 줄, 데스크톱은 목록 위의 카드다.
- */
+/** 극단값을 머리로 쓰지 않도록 평균을 크게, 최저~최고와 병원 수를 작게 보여 준다(docs 14장). */
 export function PriceSummary({
   code,
   filters,
@@ -52,7 +49,7 @@ export function PriceSummary({
           <p className="text-price-lg text-text-tertiary">{tPrice('none')}</p>
         ) : (
           <p className="max-w-full text-price-lg">
-            {/** 아주 큰 글자의 좁은 화면에서만 숫자가 줄을 넘겨 가로 스크롤이 생기지 않게 한다. */}
+            {/* 아주 큰 글자의 좁은 화면에서만 숫자가 줄을 넘겨 가로 스크롤이 생기지 않게 한다. */}
             <RollingNumber
               value={data.avgPrice}
               format={(value) => tPrice('won', { amount: value })}

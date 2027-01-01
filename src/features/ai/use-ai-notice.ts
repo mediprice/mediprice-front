@@ -10,7 +10,7 @@ import {
 
 type Pending = { kinds: AiNoticeKind[]; resume: () => void };
 
-/** ensure()가 false면 안내를 열고 행동을 멈춘다. 확인하면 기록을 남기고 resume으로 이어 간다. */
+/** ensure()가 false면 안내를 열고 멈췄다가, 확인하면 기록을 남기고 resume으로 이어 간다. */
 export function useAiNotice() {
   const [pending, setPending] = useState<Pending | null>(null);
 

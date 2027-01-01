@@ -14,10 +14,7 @@ import {
 } from '@/features/comparison/compare-store';
 import { cn } from '@/lib/utils';
 
-/**
- * 탭 화면에는 하단 비교함이 없어서, 관심에서 담은 병원은 목록 위 띠에서 비교하러 간다. 비교함을 불러오는 일도 여기서 한다.
- * 목록이 있으면 비교함이 비어 있어도 같은 높이로 자리를 잡아 둔다. '비교'를 눌렀을 때 띠가 생기며 줄이 밀리면, 같은 자리의 다음 누름이 줄 링크에 맞기 때문이다.
- */
+/** 목록이 있으면 빈 비교함도 같은 높이로 자리를 잡아, 띠가 생기며 줄이 밀려 잘못 눌리지 않게 한다. */
 export function FavoritesCompareBand({ reserve }: { reserve: boolean }) {
   const t = useTranslations('library.favorites.compare');
   const isHydrated = useCompareHydrated();

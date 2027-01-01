@@ -28,7 +28,7 @@ const UNDECIDED = {
   })),
 };
 
-/** 확정된 값의 예. 실제 업체가 아니다. */
+/** 확정된 값의 예이고 실제 업체가 아니다. */
 function decided(
   task: (typeof LEGAL_FACTS.processors)[number]['task'],
 ): typeof UNDECIDED.processors {

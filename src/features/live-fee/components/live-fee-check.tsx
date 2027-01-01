@@ -19,7 +19,7 @@ const UNAVAILABLE_KEYS = new Set<ErrorMessageKey>([
   'serverUnavailable',
 ]);
 
-/** 선택한 항목의 가격을 심평원 누리집과 맞춰 본다. 누를 때만 조회하고, 버튼 하나가 모든 상태에서 같은 자리에 남아 포커스를 잃지 않는다. */
+/** 누를 때만 조회하고, 버튼 하나가 모든 상태에서 같은 자리에 남아 포커스를 잃지 않게 한다. */
 export function LiveFeeCheck({
   ykiho,
   npayCode,

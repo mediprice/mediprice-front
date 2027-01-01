@@ -13,10 +13,7 @@ import {
 import { SearchField } from '@/features/search/search-field';
 import { useSearchSubmit } from '@/features/search/use-search-submit';
 
-/**
- * JS 없이도 동작하는 GET 폼이고, JS가 있으면 문서를 다시 읽지 않고 옮긴다. 모바일은 회색 입력 줄 아래에 대상·지역 한 줄, md부터 한 줄 검색 바다.
- * 검색어가 있으면 대상·지역을 바꾸는 즉시 다시 찾는다(바꾼 것처럼 보이는데 결과가 그대로인 일이 없게).
- */
+/** JS 없이도 동작하는 GET 폼이고, JS가 있으면 문서를 다시 읽지 않고 옮긴다. */
 export function SearchForm({
   type,
   keyword,
@@ -35,6 +32,7 @@ export function SearchForm({
       action="/search"
       onSubmit={onSubmit}
       onChange={(event) => {
+        /** 검색어가 있으면 대상·지역을 바꾸는 즉시 다시 찾아, 바꿨는데 결과가 그대로인 일이 없게 한다. */
         const field = event.target;
         if (
           !(

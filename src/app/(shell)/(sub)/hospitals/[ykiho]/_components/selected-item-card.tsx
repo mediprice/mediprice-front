@@ -50,15 +50,11 @@ import type {
 import { useStickyError } from './use-sticky-error';
 import { VariantName } from './variant-name';
 
-/** 접힌 카드에 보일 세부 항목 수. 아래 "공개 가격" 목록에 모두 있어 카드는 짧게 둔다. */
+/** 아래 "공개 가격" 목록에 모두 있어 접힌 카드에는 이만큼만 보인다. */
 const VISIBLE_VARIANTS = 3;
 
 type ItemRow = NonNullable<ItemPrices['rows']>[number];
 
-/**
- * 선택한 항목의 이 병원 가격과 지역 평균 대비 위치(문장·범위 막대).
- * 세부 항목은 낮은 가격부터 3개만 두고 나머지는 펼쳐서 본다.
- */
 export function SelectedItemCard({
   ykiho: ykihoProp,
   item,
@@ -72,13 +68,13 @@ export function SelectedItemCard({
   onClear,
   onBackToList,
 }: {
-  /** 병원 상세 밖(지도 탭)에서 쓸 때 병원. 없으면 주소의 병원이다. */
+  /** 병원 상세 밖(지도 탭)에서만 넘기고, 없으면 주소의 병원이다. */
   ykiho?: string;
   item: string;
   prices: ItemPrices;
   trend: PriceTrendState;
   summary: RegionSummaryState;
-  /** 평균을 낸 지역. 항목 가격 목록에서 왔으면 그 목록의 지역이다. */
+  /** 항목 가격 목록에서 왔으면 그 목록의 지역이다. */
   region: ServiceRegion;
   /** 지금 고른 세부 항목 행(prices.rows 중 하나). */
   activeRow: ItemRow | undefined;
@@ -86,7 +82,7 @@ export function SelectedItemCard({
   expectedRows: number;
   onVariantChange: (variant: VariantSelection) => void;
   onClear: () => void;
-  /** 아래 목록에서 골랐을 때만 있다. 고른 행으로 돌아간다. */
+  /** 아래 목록에서 골랐을 때만 있고 고른 행으로 돌아간다. */
   onBackToList?: () => void;
 }) {
   const t = useTranslations('hospitals.detail.selected');
@@ -306,10 +302,7 @@ const DIRECTION_STYLE = {
   incomparable: { icon: Info, tone: 'text-text-secondary' },
 } as const;
 
-/**
- * "서울·경기 평균보다 12% 낮아요" 한 문장과, 같은 지역 최저–평균–최고 막대 위의 이 병원 점.
- * 평균의 1/3~3배 밖이면 % 대신 단위·구성이 달라 비교하기 어렵다고 쓴다(목록 행의 꼬리표와 같은 규칙).
- */
+/** 평균의 1/3~3배 밖이면 % 대신 비교하기 어렵다고 쓴다(목록 행의 꼬리표와 같은 규칙). */
 function RegionComparison({
   item,
   price,
@@ -324,7 +317,7 @@ function RegionComparison({
   const t = useTranslations('hospitals.detail.selected');
   const region = useTranslations('common.region')(regionId);
   const failure = useStickyError(summary.error, summary.refetch);
-  /** 막대의 최저~최고와 병원 수는 항목 목록과 같은 "평균과 견줄 수 있는 가격" 범위로 그린다(1일당 1,000원 같은 극단값 제외). */
+  /** 막대의 최저~최고와 병원 수는 항목 목록처럼 평균과 견줄 수 있는 가격 범위로 그린다. */
   const band = comparableBand(summary.data?.avgPrice);
   const comparable = useQuery({
     ...npayQueries.summaryOf(
@@ -420,7 +413,7 @@ function RegionComparisonSkeleton() {
   );
 }
 
-/** 추이를 그릴 만큼 기록이 없을 때 차트 대신 보여 주는 한 줄. 두 달 이상이면 차트 카드가 따로 뜬다. */
+/** 두 달 이상이면 차트 카드가 따로 떠서, 기록이 모자랄 때만 한 줄을 보여 준다. */
 function TrendNote({ trend }: { trend: PriceTrendState }) {
   const t = useTranslations('hospitals.detail.trend');
   const format = useFormatter();

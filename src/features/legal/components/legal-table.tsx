@@ -2,10 +2,7 @@ import { type ReactNode, useId } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/**
- * 법적 문서의 표. 좁은 화면에서는 칸이 넘쳐 잘리지 않게 행마다 카드(dl)로 풀어 쓰고, 표가 들어갈 폭부터 표로 보인다.
- * 둘 중 하나만 화면에 나오므로(display) 낭독기도 한 번만 읽는다.
- */
+/** 좁은 화면은 행마다 카드(dl)로 풀어 쓰고, 둘 중 하나만 display되므로 낭독기도 한 번만 읽는다. */
 export function LegalTable({
   caption,
   columns,
@@ -15,7 +12,7 @@ export function LegalTable({
   caption: string;
   columns: string[];
   rows: ReactNode[][];
-  /** 글이 긴 표. 이 폭(md 672px, lg 896px)이 들어가는 화면부터 표로 보인다. 없으면 md부터 표다. */
+  /** 글이 긴 표는 이 폭(md 672px, lg 896px)이 들어가는 화면부터 표로 보이고, 없으면 md부터다. */
   minWidth?: 'md' | 'lg';
 }) {
   const captionId = useId();

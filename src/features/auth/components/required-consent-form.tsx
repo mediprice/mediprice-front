@@ -25,7 +25,7 @@ import { DocumentLink } from './document-link';
 
 type Notice = 'missing' | 'outdated' | 'reload' | null;
 
-/** 필수 동의(이용약관·개인정보 수집·이용·최소 나이). 저장하면 내 정보를 다시 받아 동의 화면을 벗어난다. 409면 문서 버전을 다시 확인한다. */
+/** 409면 문서 버전이 바뀐 것이라 동의 현황을 다시 받아 확인한다. */
 export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
   const t = useTranslations('auth.consent');
   const tErrors = useTranslations('errors');
@@ -40,7 +40,7 @@ export function RequiredConsentForm({ onDecline }: { onDecline: () => void }) {
   /** isPending은 다음 그리기에야 바뀌어서, 빠르게 두 번 제출하면 동의가 두 번 저장된다. */
   const isSending = useRef(false);
 
-  // 안내가 그려진 뒤에 포커스를 옮긴다(그리기 전에는 빈 칸이 숨어 있어 포커스가 가지 않는다).
+  /** 그리기 전에는 빈 칸이 숨어 있어 포커스가 가지 않으므로 안내가 그려진 뒤에 옮긴다. */
   useEffect(() => {
     if (notice) document.getElementById(`${id}-notice`)?.focus();
   }, [notice, id]);

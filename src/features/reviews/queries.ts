@@ -12,7 +12,7 @@ import { unwrap } from '@/lib/api/unwrap';
 
 import type { ReportForm, ReviewForm } from './schemas';
 
-/** 비운 선택 칸은 보내지 않는다. 수정(PATCH)에서는 보내지 않은 값이 그대로 남는다. */
+/** 수정(PATCH)은 보내지 않은 값을 그대로 두므로 비운 선택 칸은 보내지 않는다. */
 function toReviewBody(form: ReviewForm) {
   return {
     rating: form.rating,
@@ -53,7 +53,7 @@ function fetchMyReviews(page: number, size: number) {
   );
 }
 
-/** 후기 한 건을 읽는 API가 없어 내 후기 목록을 넘기며 찾는다. 없으면 null이다. */
+/** 후기 한 건을 읽는 API가 없어 내 후기 목록을 넘기며 찾는다. */
 async function findMyReview(
   matches: (review: Review) => boolean,
 ): Promise<Review | null> {
@@ -115,7 +115,7 @@ export function isReviewAlreadyExists(error: unknown) {
   return error instanceof ApiError && error.code === 'REVIEW_ALREADY_EXISTS';
 }
 
-/** 후기가 바뀌면 병원 목록·내 후기·평점 정렬이 모두 달라지므로 후기 캐시 전체를 다시 받는다. 뮤테이션이 다시 받기를 기다리지 않게 해서, 목록에서 카드가 사라지기 전에 화면의 성공 처리가 먼저 돈다. */
+/** 다시 받기를 기다리지 않아, 목록에서 카드가 사라지기 전에 화면의 성공 처리가 먼저 돈다. */
 function invalidateReviews(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: reviewKeys.all });
 }

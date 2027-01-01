@@ -9,7 +9,6 @@ import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 
-/** 셸 안 화면의 렌더 실패. 레이아웃(내비게이션)은 남기고 본문만 바꾼다. 에러 내용은 화면에 쓰지 않고 콘솔에만 남긴다. */
 export function RouteError({
   error,
   retry,

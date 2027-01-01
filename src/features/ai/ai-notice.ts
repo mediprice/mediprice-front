@@ -1,7 +1,7 @@
 import { LEGAL_FACTS } from '@/config/legal';
 import { safeStorage } from '@/lib/safe-storage';
 
-/** 안내 문구가 바뀌면 올린다. legal-facts.json의 AI 값은 noticeVersion이 따로 반영한다. */
+/** 안내 문구가 바뀌면 올리고, legal-facts.json의 AI 값은 noticeVersion이 따로 반영한다. */
 const NOTICE_TEXT_VERSION = '2026-11-19';
 
 /** ai는 첫 전송 전, voice는 첫 음성 입력 전에 확인받는다. */
@@ -12,7 +12,7 @@ const STORAGE_KEYS: Record<AiNoticeKind, string> = {
   voice: 'mediprice:ai-voice-notice',
 };
 
-/** 확인 기록에 남기는 값. 안내에 보이는 업체·국가·학습 이용이 바뀌면 달라져, 미정이거나 예전 값으로 확인한 사람에게 다시 묻는다. */
+/** 안내에 보이는 업체·국가·학습 이용이 바뀌면 값이 달라져, 예전 값으로 확인한 사람에게 다시 묻는다. */
 export function noticeVersion(
   facts: Pick<typeof LEGAL_FACTS, 'processors' | 'ai'> = LEGAL_FACTS,
 ) {
@@ -47,7 +47,9 @@ export function acknowledgeNotice(
   acknowledgedInMemory.add(kind);
   try {
     storage?.setItem(STORAGE_KEYS[kind], noticeVersion());
-  } catch {}
+  } catch {
+    /** 저장하지 못해도 메모리 기록으로 이 화면에서는 다시 묻지 않는다. */
+  }
 }
 
 /** 테스트에서 메모리 기록을 지운다. */
@@ -59,7 +61,7 @@ type Processor = (typeof LEGAL_FACTS.processors)[number];
 
 export type AiProvider = Pick<Processor, 'company' | 'countries'>;
 
-/** AI 찾기 입력을 받는 외부 업체(LLM 중계·모델). 같은 업체(아직 정하지 않은 업체 포함)는 한 번만 쓴다. 값이 null이면 화면이 "운영자 확정 필요"로 보인다. */
+/** 같은 업체(아직 정하지 않은 null 포함)는 한 번만 쓰고, null이면 화면이 "운영자 확정 필요"로 보인다. */
 export function aiProviders(processors = LEGAL_FACTS.processors): AiProvider[] {
   const providers: AiProvider[] = [];
   for (const processor of processors) {

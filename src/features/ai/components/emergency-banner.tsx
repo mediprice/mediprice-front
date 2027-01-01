@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 
-/** 응급 표현이 한 번이라도 나오면 대화 위에 고정한다. 흐름은 멈추지 않는다. */
+/** 응급 표현이 한 번이라도 나오면 대화 위에 고정하고, 흐름은 멈추지 않는다. */
 export function EmergencyBanner() {
   const t = useTranslations('ai.safety');
   return (

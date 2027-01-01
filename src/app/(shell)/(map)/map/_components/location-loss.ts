@@ -5,7 +5,7 @@ import type { CenterSource } from './base-caption';
 
 type Search = { center: LatLng; radius: RadiusOption };
 
-/** 내 위치로 찾던 중에 로그아웃하거나 위치 동의를 거두면 지역 중심으로 옮긴다. 상태를 다시 받는 중(null)이면 그대로 둔다. */
+/** 내 위치로 찾던 중에 로그아웃하거나 위치 동의를 거두면 지역 중심으로 옮긴다. */
 export function searchAfterLocationLoss(input: {
   access: LocationAccess | null;
   source: CenterSource;

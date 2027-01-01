@@ -10,10 +10,7 @@ import type { components } from '@/lib/api/schema';
 
 type Hospital = components['schemas']['HospitalDetailResponse'];
 
-/**
- * 주소와 길찾기(네이버 지도 앱 딥링크)·네이버 지도 열기. 위치 지도는 화면의 지도 영역이 보여 준다.
- * 마우스 기기에서는 길찾기도 같은 웹 지도를 열어 지도 보기 하나만 둔다.
- */
+/** 마우스 기기에서는 길찾기도 같은 웹 지도를 열어 지도 보기 하나만 둔다. */
 export function LocationSection({ hospital }: { hospital: Hospital }) {
   const t = useTranslations('hospitals.detail.location');
   const query = hospital.address?.trim() || hospital.name;

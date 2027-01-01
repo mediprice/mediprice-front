@@ -10,23 +10,18 @@ import { Button } from '@/components/ui/button';
 import { areaViewRadius } from '@/features/hospitals/area-view';
 import { LazyHospitalMap } from '@/features/map/components/lazy-hospital-map';
 import type { MapMarker } from '@/features/map/components/marker-icon';
-import type { LatLng } from '@/features/map/map-geo';
-import { distanceBetween } from '@/features/map/map-geo';
+import { distanceBetween, type LatLng } from '@/features/map/map-geo';
 import { mapQueries, type NearbyHospital } from '@/features/map/queries';
 import { useDistanceLabel } from '@/features/map/use-distance-label';
 import type { PriceBand } from '@/features/npay/average-verdict';
 
 import { DirectionsButton } from './directions-button';
 
-/** 같은 항목 가격이 있는 이웃을 찾는 반경과 수. 지도에 점으로만 올린다. */
+/** 같은 항목 가격이 있는 이웃을 찾는 반경(m)과 수다. */
 const NEIGHBOR_RADIUS = 1000;
 const NEIGHBOR_COUNT = 30;
 
-/**
- * 병원 상세의 지도. 이 병원은 이름 핀으로 늘 보이고, 항목을 골라 왔으면 같은 항목 가격(평균과 견줄 수 있는 범위)이 있는
- * 주변 병원을 점으로 함께 보여 준다. 점을 누르면 이름·가격을 먼저 보여 주고, 거기서 그 병원 상세로 같은 항목을 들고 옮긴다.
- * 지도는 위치를 보여 주는 보조 수단이고 모든 정보는 옆(모바일은 아래) 패널에 있다.
- */
+/** 항목을 골라 왔으면 같은 항목 가격이 있는 주변 병원을 점으로 함께 보여 준다. */
 export function HospitalAreaMap({
   ykiho,
   name,

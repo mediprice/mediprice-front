@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { RecentItemChips } from '@/features/recent-items/components/recent-item-chips';
 import { cn } from '@/lib/utils';
 
-/** 검색어 한 줄(회색 알약). 홈과 검색 화면이 같은 모양을 쓴다. 양식과 오류 문장은 쓰는 쪽이 둔다. */
+/** 홈과 검색 화면이 같은 모양을 쓰고, 양식과 오류 문장은 쓰는 쪽이 둔다. */
 export function SearchField({
   defaultValue,
   errorId,

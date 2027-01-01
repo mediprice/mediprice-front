@@ -40,7 +40,7 @@ function digest(value: string) {
   return createHash('sha256').update(value).digest();
 }
 
-/** 길이가 달라도 같은 시간에 비교하도록 해시끼리 비교한다. 쿠키가 없으면 늘 불일치다. */
+/** 길이가 달라도 같은 시간에 비교하도록 해시끼리 비교하며, 쿠키가 없으면 늘 불일치다. */
 export function matchesLoginState(request: NextRequest, received: string) {
   const expected = request.cookies.get(LOGIN_STATE_COOKIE)?.value;
   if (!expected) return false;

@@ -9,19 +9,19 @@ import { showToast } from '@/features/feedback/toast-store';
 
 import { shareLink, shareUrl } from './share-link';
 
-/** 지금 화면의 주소를 공유한다. 미리보기 제목은 화면 제목(document.title)을 쓴다. */
+/** 미리보기 제목은 화면 제목(document.title)을 쓴다. */
 export function ShareButton({
   dropParams,
   className,
 }: {
-  /** 받은 사람에게 의미 없는 파라미터. */
+  /** 받은 사람에게 의미 없어 공유 주소에서 뺄 파라미터다. */
   dropParams?: readonly string[];
   className?: string;
 }) {
   const t = useTranslations('common.share');
   const [isCopied, setIsCopied] = useState(false);
 
-  /** 공유 창이 떠 있는 동안의 누름은 무시한다. 겹쳐 부르면 브라우저가 거절해 복사까지 같이 일어난다. */
+  /** 겹쳐 부르면 브라우저가 거절해 복사까지 같이 일어나므로, 공유 창이 떠 있는 동안의 누름은 무시한다. */
   const isSharing = useRef(false);
 
   async function share() {

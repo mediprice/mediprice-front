@@ -15,7 +15,7 @@ import {
 import { FilterPanel } from './filter-panel';
 import { useApplyFilters } from './use-apply-filters';
 
-/** 데스크톱 왼쪽 필터 열. 열이 늘 보이므로 고르는 즉시 적용한다. */
+/** 열이 늘 보이므로 고르는 즉시 적용한다. */
 export function FilterColumn({
   code,
   filters,

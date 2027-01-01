@@ -17,7 +17,7 @@ const DOT_DELAYS = [
   '[animation-delay:400ms]',
 ];
 
-/** 보낸 시각부터 센 기다림 단계. 다음 단계가 될 때만 다시 그린다. */
+/** 보낸 시각부터 센 기다림 단계이고, 다음 단계가 될 때만 다시 그린다. */
 function useWaitStage(sentAt: number | null): WaitStage {
   const [now, setNow] = useState(() => Date.now());
   const elapsed = sentAt === null ? 0 : now - sentAt;
@@ -30,7 +30,6 @@ function useWaitStage(sentAt: number | null): WaitStage {
   return waitStage(elapsed);
 }
 
-/** 답을 기다리는 동안의 말풍선. 8초부터 걸리는 시간을 알리고 30초부터 그만둘 수 있다. 점은 상태를 알리는 움직임이라 동작 줄이기 설정에서도 남긴다. */
 export function TypingIndicator({
   sentAt,
   onCancel,

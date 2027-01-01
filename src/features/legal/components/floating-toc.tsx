@@ -18,7 +18,7 @@ export function FloatingToc({
   anchorId,
 }: {
   entries: TocEntry[];
-  /** 본문 위 목차의 id. 이것이 화면 위로 지나가면 버튼이 보인다. */
+  /** 이 id의 본문 위 목차가 화면 위로 지나가면 버튼이 보인다. */
   anchorId: string;
 }) {
   const t = useTranslations('legal.document');

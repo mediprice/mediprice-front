@@ -12,7 +12,6 @@ import {
 
 import { useApplyFilters } from './use-apply-filters';
 
-/** 데스크톱 정렬 드롭다운. */
 export function SortMenu({
   code,
   filters,

@@ -24,7 +24,7 @@ import {
 
 const subscribeNothing = () => () => {};
 
-/** 음성은 글로 바꾼 뒤 확인 단계(confirm)에서 멈춘다. 보내기는 사용자가 확인한 뒤 부르는 쪽이 한다. */
+/** 음성은 글로 바꾼 뒤 확인 단계(confirm)에서 멈추고, 보내기는 사용자가 확인한 뒤 부르는 쪽이 한다. */
 export function useVoiceInput() {
   const engine = useSyncExternalStore(
     subscribeNothing,

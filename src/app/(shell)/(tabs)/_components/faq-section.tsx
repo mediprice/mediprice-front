@@ -6,7 +6,7 @@ import { SectionHeader } from '@/components/ui/section-header';
 
 const QUESTIONS = ['coverage', 'actualCost', 'aiAdvice', 'login'] as const;
 
-/** JS 없이 동작하는 details/summary 아코디언. 첫 질문만 펼쳐 둔다. */
+/** JS 없이 동작하도록 details/summary로 만든다. */
 export function FaqSection() {
   const t = useTranslations('home.faq');
   return (

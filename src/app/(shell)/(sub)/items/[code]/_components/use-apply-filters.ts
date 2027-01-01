@@ -10,7 +10,7 @@ import { startNavigation } from '@/lib/navigation/start-navigation';
 
 export const RESULTS_HEADING_ID = 'item-prices-title';
 
-/** 필터는 URL에 둔다(공유 가능). 기록을 쌓지 않고 스크롤 위치를 유지한다. */
+/** 필터는 공유할 수 있게 URL에 두되, 기록을 쌓지 않고 스크롤 위치를 유지한다. */
 export function useApplyFilters(code: string) {
   const router = useRouter();
   return (filters: PriceFilters, options?: { focusResults?: boolean }) => {

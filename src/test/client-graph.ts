@@ -49,7 +49,7 @@ export function stringLiteralOf(node: ts.Node | undefined) {
   return null;
 }
 
-/** 타입만 가져오는 import는 번들에 들어가지 않으므로 뺀다. `import()`는 나중에 불러오는 것으로 표시한다. */
+/** 타입만 가져오는 import는 번들에 들어가지 않아 빼고, `import()`는 나중에 불러오는 것으로 표시한다. */
 export function sourceInfoOf(file: string): SourceInfo {
   const cached = sources.get(file);
   if (cached) return cached;
@@ -96,7 +96,7 @@ export function sourceInfoOf(file: string): SourceInfo {
   return info;
 }
 
-/** 경계 파일('use client')부터 그 아래 import 전체가 브라우저에서 실행된다. includeLazy가 false면 첫 로드만 본다. */
+/** 경계 파일('use client')부터 그 아래 import 전체가 브라우저에서 실행되며, includeLazy가 false면 첫 로드만 본다. */
 export function clientFilesOf(entry: string, { includeLazy = true } = {}) {
   const client = new Set<string>();
   const seen = new Set<string>();
@@ -114,7 +114,7 @@ export function clientFilesOf(entry: string, { includeLazy = true } = {}) {
   return client;
 }
 
-/** app 아래 라우트 파일(page·layout·error 등). BFF 라우트는 뺀다. */
+/** BFF 라우트는 화면이 아니라서 뺀다. */
 export function routeEntries(dir = APP): string[] {
   return readdirSync(dir)
     .flatMap((name) => {

@@ -22,10 +22,7 @@ import { CategoryRoot } from './category-root';
 import { ResultsError } from './results-error';
 import { SearchSuggestions } from './search-suggestions';
 
-/**
- * S-02 C 분류 모드. 백엔드 분류 목록으로 경로·하위 분류를 만들고 고른 분류의 항목을 보여 준다.
- * 분류 목록을 기다리는 동안에도 머리와 목록 자리를 같은 높이로 그려 화면이 밀리지 않게 한다.
- */
+/** 분류 목록을 기다리는 동안에도 머리와 목록 자리를 같은 높이로 그려 화면이 밀리지 않게 한다. */
 export function CategoryView({
   home,
   code,

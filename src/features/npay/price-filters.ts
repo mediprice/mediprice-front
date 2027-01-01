@@ -25,7 +25,7 @@ export type PriceFilters = {
   sggu?: string;
   institution?: string;
   sort: PriceSort;
-  /** 'all'이면 평균과 견주기 어려운 가격(시간·횟수 구성이 다른 세부 항목)까지 모두 보여 준다. 기본은 견줄 수 있는 가격만이다. */
+  /** 'all'이면 평균과 견주기 어려운 가격까지 보여 주고, 기본은 견줄 수 있는 가격만이다. */
   prices?: 'all';
 };
 
@@ -41,7 +41,7 @@ const searchSchema = z.object({
   prices: firstOf(z.catch(z.optional(z.literal('all')), undefined)),
 });
 
-/** 시군구는 서울·경기 하나를 골랐을 때만 쓴다. 시군구 코드 앞 두 자리가 시도 코드와 같다. */
+/** 시군구는 서울·경기 하나를 골랐을 때만 쓰며, 시군구 코드 앞 두 자리가 시도 코드와 같다. */
 export function sgguSidoOf(region: ServiceRegion) {
   return region === 'seoul' || region === 'gyeonggi'
     ? sidoCodesOf(region)[0]
@@ -53,7 +53,7 @@ function belongsTo(sggu: string, region: ServiceRegion) {
   return sido !== undefined && sggu.slice(0, 2) === sido.slice(0, 2);
 }
 
-/** URL 검색 파라미터를 검증해 필터로 바꾼다. 잘못된 값은 기본값으로 돌린다. */
+/** 잘못된 값은 오류 없이 기본값으로 돌린다. */
 export function parsePriceFilters(
   search: Record<string, string | string[] | undefined>,
 ): PriceFilters {
@@ -82,7 +82,7 @@ export function buildPriceFiltersQuery(filters: PriceFilters) {
   return search.toString();
 }
 
-/** 백엔드는 시도 하나만 받으므로 서울·경기는 조건 두 개가 된다. 빈 배열은 전국이다. band를 주면 그 가격 범위의 행만 받는다. */
+/** 백엔드는 시도 하나만 받으므로 서울·경기는 조건 두 개가 되고, 빈 배열은 전국이다. */
 export function toPriceConditions(
   filters: PriceFilters,
   band?: PriceBand | null,
@@ -100,7 +100,7 @@ export function toPriceConditions(
   return sidoCodes.map((sidoCode) => ({ sidoCode: [sidoCode], ...extra }));
 }
 
-/** 정렬을 뺀 조건(지역·시군구·종별) 수. 필터 버튼의 숫자에 쓴다. */
+/** 필터 버튼의 숫자라 정렬은 세지 않는다. */
 export function countActiveFilters(filters: PriceFilters) {
   return [
     filters.region !== DEFAULT_REGION,
@@ -109,7 +109,7 @@ export function countActiveFilters(filters: PriceFilters) {
   ].filter(Boolean).length;
 }
 
-/** 정렬은 남기고 조건만 비운다. 모든 가격 보기도 기본(견줄 수 있는 가격만)으로 돌린다. */
+/** 정렬은 남기고, 모든 가격 보기도 기본(견줄 수 있는 가격만)으로 돌린다. */
 export function clearConditions(filters: PriceFilters): PriceFilters {
   return { region: DEFAULT_REGION, sort: filters.sort };
 }

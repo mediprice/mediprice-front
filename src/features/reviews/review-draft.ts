@@ -23,14 +23,14 @@ export function reviewDraftKey(ykiho: string, reviewId?: number) {
   return reviewId != null ? `${PREFIX}${reviewId}` : `${PREFIX}new:${ykiho}`;
 }
 
-/** 이 탭에만 남는다(sessionStorage). 세션이 끝나 다시 로그인하고 돌아와도 쓰던 글을 잃지 않게 한다. */
+/** 세션이 끝나 다시 로그인하고 돌아와도 쓰던 글을 잃지 않게 이 탭(sessionStorage)에 둔다. */
 export function readReviewDraft(key: string): ReviewDraft | null {
   return readJson('session', key, draftSchema);
 }
 
 const EMPTY_DRAFT: ReviewDraft = { content: '', visitedOn: '', paidAmount: '' };
 
-/** 처음 연 내용(새 후기는 빈 글, 수정은 원래 후기)과 같으면 남기지 않는다. 열어만 보고 나가도 초안이 생기지 않게 한다. */
+/** 열어만 보고 나가도 초안이 생기지 않게, 처음 연 내용과 같으면 남기지 않는다. */
 export function writeReviewDraft(
   key: string,
   draft: ReviewDraft,

@@ -14,7 +14,6 @@ import { showToast } from '@/features/feedback/toast-store';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { cn } from '@/lib/utils';
 
-/** 위치정보 이용 동의 상태를 보여 주고, 동의했다면 여기서 철회할 수 있게 한다. */
 export function LocationConsentSection() {
   const t = useTranslations('mypage.account.location');
   const tErrors = useTranslations('errors');

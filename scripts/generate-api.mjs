@@ -1,4 +1,4 @@
-// 백엔드 OpenAPI 스펙(/api-docs)에서 타입을 생성한다. 실행: pnpm api:generate
+/** 백엔드 OpenAPI 스펙(/api-docs)에서 타입을 생성한다(pnpm api:generate). */
 import { writeFile } from 'node:fs/promises';
 
 import openapiTS, { astToString } from 'openapi-typescript';

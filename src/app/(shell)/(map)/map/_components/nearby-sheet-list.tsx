@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 type NearbyPage = { content: NearbyHospital[] };
 type NearbyQuery = UseInfiniteQueryResult<InfiniteData<NearbyPage>>;
 
-/** 목록 시트의 머리: 몇 곳인지, 반경, (항목이 있으면) 정렬. 시트를 숨겨도 이 줄은 보인다. */
+/** 시트를 숨겨도 이 줄은 보이므로 조회 실패도 여기서 알리고 다시 시도하게 한다. */
 export function NearbyHead({
   count,
   hasMore,
@@ -36,13 +36,12 @@ export function NearbyHead({
   onRetry,
   className,
 }: {
-  /** 어디 기준인지 한 줄(map.tab.base). */
+  /** 어디 기준인지 알리는 한 줄이다(map.tab.base). */
   baseCaption: string;
-  /** 조회 실패. 시트를 숨겨도 보이는 머리에서 알리고 다시 시도하게 한다. */
   isError: boolean;
   isRetrying: boolean;
   onRetry: () => void;
-  /** 정확한 중심에서 반경 안으로 거른 병원 수. 다음 페이지가 남았으면(hasMore) "N곳 이상"이다. */
+  /** 정확한 중심에서 반경 안으로 거른 병원 수이고, 다음 페이지가 남았으면(hasMore) "N곳 이상"이다. */
   count: number;
   hasMore: boolean;
   isLoading: boolean;
@@ -112,7 +111,6 @@ export function NearbyHead({
   );
 }
 
-/** 가까운 순 병원 줄. 누르면 지도에서 그 병원을 고른다. */
 export function NearbyRows({
   query,
   hospitals,
@@ -149,7 +147,7 @@ export function NearbyRows({
       </ul>
     );
   }
-  /** 첫 조회 실패는 머리(NearbyHead)가 알리고 다시 시도하게 한다. '더 보기'만 실패했으면 본 목록은 그대로 둔다. */
+  /** 첫 조회 실패는 머리(NearbyHead)가 알리고, '더 보기'만 실패했으면 본 목록은 그대로 둔다. */
   if (query.isError && !query.isFetchNextPageError) return null;
   if (hospitals.length === 0) {
     return (

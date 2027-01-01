@@ -11,7 +11,7 @@ import type {
   TurnState,
 } from './schemas';
 
-/** mediprice-ai의 MAX_USER_TURNS. 대화 안에서 남은 턴은 AI 상태의 user_turns로 센다. */
+/** mediprice-ai의 MAX_USER_TURNS와 같고, 남은 턴은 AI 상태의 user_turns로 센다. */
 export const SESSION_TURN_LIMIT = 6;
 
 type UserMessage = { id: string; role: 'user'; text: string };
@@ -22,23 +22,23 @@ export type AssistantMessage = {
   text: string;
   questions: TurnQuestion[];
   items: TurnItem[];
-  /** 사용자가 말한 장소. 결과 카드가 이 지역의 가격을 보여 준다. */
+  /** 사용자가 말한 장소이고, 결과 카드가 이 지역의 가격을 보여 준다. */
   area: TurnArea | null;
 };
 type ChatMessage = UserMessage | AssistantMessage;
 
-/** 오늘 남은 횟수는 로그인 여부마다 따로 센다. 비회원으로 한도를 다 쓴 뒤 로그인하면 그 값은 더 이상 맞지 않다. */
+/** 비회원으로 한도를 다 쓴 뒤 로그인하면 그 값이 맞지 않아, 남은 횟수는 로그인 여부마다 따로 센다. */
 export type DailyScope = 'anonymous' | 'member';
 
-/** stopped는 자해 표현으로 멈춘 대화, ended는 횟수를 다 쓴 대화다. 둘 다 더 보낼 수 없다. */
+/** stopped는 자해 표현으로 멈춘 대화, ended는 횟수를 다 쓴 대화이고 둘 다 더 보낼 수 없다. */
 type ConversationStatus = 'idle' | 'sending' | 'failed' | 'stopped' | 'ended';
 
 export type Conversation = {
   messages: ChatMessage[];
-  /** AI 서버가 준 상태. 다음 턴과 재시도에 그대로 보낸다. */
+  /** AI 서버가 준 상태를 다음 턴과 재시도에 그대로 보낸다. */
   serverState: TurnState | null;
   status: ConversationStatus;
-  /** 답을 기다리거나 실패한 입력. 재시도는 이 입력과 serverState를 다시 보낸다. */
+  /** 답을 기다리거나 실패한 입력이고, 재시도는 이 입력과 serverState를 다시 보낸다. */
   pendingInput: string | null;
   /** 늦게 온 응답이 새 대화에 섞이지 않게 요청마다 바꾼다. */
   requestId: string | null;
@@ -47,11 +47,10 @@ export type Conversation = {
   /** 마지막 응답이 알려 준 오늘 남은 횟수와, 그 값이 누구 기준인지. */
   remainingTurns: number | null;
   dailyScope: DailyScope | null;
-  /** 그 값을 센 한국 날짜(보낸 때 기준). 백엔드 한도는 한국 자정에 다시 찬다. */
+  /** 백엔드 한도는 한국 자정에 다시 차므로 그 값을 센 한국 날짜(보낸 때 기준)를 남긴다. */
   dailyDate: string | null;
-  /** "내 상황" 판의 위치·나이대·알레르기. 이 대화에만 쓴다. */
   context: SituationContext;
-  /** 마지막 답이 위치를 더 필요로 하는지. 판의 위치 줄을 강조한다. */
+  /** 마지막 답이 위치를 더 필요로 하면 판의 위치 줄을 강조한다. */
   needsLocation: boolean;
 };
 
@@ -123,7 +122,7 @@ function isCountedFor(
   return conversation.dailyScope === scope && conversation.dailyDate === today;
 }
 
-/** 지금 로그인 상태 기준의 오늘 남은 횟수. 모르거나 다른 상태·다른 날에 받은 값이면 null이다. */
+/** 모르거나 다른 로그인 상태·다른 날에 받은 값이면 null이다. */
 export function dailyRemaining(
   conversation: Conversation,
   scope: DailyScope,
@@ -142,7 +141,7 @@ export function shouldConfirmRestart(conversation: Conversation) {
   );
 }
 
-/** 오늘 한도를 다 썼는지(429를 받았거나 남은 횟수가 0). 로그인하거나 날짜가 바뀌면 다시 보낼 수 있다. */
+/** 429를 받았거나 남은 횟수가 0일 때이고, 로그인하거나 날짜가 바뀌면 다시 보낼 수 있다. */
 export function isOverDailyLimit(
   conversation: Conversation,
   scope: DailyScope,
@@ -284,7 +283,7 @@ export function resumeConversation(saved: Conversation): Conversation {
   return { ...saved, status: 'failed', failure: 'interrupted' };
 }
 
-/** 회원이 쓰던 대화를 로그아웃한 뒤(비회원으로) 열었는지. 그러면 대화와 내 상황(위치·건강 정보)을 모두 버린다. */
+/** 회원이 쓰던 대화를 로그아웃한 뒤 열었으면 대화와 내 상황(위치·건강 정보)을 모두 버린다. */
 export function shouldDiscardFor(
   conversation: Conversation,
   session: 'anonymous' | 'member',

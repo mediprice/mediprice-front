@@ -16,9 +16,9 @@ export type LoginReason =
 type LoginDialogState = {
   isOpen: boolean;
   reason: LoginReason;
-  /** 로그인 후 돌아올 경로. 없으면 연 순간의 현재 경로다. */
+  /** 없으면 연 순간의 현재 경로로 돌아온다. */
   returnTo: string | null;
-  /** 닫을 때 포커스를 돌려줄 요소. Trigger 없이 열기 때문에 Radix가 대신 해 주지 않는다. */
+  /** Trigger 없이 열어 Radix가 포커스를 돌려주지 않으므로, 닫을 때 돌려줄 요소를 기억한다. */
   opener: HTMLElement | null;
 };
 
@@ -29,7 +29,7 @@ const useLoginDialogStore = create<LoginDialogState>(() => ({
   opener: null,
 }));
 
-/** 어디서든(이벤트 핸들러, 뮤테이션 onError) 로그인 다이얼로그를 연다. 다이얼로그는 셸 레이아웃의 AuthDialogs가 하나만 렌더한다. */
+/** 다이얼로그는 셸 레이아웃의 AuthDialogs가 하나만 렌더하므로 어디서든 스토어로 연다. */
 export function openLoginDialog({
   reason = 'general',
   returnTo = null,

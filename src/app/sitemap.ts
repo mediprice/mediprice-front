@@ -19,7 +19,7 @@ const STATIC_ROUTES = [
   '/policy/reviews',
 ];
 
-/** 사이트맵 한 파일의 한도는 50,000개다. 항목과 병원을 합쳐 그보다 작게 둔다. 넘으면 generateSitemaps로 나눈다. */
+/** 사이트맵 한 파일의 한도가 50,000개라 항목과 병원을 합쳐 그보다 작게 둔다. */
 const MAX_ITEMS = 5_000;
 const MAX_HOSPITALS = 40_000;
 
@@ -31,7 +31,6 @@ function rethrowUnlessBuilding(error: unknown) {
   if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
 }
 
-/** 빌드 중에 백엔드가 답하지 않으면 인기 항목만 넣는다. */
 async function itemCodes() {
   const popular = POPULAR_ITEMS.map(({ code }) => code);
   try {
@@ -43,7 +42,7 @@ async function itemCodes() {
   }
 }
 
-/** 가격이 있는 병원만 넣는다. 빌드 중 장애면 병원 없이 만든다. */
+/** 가격이 있는 병원만 넣는다. */
 async function hospitalEntries(): Promise<HospitalSitemapEntry[]> {
   try {
     return await listHospitalEntries(MAX_HOSPITALS);
@@ -64,11 +63,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: 'weekly' as const,
     priority: path === '/' ? 1 : 0.5,
   }));
-  /** 항목 화면이 형식부터 404로 보내는 코드는 넣지 않는다. */
   const [allCodes, hospitals] = await Promise.all([
     itemCodes(),
     hospitalEntries(),
   ]);
+  /** 항목 화면이 형식부터 404로 보내는 코드는 넣지 않는다. */
   const codes = allCodes.filter((code) => parseItemParam(code));
   const itemEntries = codes.map((code) => ({
     url: `${env.NEXT_PUBLIC_SITE_URL}/items/${encodeURIComponent(code)}`,

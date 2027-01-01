@@ -28,7 +28,7 @@ const signInSchema = z.object({
   loginState: loginStateSchema,
 });
 
-/** 로그인 직후 콜백 페이지가 넘긴 일회용 코드를 토큰으로 바꿔 httpOnly 쿠키로 저장한다. 로그인 요청 확인 값 쿠키는 결과와 관계없이 지운다. */
+/** 로그인 요청 확인 값 쿠키는 결과와 관계없이 지운다. */
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return forbidden();
 
@@ -67,10 +67,7 @@ async function signIn(request: NextRequest) {
   return response;
 }
 
-/**
- * 재발급은 브라우저가 POST /bff/session/refresh 한 곳으로만 하게 해, API 401의 재발급과 겹쳐 같은 Refresh를 두 번 쓰지 않게 한다.
- * Access가 있으면 내 정보까지 읽어 함께 돌려준다. 읽지 못하면 user 없이 답하고 브라우저가 따로 읽는다.
- */
+/** 재발급은 POST /bff/session/refresh 한 곳에서만 해, 같은 Refresh를 두 번 쓰지 않게 한다. */
 export async function GET(request: NextRequest) {
   const { accessToken, refreshToken } = readTokens(request);
   if (accessToken) {

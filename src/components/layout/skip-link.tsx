@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl';
 
-/** 키보드 사용자가 내비게이션을 건너뛰고 본문(id="main")으로 바로 가게 한다. */
 export function SkipLink() {
   const t = useTranslations('nav');
   return (

@@ -28,10 +28,7 @@ import { CommonItemRows } from './common-item-rows';
 import { LABEL_CELL, PriceRow } from './price-row';
 import { StickyNames } from './sticky-names';
 
-/**
- * "표를 옆으로 밀어" 안내를 보이는 폭. 표의 최소 폭(6rem + 병원 수 × 7.5rem)보다 상자가 좁을 때만 넘친다.
- * 그린 뒤 폭을 재면 불러오는 동안의 값으로 안내가 잘못 남을 수 있어, 같은 조건을 컨테이너 쿼리로 적는다(lg부터는 최소 폭이 없어 뜨지 않는다).
- */
+/** 표의 최소 폭(TABLE_CLASS의 6rem + 병원 수 × 7.5rem)보다 상자가 좁을 때만 "옆으로 밀어" 안내를 보인다. */
 const SCROLL_HINT_BELOW: Record<number, string> = {
   1: '@max-[13.5rem]:block',
   2: '@max-[21rem]:block',
@@ -41,11 +38,7 @@ const SCROLL_HINT_BELOW: Record<number, string> = {
 const TABLE_CLASS =
   'w-full min-w-[calc(6rem+var(--cols)*7.5rem)] table-fixed border-collapse text-left lg:min-w-0';
 
-/**
- * 병원 비교표. 데스크톱은 190px 이름 열 + 같은 폭의 병원 열 3개(빈 칸은 "병원 추가"),
- * 모바일은 이름 열을 붙여 둔 채 화면 끝까지 넓혀 옆으로 밀어 보는 표다(2곳이면 390px 화면에 맞고, 3곳이면 셋째 열이 걸쳐 보인다). 행끼리 비교하는 것이 목적이라 카드로 쪼개지 않는다.
- * 이름 행이 화면 위로 지나가면 StickyNames가 병원 이름을 상단 바 아래에 붙여 둔다.
- */
+/** 행끼리 비교하는 것이 목적이라 모바일에서도 카드로 쪼개지 않고 옆으로 밀어 보는 표로 둔다. */
 export function CompareTable<T extends string>({
   hospitals,
   slots,
@@ -68,20 +61,19 @@ export function CompareTable<T extends string>({
   addHref: Route<T>;
   item: string | null;
   itemRow: ComparisonItem | null;
-  /** 선택 항목 줄의 "최저" 병원. 머리 결론과 같은 기준(같은 세부 항목 또는 가장 낮은 공개 가격)이다. */
+  /** 선택 항목 줄의 "최저" 병원이며 머리 결론과 같은 기준이다. */
   itemLowest?: ReadonlySet<string>;
-  /** 머리 결론의 기준. 정해지면 선택 항목 줄이 결론과 같은 가격을 보인다. */
+  /** 정해지면 선택 항목 줄이 머리 결론과 같은 가격을 보인다. */
   itemBasis?: ComparisonBasis | null;
   itemName: string | null;
-  /** 병원 순서대로의 적용일. undefined는 불러오는 중이다. */
+  /** 병원 순서대로이고 undefined는 불러오는 중이다. */
   dates: readonly (string | null | undefined)[];
-  /** 함께 공개한 다른 항목 중 지금 보여 줄 것. null이면 아직 없다. */
   commonItems: readonly ComparisonItem[] | null;
   commonTotal: number;
   onRemove: (ykiho: string) => void;
   regionRef: RefObject<HTMLDivElement | null>;
   regionId: string;
-  /** 표 위 SectionHeader의 제목. 스크롤 영역의 이름이 된다. */
+  /** 표 위 SectionHeader 제목의 id로, 스크롤 영역의 이름이 된다. */
   headingId: string;
 }) {
   const t = useTranslations('comparison.table');

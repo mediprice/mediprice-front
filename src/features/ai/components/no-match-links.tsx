@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 
-/** 맞는 항목이 없을 때 직접 찾을 수 있는 길. 카테고리를 앞세우고 검색은 ghost로 둔다. */
+/** 맞는 항목이 없을 때 직접 찾는 길이고, 카테고리를 앞세우고 검색은 ghost로 둔다. */
 export function NoMatchLinks() {
   const t = useTranslations('ai.noMatch');
   return (

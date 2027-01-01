@@ -31,11 +31,10 @@ const HOME_CODES = HOME_CATEGORIES.flatMap(({ categoryCodes }) => [
   ...categoryCodes,
 ]);
 
-/** 분류는 상자 없이 구분선 목록으로 둔다(시안 C). 자주 찾는 분야는 홈 분야 목록과 같은 줄이다. */
+/** 분류는 상자 없이 구분선 목록으로 둔다(시안 C). */
 const ROW =
   '-mx-2 flex min-h-14 items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface active:bg-surface';
 
-/** 전체 분류(category=all). 홈 분야 다섯 개를 먼저, 나머지 공식 대분류는 가나다순으로 보여 준다. */
 export function CategoryRoot({
   categories,
   region,

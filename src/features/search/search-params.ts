@@ -41,7 +41,6 @@ export type SearchState =
     }
   | { mode: 'prompt'; type: 'item' | 'hospital'; region: ServiceRegion };
 
-/** 검색어가 있으면 검색, 없고 분류(category·code)가 있으면 분류 탐색, 둘 다 없으면 입력 안내다. 잘못된 값은 기본값으로 바꾼다. */
 export function parseSearchParams(
   raw: Record<string, string | string[] | undefined>,
 ): SearchState {

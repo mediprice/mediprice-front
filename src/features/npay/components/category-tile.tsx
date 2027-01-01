@@ -24,7 +24,7 @@ const ICONS: Record<CategoryTileKind, ReactNode> = {
   nearby: <MapPin />,
 };
 
-/** 분야마다 다른 색. 색만으로 구분하지 않도록 늘 이름과 함께 쓴다. */
+/** 색만으로 구분하지 않도록 늘 이름과 함께 쓴다. */
 const COLORS: Record<CategoryTileKind, string> = {
   physio: 'bg-cat-orange-tint text-cat-orange',
   dental: 'bg-cat-blue-tint text-cat-blue',
@@ -35,7 +35,7 @@ const COLORS: Record<CategoryTileKind, string> = {
   nearby: 'bg-cat-green-tint text-cat-green',
 };
 
-/** 분야 아이콘 타일(시안 C). 홈 분야 목록·인기 항목·전체 분류가 같은 모양을 쓴다. */
+/** 홈 분야 목록·인기 항목·전체 분류가 같은 모양을 쓴다. */
 export function CategoryTile({
   kind,
   size = 'md',

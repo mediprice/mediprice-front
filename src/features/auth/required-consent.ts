@@ -8,11 +8,11 @@ type UserResponse = components['schemas']['UserResponse'];
 
 export const CONSENT_PATH = '/consent' as const;
 
-/** 가입할 때 받는 필수 동의. 순서대로 화면에 보인다. */
+/** 이 순서대로 화면에 보인다. */
 export const REQUIRED_CONSENTS = ['TERMS', 'PRIVACY', 'AGE_14'] as const;
 export type RequiredConsent = (typeof REQUIRED_CONSENTS)[number];
 
-/** 운영자가 최소 나이를 정하지 않았으면(legal-facts.json의 null) 법정 기준인 14세로 묻는다. `pnpm launch:check`가 null을 막는다. */
+/** 운영자가 최소 나이를 정하지 않았으면(legal-facts.json의 null) 법정 기준인 14세로 묻는다. */
 export const MINIMUM_AGE = LEGAL_FACTS.minimumAge ?? 14;
 
 /** 동의 화면이 떠 있어도 새 탭으로 열어 읽을 수 있어야 하는 문서. */
@@ -23,14 +23,12 @@ const READABLE_PATHS = [
   '/policy/reviews',
 ];
 
-/** /api/users/me의 requiredConsentsMissing. 로그인하지 않았으면 false다. */
 export function needsRequiredConsent(
   user: Pick<UserResponse, 'requiredConsentsMissing'> | null | undefined,
 ) {
   return user?.requiredConsentsMissing === true;
 }
 
-/** 동의 화면 주소. 돌아갈 경로는 동의를 마친 뒤 이동할 곳이다. */
 export function consentHref(
   returnTo: string | null,
 ): typeof CONSENT_PATH | `${typeof CONSENT_PATH}?returnTo=${string}` {
@@ -40,7 +38,7 @@ export function consentHref(
     : `${CONSENT_PATH}?returnTo=${encodeURIComponent(safe)}`;
 }
 
-/** 같은 출처의 안전한 경로만 받는다. 동의 화면 자신이면 반복되므로 홈이다. */
+/** 동의 화면 자신으로 돌아가면 반복되므로 홈으로 바꾼다. */
 export function consentReturnPath(value: unknown) {
   const safe = sanitizeReturnPath(value);
   if (!safe) return '/';
@@ -80,7 +78,7 @@ export function hasNewerDocuments(status: ConsentStatus) {
   );
 }
 
-/** 이전 버전에만 동의해 다시 묻는 경우(약관 변경). 처음 가입이면 false다. */
+/** 약관이 바뀌어 다시 묻는 경우에만 true이고, 처음 가입이면 false다. */
 export function isReconsent(status: ConsentStatus | undefined) {
   return (
     status?.consents.some(

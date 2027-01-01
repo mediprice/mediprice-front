@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 
-/** 제목·새 대화와, 모바일에서만 오늘 남은 횟수(모르면 하루 한도). 데스크톱은 오른쪽 열 카드 한 곳에서만 보여 준다. */
+/** 오늘 남은 횟수(모르면 하루 한도)는 모바일에서만 보이고, 데스크톱은 오른쪽 열 카드 한 곳에서만 보여 준다. */
 export function ChatHeader({
   titleId,
   dailyLimit,
@@ -13,7 +13,7 @@ export function ChatHeader({
   titleId: string;
   /** 로그인 상태를 확인하는 동안은 null이라 횟수를 숨긴다. */
   dailyLimit: number | null;
-  /** 마지막 응답이 알려 준 오늘 남은 횟수. 있으면 한도 대신 보여 준다. */
+  /** 마지막 응답이 알려 준 오늘 남은 횟수이고, 있으면 한도 대신 보여 준다. */
   dailyRemaining: number | null;
   /** 대화가 있을 때만 넘긴다. */
   onRestart?: () => void;

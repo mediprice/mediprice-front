@@ -23,8 +23,8 @@ import {
   isOverDailyLimit,
   SESSION_TURN_LIMIT,
   shouldConfirmRestart,
+  shouldDiscardFor,
 } from '@/features/ai/conversation';
-import { shouldDiscardFor } from '@/features/ai/conversation';
 import {
   conversationStore,
   restoreConversation,
@@ -69,7 +69,7 @@ function resetMobileScroll() {
   });
 }
 
-/** S-04 AI 대화와 S-05 후보 결과. 대화는 sessionStorage에 남아 새로 고쳐도 이어진다. */
+/** S-04 AI 대화와 S-05 후보 결과이고, 대화는 sessionStorage에 남아 새로 고쳐도 이어진다. */
 export function AiChat() {
   const t = useTranslations('ai');
   const conversation = useConversation((state) => state);
@@ -81,7 +81,7 @@ export function AiChat() {
   );
   const locationAccess = useStableLocationAccess();
   const isLocationAllowed = locationAccess === 'ready';
-  /** 기기 위치를 실은 턴은 보낼 때마다 위치 이용 사실을 기록한다(지도와 같은 규칙). 위치를 지금 쓸 수 없으면 빼고 보낸다. */
+  /** 기기 위치를 실은 턴은 지도와 같은 규칙으로 보낼 때마다 위치 이용 사실을 기록한다. */
   const send = (text: string, sendScope: DailyScope) => {
     const isSent = sendTurn(text, sendScope);
     if (isSent && isLocationAllowed && conversation.context.location) {
@@ -161,7 +161,7 @@ export function AiChat() {
     void restoreConversation();
   }, []);
 
-  /** 홈 상자에서 넘긴 질문은 대화를 불러오고 로그인 여부를 안 뒤 한 번만 쓴다. 이어지는 대화가 있으면 섞지 않고 입력창에만 채운다. */
+  /** 넘겨받은 질문은 한 번만 쓰고, 이어지는 대화가 있으면 섞지 않고 입력창에만 채운다. */
   useEffect(() => {
     if (!isRestored || sessionStatus === 'pending' || hasTakenQueue.current) {
       return;
@@ -173,11 +173,11 @@ export function AiChat() {
       handlePick(queued.text);
       return;
     }
-    // 입력창 채우기는 그리기가 끝난 뒤로 미룬다(효과 안에서 바로 상태를 바꾸지 않는다).
+    /** 효과 안에서 바로 상태를 바꾸지 않게 입력창 채우기는 그리기가 끝난 뒤로 미룬다. */
     void Promise.resolve().then(() => setDraft(queued.text));
   });
 
-  /** 새 답의 첫 줄이 보이게 맞추고, 결과 카드가 뒤늦게 채워져 높이가 바뀌는 동안(1.5초)은 같은 기준으로 다시 맞춘다. */
+  /** 새 답의 첫 줄이 보이게 맞추고, 결과 카드가 늦게 채워져 높이가 바뀌는 1.5초 동안은 다시 맞춘다. */
   useLayoutEffect(() => {
     const log = logRef.current;
     const content = log?.firstElementChild;
@@ -246,7 +246,7 @@ export function AiChat() {
     requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
-  /** 받은 답이 지워지므로 먼저 묻는다. 지울 것이 없으면 바로 새로 시작한다. */
+  /** 받은 답이 지워지므로 지울 것이 있으면 먼저 묻는다. */
   function requestRestart() {
     if (shouldConfirmRestart(conversation)) setIsConfirmingRestart(true);
     else handleRestart();
@@ -257,12 +257,12 @@ export function AiChat() {
     logRef.current?.focus({ preventScroll: true });
   }
 
-  /** 입력을 마치면 탭바가 돌아오고 대화 영역이 다시 화면 높이에 맞으므로, 입력창을 보이려고 내려간 창 스크롤을 되돌린다. */
+  /** 입력을 마치면 탭바가 돌아와 대화 영역이 다시 화면 높이에 맞으므로, 내려간 창 스크롤을 되돌린다. */
   function handleBlur(event: FocusEvent<HTMLElement>) {
     if (event.target.tagName === 'TEXTAREA') resetMobileScroll();
   }
 
-  /** 입력 중(모바일 탭바 숨김)에 버튼을 누르면 blur로 탭바가 돌아와 화면이 밀리고 클릭이 빗나가므로, 누르는 순간에는 포커스를 옮기지 않는다. */
+  /** 입력 중에 버튼을 누르면 blur로 탭바가 돌아와 클릭이 빗나가므로, 누르는 순간에는 포커스를 옮기지 않는다. */
   function keepTypingFocus(event: MouseEvent<HTMLElement>) {
     if (document.activeElement?.tagName !== 'TEXTAREA') return;
     if (!(event.target instanceof Element)) return;
@@ -271,6 +271,11 @@ export function AiChat() {
 
   function focusComposer() {
     textareaRef.current?.focus();
+  }
+
+  function closeVoice() {
+    voice.cancel();
+    requestAnimationFrame(focusComposer);
   }
 
   return (
@@ -282,13 +287,13 @@ export function AiChat() {
           onBlur={handleBlur}
           className={cn(
             'group/chat flex min-w-0 flex-1 flex-col bg-bg md:mx-auto md:max-w-2xl lg:mx-0 lg:max-w-none lg:border lg:border-border',
-            /** 모바일은 상단 바와 하단 탭바 사이를 채운다. 입력 중에는 탭바가 숨으므로(globals.css) 그 높이까지 쓴다. 키보드가 열리면 dvh가 줄어든다. */
+            /** 모바일은 상단 바와 탭바 사이를 채우고, 입력 중에는 탭바가 숨으므로(globals.css) 그 높이까지 쓴다. */
             'h-[calc(100dvh-var(--spacing-top-bar)-var(--spacing-tab-bar)-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]',
             'max-lg:has-[textarea:focus]:h-[calc(100dvh-var(--spacing-top-bar)-env(safe-area-inset-top,0px))]',
             'lg:h-[calc(100dvh-var(--spacing-top-nav)-5rem)] lg:max-h-240 lg:min-h-150 lg:overflow-hidden lg:rounded-xl',
           )}
         >
-          {/** 글자가 커서 폭이 18rem보다 좁으면 안내 띠의 둘째 문장을 접고, 입력하는 동안은 제목과 띠를 숨겨 대화가 보이게 한다. */}
+          {/* 글자가 커서 폭이 18rem보다 좁으면 안내 띠의 둘째 문장을 접고, 입력하는 동안은 제목과 띠를 숨긴다. */}
           <div className="@max-[18rem]/chat:group-has-[textarea:focus]/chat:hidden">
             <ChatHeader
               titleId="ai-chat-title"
@@ -317,7 +322,7 @@ export function AiChat() {
             role="log"
             aria-label={t('log.label')}
             tabIndex={-1}
-            /** 입력창 위에서 내용이 뚝 잘려 보이지 않게 아래 24px를 흐린다. 끝까지 내리면 아래 여백(28px)만 흐려진다. */
+            /** 입력창 위에서 내용이 잘려 보이지 않게 아래 24px를 흐리고, 끝까지 내리면 아래 여백(28px)만 흐려진다. */
             className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%-24px),transparent)] outline-none"
           >
             <div className="flex min-h-full flex-col justify-end gap-4 pt-4 px-page pb-7 lg:px-8 lg:pt-5">
@@ -390,17 +395,11 @@ export function AiChat() {
               state={voice.state}
               elapsed={voice.elapsed}
               onFinish={voice.finish}
-              onCancel={() => {
-                voice.cancel();
-                requestAnimationFrame(focusComposer);
-              }}
+              onCancel={closeVoice}
               onRetry={voice.retry}
               onRerecord={voice.start}
               onSend={handleVoiceSend}
-              onTypeInstead={() => {
-                voice.cancel();
-                requestAnimationFrame(focusComposer);
-              }}
+              onTypeInstead={closeVoice}
             />
           ) : (
             <Composer

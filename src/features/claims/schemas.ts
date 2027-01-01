@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { ApiError } from '@/lib/api/errors';
 
-/** 화면에 보이는 순서. 값은 백엔드 ClaimantRole·ClaimReason과 같다. */
+/** 화면에 보이는 순서이고, 값은 백엔드 ClaimantRole·ClaimReason과 같다. */
 export const CLAIMANT_ROLES = ['SELF', 'HOSPITAL', 'AGENT'] as const;
 export const CLAIM_REASONS = [
   'DEFAMATION',
@@ -82,7 +82,7 @@ const CLAIM_FORM_ERROR_KEYS = [
 export type ClaimFormErrorKey =
   (typeof CLAIM_FORM_ERROR_KEYS)[number] | 'invalid';
 
-/** zod 메시지(키)를 claims.errors의 키로 바꾼다. 서버 fieldErrors처럼 모르는 값은 invalid다. */
+/** 서버 fieldErrors로 건 값처럼 모르는 메시지는 invalid로 읽는다. */
 export function claimFormErrorKey(
   message: string | undefined,
 ): ClaimFormErrorKey {
@@ -91,7 +91,7 @@ export function claimFormErrorKey(
 
 type ClaimFormField = (typeof CLAIM_FORM_FIELDS)[number];
 
-/** INVALID_INPUT의 fieldErrors 중 신고 양식에 있는 칸만 고른다. 백엔드 reason 문구는 쓰지 않는다. */
+/** 백엔드 reason 문구는 쓰지 않고, 신고 양식에 있는 칸 이름만 고른다. */
 export function claimInvalidFields(error: unknown): ClaimFormField[] {
   if (!(error instanceof ApiError) || error.code !== 'INVALID_INPUT') return [];
   const fields = error.fieldErrors

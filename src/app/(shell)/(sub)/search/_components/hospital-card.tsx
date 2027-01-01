@@ -10,10 +10,7 @@ import { KeepNamePrefix } from './keep-phrase';
 
 type HospitalSummary = components['schemas']['HospitalSummaryResponse'];
 
-/**
- * 병원 결과 줄. 줄 전체는 이름 링크가 덮고(after 영역), 관심 버튼만 그 위에 올린다.
- * 진료과 정보는 목록 API에 없어 종별과 시군구를 이름 아래에 보여 준다.
- */
+/** 진료과 정보는 목록 API에 없어 종별과 시군구를 이름 아래에 보여 준다. */
 export function HospitalCard({ hospital }: { hospital: HospitalSummary }) {
   const location = formatLocation(hospital.sidoName, hospital.sgguName);
   const meta = [hospital.className, location].filter(Boolean).join(' · ');
@@ -38,6 +35,7 @@ export function HospitalCard({ hospital }: { hospital: HospitalSummary }) {
           <p className="text-caption text-text-tertiary">{hospital.address}</p>
         )}
       </HospitalIdentity>
+      {/* 줄 전체를 덮는 이름 링크(after) 위로 관심 버튼만 올린다. */}
       <FavoriteButton
         ykiho={hospital.ykiho}
         hospital={{

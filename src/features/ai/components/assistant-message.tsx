@@ -7,7 +7,7 @@ import { QuestionOptions } from './question-options';
 import { ResultMessage } from './result-message';
 import type { DailyUsage } from './send-cost-hint';
 
-/** 답 종류에 따라 말풍선 아래에 선택지·결과·안내를 붙인다. 선택지와 이어 하기 동작은 마지막 답에만 둔다. */
+/** 답 종류에 따라 말풍선 아래에 선택지·결과·안내를 붙이고, 선택지와 이어 하기는 마지막 답에만 둔다. */
 export function AssistantMessage({
   message,
   isActive,

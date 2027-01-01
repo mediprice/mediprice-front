@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** "30,000~250,000원". 둘 다 없으면 "가격 정보 없음", 같으면 한 값만 쓴다. 금액 사이에서만 줄바꿈된다. */
+/** 한쪽만 있거나 둘이 같으면 한 값만 쓰고, 범위는 금액 사이에서만 줄바꿈된다. */
 export function PriceRange({
   min,
   max,

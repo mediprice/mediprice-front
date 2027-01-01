@@ -15,7 +15,7 @@ export type TrendSummary =
       latest: TrendPoint;
       min: number;
       max: number;
-      /** 마지막으로 가격이 바뀐 달과 그 전 가격. 기간 안에 바뀐 적이 없으면 null이다. */
+      /** 기간 안에 바뀐 적이 없으면 null이다. */
       lastChange: { since: TrendPoint; previous: number } | null;
     };
 
@@ -29,7 +29,6 @@ function toTrendPoint(point: Point): TrendPoint | null {
   return { month: point.month, date, price: point.price };
 }
 
-/** 월별 가격을 오래된 순으로 정리해 최근 limit개월만 남기고, 두 달 미만이면 데이터 부족으로 본다. */
 export function summarizePriceTrend(
   points: readonly Point[],
   limit = 6,
@@ -66,7 +65,6 @@ export function summarizePriceTrend(
   };
 }
 
-/** 세부 항목 이름이 같은 시리즈를 고르고, 이름 없이 시리즈가 하나뿐이면 그것을 쓴다. */
 export function pickSeries(
   series: readonly Series[],
   hospitalItemName: string | null | undefined,

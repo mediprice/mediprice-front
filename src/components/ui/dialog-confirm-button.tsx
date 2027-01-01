@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 
 import { Button } from './button';
 
-/** 결과를 알린 다이얼로그를 닫는 폭 전체 "확인" 버튼. */
 export function DialogConfirmButton({
   className,
   ...props

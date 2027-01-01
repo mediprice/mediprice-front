@@ -20,7 +20,7 @@ import { AssistantBubble } from './assistant-bubble';
 import { NoMatchLinks } from './no-match-links';
 import { ResultList } from './result-list';
 
-/** AI가 고른 코드 중 공개 데이터에 없는 것(404)은 빼고, 하나도 남지 않으면 "찾지 못함"으로 보여 준다. 장소를 말하지 않았으면 가격을 볼 지역을 여기서 바꾼다(AI 횟수를 쓰지 않는다). */
+/** AI가 고른 코드 중 공개 데이터에 없는 것(404)은 빼고, 하나도 남지 않으면 "찾지 못함"으로 보여 준다. */
 export function ResultMessage({
   message,
   isActive,
@@ -33,6 +33,7 @@ export function ResultMessage({
   onRestart: () => void;
 }) {
   const t = useTranslations('ai');
+  /** 장소를 말하지 않았으면 가격을 볼 지역을 여기서 바꾸므로 AI 횟수를 쓰지 않는다. */
   const [region, setRegion] = useState<ServiceRegion>(DEFAULT_REGION);
   const details = useQueries({
     queries: message.items.map((item) => npayQueries.detail(item.code)),

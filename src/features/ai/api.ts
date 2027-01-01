@@ -16,7 +16,7 @@ type AiApiOptions = {
 
 type RequestOptions = { signal?: AbortSignal };
 
-/** 턴에 함께 보낼 "내 상황". 백엔드 AiTurnContext와 같은 모양이다. */
+/** 백엔드 AiTurnContext와 같은 모양이다. */
 type TurnContext = {
   location?: { lat: number; lng: number; label: string };
   profile?: string;

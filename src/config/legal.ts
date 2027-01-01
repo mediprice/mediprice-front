@@ -2,17 +2,18 @@ import { z } from 'zod/mini';
 
 import facts from './legal-facts.json';
 
-/** 동의 기록에 남기는 문서 버전. 백엔드가 같은 키를 쓰므로(app.consent.versions) 문서를 고치면 양쪽을 함께 올린다. AGE_14는 "만 N세 이상" 확인 문구의 버전이다. */
+/** 동의 기록에 남기는 버전으로, 백엔드가 같은 키를 쓰므로(app.consent.versions) 문서를 고치면 양쪽을 함께 올린다. */
 export const LEGAL_DOCUMENT_VERSIONS = {
   TERMS: '2026-11-19',
   PRIVACY: '2026-11-23',
   LOCATION: '2026-11-23',
+  /** "만 N세 이상" 확인 문구의 버전이다. */
   AGE_14: '2026-11-19',
   REVIEW_POLICY: '2026-11-19',
   MEDICAL_PROFILE: '2026-11-29',
 } as const;
 
-/** 권리침해 신고 화면의 개인정보 수집·이용 안내문 버전. 백엔드 CLAIMS_PRIVACY_NOTICE_VERSION과 같아야 접수를 받는다. 안내문(reviews.claim.notice)을 고치면 양쪽을 함께 올린다. */
+/** 백엔드 CLAIMS_PRIVACY_NOTICE_VERSION과 같아야 접수되므로 안내문(reviews.claim.notice)을 고치면 함께 올린다. */
 export const CLAIM_PRIVACY_NOTICE_VERSION = '2026-11-19';
 
 const COUNTRY_CODES = [
@@ -76,14 +77,14 @@ const legalFactsSchema = z.object({
     accessLogMonths: count,
     backupDays: count,
     reviewOnWithdrawal: z.nullable(z.enum(['anonymize', 'delete'])),
-    /** 처리를 마친 권리침해 신고(신청인 이름·이메일 포함)를 지우기까지의 일수. 백엔드 RETENTION_REVIEW_CLAIM_DAYS와 같은 값이다. */
+    /** 처리를 마친 권리침해 신고를 지우기까지의 일수로, 백엔드 RETENTION_REVIEW_CLAIM_DAYS와 같은 값이다. */
     rightsClaimDays: count,
-    /** 위치 이용 기록(좌표 없음)을 지우기까지의 일수. 백엔드 RETENTION_LOCATION_USAGE_DAYS와 같은 값이다. */
+    /** 위치 이용 기록(좌표 없음)을 지우기까지의 일수로, 백엔드 RETENTION_LOCATION_USAGE_DAYS와 같은 값이다. */
     locationUsageDays: z.nullable(z.int().check(z.positive())),
   }),
   ai: z.object({
     providerTrainingUse: z.nullable(z.boolean()),
-    /** true·false는 이전 값. onLoad: AI 찾기에서 '프로필에서 불러오기'를 누른 대화에만 보낸다. */
+    /** onLoad는 AI 찾기에서 '프로필에서 불러오기'를 누른 대화에만 보낸다는 뜻이고, true·false는 이전 값이다. */
     medicalProfileSentToProvider: z.nullable(
       z.union([z.boolean(), z.literal('onLoad')]),
     ),
@@ -105,12 +106,12 @@ const legalFactsSchema = z.object({
   ),
 });
 
-/** 운영자가 확정할 사실 값(legal-facts.json). null은 화면에 "운영자 확정 필요"로 보이고 `pnpm launch:check`를 실패시킨다. */
+/** null은 화면에 "운영자 확정 필요"로 보이고 `pnpm launch:check`를 실패시킨다(legal-facts.json). */
 export const LEGAL_FACTS = legalFactsSchema.parse(facts);
 
 export type LegalDocumentKey = keyof (typeof LEGAL_FACTS)['effectiveDates'];
 
-/** 의료 프로필의 AI 전송 사실을 문구 select 값으로 바꾼다. 운영자가 정하지 않았으면 null(미정 표시). */
+/** 의료 프로필의 AI 전송 사실을 문구의 select 값으로 바꾼다. */
 export function aiProfileSent(
   fact: boolean | 'onLoad' | null,
 ): 'yes' | 'no' | 'onLoad' | null {

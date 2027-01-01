@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { UserAvatar } from './user-avatar';
 
-/** 헤더 오른쪽의 로그인 버튼 또는 내 정보 링크. 확인 중에는 같은 높이의 자리를 잡아 헤더가 흔들리지 않게 한다. compact는 모바일 상단 바용이다. */
+/** 확인 중에는 같은 높이의 자리를 잡아 헤더가 흔들리지 않게 한다(compact는 모바일 상단 바용). */
 export function AccountAction({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('auth.account');
   const { status, user } = useSession();

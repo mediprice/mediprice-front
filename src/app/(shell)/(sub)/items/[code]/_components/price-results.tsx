@@ -45,7 +45,7 @@ function focusFilterColumn() {
     ?.focus();
 }
 
-/** 병원 수·적용된 조건·정렬과 병원별 가격 줄. "더 보기"로 읽은 행은 기존 병원 줄에 합쳐진다. */
+/** "더 보기"로 읽은 행은 기존 병원 줄에 합쳐진다. */
 export function PriceResults({
   code,
   filters,
@@ -66,7 +66,7 @@ export function PriceResults({
       ? { code, name: formatItemPath(item.data.name, item.data.mdivName) }
       : null,
   );
-  /** 기본은 평균의 1/3~3배 가격만 받는다. 범위가 평균에서 나오므로 요약을 받은 뒤 목록을 읽고, 요약이 실패하면 범위 없이 읽는다. */
+  /** 범위가 평균에서 나오므로 요약을 받은 뒤 목록을 읽고, 요약이 실패하면 범위 없이 읽는다. */
   const { summary, band, conditions, bandSummary } = useComparableSummary(
     code,
     filters,

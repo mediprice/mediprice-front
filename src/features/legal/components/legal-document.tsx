@@ -20,7 +20,6 @@ const DOCUMENTS = [
 
 type LegalDocumentName = (typeof DOCUMENTS)[number]['name'];
 
-/** 법적 문서 한 편의 틀: 제목, 시행일·버전, 목차(모바일은 본문을 지나면 떠 있는 목차 버튼도), 본문, 다른 문서 링크. */
 export function LegalDocument({
   name,
   intro,
@@ -31,7 +30,7 @@ export function LegalDocument({
 }: {
   name: LegalDocumentName;
   intro: ReactNode;
-  /** YYYY-MM-DD. null이면 "운영자 확정 필요"로 보인다. */
+  /** YYYY-MM-DD이고, null이면 "운영자 확정 필요"로 보인다. */
   effectiveDate: string | null;
   version: string;
   toc: TocEntry[];

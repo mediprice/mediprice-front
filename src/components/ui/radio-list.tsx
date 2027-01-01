@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 type RadioOption = { value: string; label: string; description?: string };
 
-/** 세로로 늘어선 라디오 목록. 입력은 화면에서 숨기고 둥근 표시가 선택과 포커스를 보여 준다. inputProps에는 react-hook-form의 register 결과를 넘긴다. */
+/** 입력은 숨기고 둥근 표시가 선택과 포커스를 보여 주며, inputProps에는 react-hook-form의 register 결과를 넘긴다. */
 export function RadioList({
   legend,
   options,

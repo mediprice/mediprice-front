@@ -13,7 +13,7 @@ import {
 } from '@/features/regions/service-region';
 import type { ItemResult } from '@/features/search/queries';
 
-/** 가격이 있는 항목 한 줄. 홈의 자주 찾는 항목 줄과 같은 문법이다(왼쪽 이름·병원 수, 오른쪽 평균 하나). 요약은 목록 조회 때 캐시에 채워져 있어 바로 보인다. */
+/** 요약은 목록 조회 때 캐시에 채워져 있어 바로 보인다. */
 export function ItemRow({
   item,
   region,
@@ -72,7 +72,7 @@ export function ItemRow({
   );
 }
 
-/** 오른쪽 가격 자리(금액 22px + 기준 19px). ListSkeleton도 같이 쓴다. */
+/** 오른쪽 가격 자리와 같은 높이다(금액 22px + 기준 19px). */
 export function ItemPriceSkeleton() {
   return (
     <span className="flex shrink-0 flex-col items-end gap-0.5">

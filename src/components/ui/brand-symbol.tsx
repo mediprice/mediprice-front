@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 
 const HOLE_COLOR = '#016CBF';
 
-/** Figma 03 Logo · Symbol v2. small은 v2/size16~64(작은 크기용 광학 보정), large는 lockup/symbol·icon-512와 같은 모양이다. */
+/** Figma 03 Logo · Symbol v2에서 small은 size16~64(광학 보정), large는 lockup/symbol·icon-512 모양이다. */
 const SYMBOLS = {
   small: {
     viewBox: '0 0 64 64',
@@ -27,10 +27,9 @@ const SYMBOLS = {
   },
 } as const;
 
-/** large 심볼의 가로/세로 비율. 자리 크기를 계산할 때 쓴다. */
 export const BRAND_SYMBOL_LARGE_RATIO = 84.2723 / 78;
 
-/** ImageResponse(satori)에서도 그려야 해서 훅 없이 그린다. 한 화면에 여러 개를 그리면 idPrefix를 서로 다르게 준다. */
+/** ImageResponse(satori)에서도 그리도록 훅을 쓰지 않으므로, 한 화면에 여러 개면 idPrefix를 다르게 준다. */
 export function BrandSymbol({
   variant,
   idPrefix,

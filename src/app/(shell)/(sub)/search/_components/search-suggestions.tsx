@@ -6,7 +6,6 @@ import type { ServiceRegion } from '@/features/regions/service-region';
 
 import { suggestionHref, type SuggestionId } from './suggestion-href';
 
-/** 데스크톱 오른쪽 열(모바일은 목록 아래). 다른 찾기 방법과 AI로 이어 준다. */
 export function SearchSuggestions({
   links,
   keyword,

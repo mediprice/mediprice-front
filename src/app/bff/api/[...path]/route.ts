@@ -38,7 +38,7 @@ async function relay(
 
   const isAnonymous = isAnonymousRequest(request.headers);
   const accessToken = isAnonymous ? undefined : readTokens(request).accessToken;
-  /** Access가 만료된 회원을 비회원으로 처리하지 않고 401로 재발급을 거치게 한다. 누구에게나 답이 같은 조회는 그대로 보낸다. */
+  /** Access가 만료된 회원은 401로 재발급을 거치게 하고, 누구에게나 답이 같은 조회만 그대로 보낸다. */
   if (
     !isAnonymous &&
     !accessToken &&

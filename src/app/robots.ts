@@ -27,7 +27,7 @@ const AI_TRAINING_BOTS = [
   'Diffbot',
 ];
 
-/** 검색 엔진과 출처를 밝히는 AI 검색은 받고, 학습용 수집은 막는다. 이름이 적힌 봇은 `*` 규칙을 읽지 않아 개인 화면 경로를 다시 적는다. */
+/** 이름이 적힌 봇은 `*` 규칙을 읽지 않아 개인 화면 경로를 다시 적는다. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [

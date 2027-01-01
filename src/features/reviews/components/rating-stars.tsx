@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 const MAX_RATING = 5;
 
-/** 읽기 전용 별점. 채운 별과 빈 별의 모양이 달라 색만으로 구분하지 않는다. 읽을 문구는 label로 준다. */
+/** 채운 별과 빈 별의 모양이 달라 색만으로 구분하지 않으며, 읽을 문구는 label로 준다. */
 export function RatingStars({
   rating,
   label,

@@ -23,6 +23,9 @@ import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/utils';
 
+const isInvalidInput = (error: unknown) =>
+  error instanceof ApiError && error.code === 'INVALID_INPUT';
+
 export function NicknameDialog({
   open,
   onOpenChange,
@@ -76,15 +79,11 @@ function NicknameFormBody({
       onDone();
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.code === 'INVALID_INPUT') {
-        setError('name', { message: 'invalid' });
-      }
+      if (isInvalidInput(error)) setError('name', { message: 'invalid' });
     },
   });
   const fieldError = errors.name;
-  const isServerError =
-    save.isError &&
-    !(save.error instanceof ApiError && save.error.code === 'INVALID_INPUT');
+  const isServerError = save.isError && !isInvalidInput(save.error);
 
   return (
     <form

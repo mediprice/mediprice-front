@@ -18,7 +18,7 @@ import {
 
 import { CompareNumber } from './compare-number';
 
-/** 비교함에 담은 병원을 하나씩 빼는 시트. 병원별 칩이 없는 모바일·큰 글자 비교함에서 연다. */
+/** 병원별 칩이 없는 모바일·큰 글자 비교함에서 한 곳씩 뺄 때 연다. */
 export function CompareTraySheet({
   hospitals,
   isOpen,
@@ -30,7 +30,7 @@ export function CompareTraySheet({
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onRemove: (ykiho: string) => void;
-  /** 시트를 여는 버튼. 닫으면 포커스가 여기로 돌아온다. */
+  /** 시트를 여는 버튼이고, 닫으면 포커스가 여기로 돌아온다. */
   children: ReactNode;
 }) {
   const t = useTranslations('comparison.tray');

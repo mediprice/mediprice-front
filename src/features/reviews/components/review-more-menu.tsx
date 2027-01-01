@@ -27,11 +27,11 @@ import { preloadReportForm, ReportDialog } from './report-dialog';
 
 type Action = 'edit' | 'delete' | 'report' | 'claim';
 
-/** 모바일 시트의 줄. 정렬 시트와 같은 줄 목록이고, 닫기는 시트의 X가 맡는다. */
+/** 정렬 시트와 같은 줄 모양이고, 닫기는 시트의 X가 맡는다. */
 const SHEET_ROW =
   '-mx-2 flex min-h-13 w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 text-left text-body transition-colors duration-150 ease-standard hover:bg-surface active:bg-surface [&_svg]:size-5 [&_svg]:shrink-0';
 
-/** 후기의 수정·삭제(내 후기)와 신고·권리침해 신고(남의 후기). 모바일은 ⋯ 시트, 데스크톱은 카드 안의 작은 버튼이다. 권리침해 신고는 로그인 없이 쓰는 별도 화면이고, 서버에 기능이 없으면 숨긴다. */
+/** 권리침해 신고는 로그인 없이 쓰는 별도 화면이고, 서버에 기능이 없으면 숨긴다. */
 export function ReviewMoreMenu({
   review,
   subject,
@@ -39,7 +39,7 @@ export function ReviewMoreMenu({
   onDeleted,
 }: {
   review: Review;
-  /** 버튼 이름에 붙일 대상(작성자 또는 병원 이름). 카드가 여러 개라 "신고"만으로는 어느 후기인지 알 수 없다. */
+  /** 카드가 여러 개라 "신고"만으로는 어느 후기인지 알 수 없어 작성자나 병원 이름을 붙인다. */
   subject: string;
   /** 수정을 마치고 돌아갈 화면. */
   from: 'hospital' | 'my';

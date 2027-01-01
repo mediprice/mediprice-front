@@ -5,7 +5,6 @@ import { PageContainer } from '@/components/layout/page-container';
 import { SubTopBar } from '@/components/layout/sub-top-bar';
 import { AdminNav } from '@/features/admin/components/admin-nav';
 
-/** 운영자 확인 뒤에만 그리는 틀(모바일 위 바와 탭). 소비자 화면의 비교함·바닥글은 두지 않는다. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations('admin.header');
   return (

@@ -11,13 +11,13 @@ import type { SessionStatus } from '@/features/auth/use-session';
 
 import { SituationPanel } from './situation-panel';
 
-/** 데스크톱 오른쪽 열. 하루 한도와 AI 없이 찾는 길을 둔다. */
+/** 데스크톱 오른쪽 열이고, 하루 한도와 AI 없이 찾는 길을 둔다. */
 export function AiSideRail({
   sessionStatus,
   dailyRemaining,
 }: {
   sessionStatus: SessionStatus;
-  /** 마지막 응답의 오늘 남은 횟수. 아직 보낸 적이 없으면 null이다. */
+  /** 마지막 응답의 오늘 남은 횟수이고, 아직 보낸 적이 없으면 null이다. */
   dailyRemaining: number | null;
 }) {
   const t = useTranslations('ai');

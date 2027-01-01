@@ -13,10 +13,7 @@ import { cn } from '@/lib/utils';
 import { resolveItemView } from './item-view';
 import { NearbyView } from './nearby-view';
 
-/**
- * 항목 화면의 두 보기. 위치를 쓸 수 있으면 내 주변(지도·가까운 순·가격)을 먼저 보이고, 아니면 지역 가격 목록과 그 위 "내 위치에서 가까운 순으로 보기" 한 줄을 보인다.
- * 사용자가 지역 목록을 고르면 이 화면에 있는 동안은 그대로 둔다.
- */
+/** 사용자가 지역 목록을 고르면 이 화면에 있는 동안은 그대로 둔다. */
 export function ItemViewSwitch({
   code,
   header,
@@ -29,7 +26,7 @@ export function ItemViewSwitch({
   header: ReactNode;
   /** 내 주변 목록 위에 둘 출처 한 문장. */
   note: ReactNode;
-  /** 지역 보기의 머리와 도구줄. 위치 제안 줄은 이 바로 아래에 온다. */
+  /** 지역 보기의 머리와 도구줄이며, 위치 제안 줄은 이 바로 아래에 온다. */
   lead: ReactNode;
   /** 지역 가격 목록. */
   children: ReactNode;
@@ -73,7 +70,7 @@ export function ItemViewSwitch({
       {lead}
       <div className="border-b border-hairline bg-bg lg:border-b-0">
         <PageContainer className="md:max-w-2xl lg:max-w-page lg:pb-4">
-          {/** 위치 상태를 확인하는 동안에도 줄 높이를 잡아 둬, 줄이 뒤늦게 떠서 목록을 밀지 않게 한다. */}
+          {/* 위치 상태를 확인하는 동안에도 줄 높이를 잡아 둬, 줄이 뒤늦게 떠서 목록을 밀지 않게 한다. */}
           {view === 'waiting' ? (
             <div aria-hidden="true" className="flex min-h-12 items-center">
               <Skeleton className="h-5 w-52" />

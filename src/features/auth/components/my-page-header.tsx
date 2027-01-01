@@ -6,7 +6,7 @@ import {
 } from '@/components/layout/page-container';
 import { cn } from '@/lib/utils';
 
-/** 내 정보 화면 머리. 바탕은 아래 본문과 같은 surface라 띠로 보이지 않는다. md 구간은 모바일 한 열을 가운데 좁은 폭으로 둔다(본문도 같은 폭). */
+/** md 구간은 모바일 한 열을 가운데 좁은 폭으로 둔다(본문도 같은 폭). */
 export function MyPageHeader({
   className,
   column,

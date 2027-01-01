@@ -15,7 +15,6 @@ export function AccountInfoCard({
   footer,
 }: {
   user: CurrentUser;
-  /** 카드 아래 행동(로그아웃). */
   footer?: ReactNode;
 }) {
   const t = useTranslations('mypage.account');

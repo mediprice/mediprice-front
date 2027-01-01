@@ -51,7 +51,6 @@ async function removeHistory(id: number) {
 }
 
 export const historyMutations = {
-  /** 목록에서 먼저 빼고, 실패하면 되돌린다. */
   remove: () =>
     mutationOptions({
       mutationKey: historyKeys.remove(),

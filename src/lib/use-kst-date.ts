@@ -13,7 +13,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** 화면을 열어 둔 채 자정이 지나도 바뀌는 한국 날짜. 서버 렌더에서는 빈 문자열이다. */
+/** 화면을 열어 둔 채 자정이 지나도 날짜가 바뀌며, 서버 렌더에서는 빈 문자열이다. */
 export function useKstDate() {
   return useSyncExternalStore(
     subscribe,

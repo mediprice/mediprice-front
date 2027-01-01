@@ -17,7 +17,7 @@ const statusChipVariants = cva(
   },
 );
 
-/** Figma M/StatusChip. 색만으로 구분하지 않도록 상태마다 아이콘을 함께 보여 준다. */
+/** 색만으로 구분하지 않도록 상태마다 아이콘을 함께 보여 준다(Figma M/StatusChip). */
 export function StatusChip({
   className,
   status,

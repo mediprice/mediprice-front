@@ -49,7 +49,7 @@ function fetchPrices(
 }
 
 export const hospitalQueries = {
-  /** 병원에서 받을 수 있는 항목(항목별 최저·최고가). 페이지 없이 전부 온다. */
+  /** 페이지 없이 전부 온다. */
   offerings: (ykiho: string) =>
     queryOptions({
       queryKey: hospitalKeys.offerings(ykiho),

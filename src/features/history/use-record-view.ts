@@ -8,10 +8,7 @@ import {
 
 import { useSession } from '@/features/auth/use-session';
 
-/**
- * 백엔드는 로그인한 사용자가 상세를 읽을 때 최근 본 기록을 남긴다. 서버가 익명으로 채운 상세는 기록되지 않으므로,
- * 로그인했으면 같은 상세를 BFF로 한 번 더 읽는다. 따로 둔 키라 실패해도 화면의 상세는 그대로다.
- */
+/** 서버가 익명으로 채운 상세는 최근 본 기록에 남지 않으므로, 로그인했으면 같은 상세를 BFF로 한 번 더 읽는다. */
 export function useRecordView<TData, TKey extends QueryKey>(
   { queryKey, queryFn }: UseQueryOptions<TData, Error, TData, TKey>,
   isActive = true,

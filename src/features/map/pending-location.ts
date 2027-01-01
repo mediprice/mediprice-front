@@ -18,7 +18,7 @@ export function savePendingLocation(path: string, now = Date.now()) {
   }
 }
 
-/** 지금 화면이 남긴 화면과 같고 오래되지 않았으면 true. 꺼내는 즉시 지워서 한 번만 쓴다. */
+/** 꺼내는 즉시 지워서 한 번만 쓴다. */
 export function takePendingLocation(currentPath: string, now = Date.now()) {
   try {
     const raw = window.sessionStorage.getItem(KEY);

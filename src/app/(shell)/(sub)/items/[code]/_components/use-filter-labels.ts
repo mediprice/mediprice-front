@@ -7,7 +7,7 @@ import { institutionQueries } from '@/features/institutions/queries';
 import { type PriceFilters, sgguSidoOf } from '@/features/npay/price-filters';
 import { regionQueries } from '@/features/regions/queries';
 
-/** 필터 값(코드)을 화면 이름으로 바꾼다. 목록을 불러오기 전에는 이름이 undefined다. */
+/** 목록을 불러오기 전에는 sggu·institution 이름이 undefined다. */
 export function useFilterLabels(filters: PriceFilters) {
   const t = useTranslations('items.summary');
   const tRegion = useTranslations('common.region');

@@ -1,6 +1,6 @@
 import type { AbstractIntlMessages } from 'next-intl';
 
-/** 셸(내비게이션·로그인·동의·토스트·비교함)과 여러 화면이 함께 쓰는 문구. 화면 전용 문구는 그 화면이 ClientMessages로 더한다. */
+/** 셸(내비게이션·로그인·동의·토스트·비교함)과 여러 화면이 함께 쓰는 문구만 두고, 화면 전용은 ClientMessages로 더한다. */
 export const CLIENT_NAMESPACES = [
   'common',
   'nav',
@@ -17,7 +17,7 @@ function isTree(value: unknown): value is AbstractIntlMessages {
   return typeof value === 'object' && value !== null;
 }
 
-/** 점으로 이은 경로(`legal.document`)의 하위 묶음만 남긴다. 없는 경로는 건너뛴다. */
+/** 점으로 이은 경로(`legal.document`)의 하위 묶음만 남기고, 없는 경로는 건너뛴다. */
 export function pickMessages(
   messages: AbstractIntlMessages,
   paths: readonly string[],

@@ -46,7 +46,7 @@ export const adminClaimQueries = {
     }),
 };
 
-/** 처리하면 목록·개수와 공개 후기가 달라진다. 기다리지 않아서 다이얼로그가 먼저 닫힌다. */
+/** 무효화를 기다리지 않아서 다이얼로그가 먼저 닫힌다. */
 function invalidateClaims(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: adminKeys.claims() });
 }

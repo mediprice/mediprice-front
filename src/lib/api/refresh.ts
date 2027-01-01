@@ -30,7 +30,7 @@ export function createRefresher(
     }
   }
 
-  /** 일시 중지 중에는 요청하지 않는다. 세션 만료 이벤트가 나지 않게 'unauthenticated'가 아닌 'unavailable'이다. */
+  /** 일시 중지 중에는 세션 만료 이벤트가 나지 않게 'unauthenticated'가 아닌 'unavailable'로 답한다. */
   function refresh() {
     if (pauses > 0) return Promise.resolve<RefreshOutcome>('unavailable');
     inFlight ??= request().finally(() => {
@@ -39,7 +39,7 @@ export function createRefresher(
     return inFlight;
   }
 
-  /** 진행 중인 재발급이 끝나기를 기다린 뒤 task를 돌리고, 그동안 새 재발급을 막는다. 로그아웃이 재발급 응답에 덮이지 않게 쓴다. */
+  /** 로그아웃이 재발급 응답에 덮이지 않게, 진행 중인 재발급을 기다린 뒤 task를 돌리고 그동안 새 재발급을 막는다. */
   async function pausedDuring<T>(task: () => Promise<T>) {
     pauses += 1;
     try {

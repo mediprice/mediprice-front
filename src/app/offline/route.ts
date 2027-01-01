@@ -4,7 +4,7 @@ import { BRAND_COLORS } from '../_components/brand-tile';
 
 export const dynamic = 'force-static';
 
-/** 연결이 끊겼을 때 서비스 워커가 보여 주는 화면. 다른 파일 없이 혼자 그려져야 해서 스타일과 화면 모드 판별(layout.tsx와 같은 규칙)을 안에 넣는다. */
+/** 서비스 워커가 다른 파일 없이 혼자 그려야 해서 스타일과 화면 모드 판별(layout.tsx와 같은 규칙)을 안에 넣는다. */
 export async function GET() {
   const t = await getTranslations({
     locale: 'ko',

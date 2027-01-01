@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-/** 비교 병원의 순번(열 순서). 표 머리·요약·막대 점이 같은 번호를 써서 색이 아니라 번호로 병원을 가린다. 장식이라 숨긴다. */
+/** 표 머리·요약·막대 점이 같은 번호를 써서 색이 아니라 번호로 병원을 가린다. */
 export function CompareNumber({
   value,
   isLowest = false,

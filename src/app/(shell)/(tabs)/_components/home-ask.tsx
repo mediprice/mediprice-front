@@ -17,7 +17,6 @@ import { HomeSearchForm } from './home-search-form';
 
 const EXAMPLES = ['shoulder', 'back', 'flu'] as const;
 
-/** 홈 첫 상자. 맨 위에 이름 검색 한 줄을 늘 두고, 그 아래에서 증상으로 물어본다(AI). */
 export function HomeAsk() {
   const t = useTranslations('home.ask');
   const router = useRouter();

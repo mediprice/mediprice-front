@@ -29,15 +29,12 @@ const SHOWN = 2;
 /** 서버는 약 1km로 흐린 중심에서 재므로 넉넉히 받아 정확한 중심에서 다시 잰 뒤 가까운 곳을 고른다. */
 const FETCHED = 15;
 const PLACE_MARKER_ID = 'place';
-/** 지도는 보여 주는 병원이 모두 들어오는 만큼만 넓힌다. 너무 좁으면 동네가 안 보여 최소 폭을 둔다. */
+/** 지도는 보여 주는 병원이 모두 들어오는 만큼만 넓히되, 너무 좁으면 동네가 안 보여 최소 폭을 둔다. */
 const MIN_VIEW_RADIUS = 700;
 
 const rowId = (ykiho: string) => `near-${ykiho}`;
 
-/**
- * AI가 찾은 장소 주변 병원을 지도(네이버 지도, 기준 장소 핀과 병원 점)와 목록으로 함께 보여 준다. 반경 검색은 PostGIS다.
- * 목록이 중심이다: 병원 이름·거리·주소와 길찾기·전화를 먼저 두고, 가격은 평균과 견줄 수 있는 범위의 병원별 최저가를 곁들인다.
- */
+/** 목록이 중심이라 병원 이름·거리와 길찾기·전화를 먼저 두고, 가격은 평균과 견줄 수 있는 범위의 최저가만 곁들인다. */
 export function NearbyMapPanel({
   code,
   itemName,
@@ -54,9 +51,8 @@ export function NearbyMapPanel({
   const origin = deviceLocation
     ? { lat: deviceLocation.lat, lng: deviceLocation.lng }
     : null;
-  /** 지역이 기기 위치에서 왔으면 정확한 내 위치에서 거리를 잰다. 주소창(지도 링크)에는 흐린 중심만 쓴다. */
-  const centerLat = nearbyCenter(near, deviceLocation).lat;
-  const centerLng = nearbyCenter(near, deviceLocation).lng;
+  /** 지역이 기기 위치에서 왔으면 정확한 내 위치에서 거리를 재고, 주소창(지도 링크)에는 흐린 중심만 쓴다. */
+  const { lat: centerLat, lng: centerLng } = nearbyCenter(near, deviceLocation);
   const center = useMemo(
     () => ({ lat: centerLat, lng: centerLng }),
     [centerLat, centerLng],
@@ -220,7 +216,7 @@ function NearbyRow({
   isSelected,
   onSelect,
 }: {
-  /** 기기에서 잡은 내 위치(내 상황 판). 없으면 지도 앱의 현재 위치에서 시작한다. */
+  /** 내 상황 판에서 잡은 기기 위치이고, 없으면 지도 앱의 현재 위치에서 길찾기를 시작한다. */
   origin: LatLng | null;
   code: string;
   itemName: string;

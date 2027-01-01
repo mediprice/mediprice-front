@@ -26,7 +26,6 @@ export async function loadPretendard() {
   }
 }
 
-/** 항목·병원 공유 이미지의 공통 틀. 위에 서비스 이름, 가운데 제목, 아래에 가격·출처 줄을 둔다. */
 export function OgFrame({
   siteName,
   hasFont,
@@ -101,7 +100,6 @@ export function OgFrame({
   );
 }
 
-/** 가격 같은 강조 한 줄(연한 파란 띠). */
 export function OgHighlight({
   label,
   value,

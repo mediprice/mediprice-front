@@ -6,10 +6,9 @@ const SIZES = [32, 192, 512];
 const MASKABLE = 'maskable';
 const MASKABLE_SIZE = 512;
 
-/** 이보다 작으면 탭 아이콘(배경 없음, 작은 크기용 심볼), 크면 앱 아이콘이다. */
 const TAB_ICON_MAX = 48;
 
-/** 탭 아이콘(32), manifest 아이콘(192·512)과 안드로이드 maskable 아이콘을 한 파일에서 만든다. 주소는 /icon/<크기> 또는 /icon/maskable이다. */
+/** 주소는 /icon/<크기> 또는 /icon/maskable이다(manifest.ts가 쓴다). */
 export function generateImageMetadata() {
   return [
     ...SIZES.map((size) => ({

@@ -10,7 +10,7 @@ const tagVariants = cva(
       tone: {
         neutral: 'bg-surface-strong',
         onBand: 'bg-bg',
-        /** '선택'·'필수' 같은 상태 표시. 면 규칙 4: 테두리만 있는 꼬리표 하나로 쓴다. */
+        /** '선택'·'필수' 같은 상태 표시에 쓰는 테두리만 있는 꼬리표다(면 규칙 4). */
         outline: 'border border-border bg-bg',
       },
     },
@@ -18,7 +18,7 @@ const tagVariants = cva(
   },
 );
 
-/** 분류 이름 같은 작은 꼬리표. 누를 수 없는 표시용이다. 색 띠(머리 영역) 위에서는 tone="onBand"를 쓴다. */
+/** 누를 수 없는 표시용이며, 색 띠(머리 영역) 위에서는 tone="onBand"를 쓴다. */
 export function Tag({
   className,
   tone,

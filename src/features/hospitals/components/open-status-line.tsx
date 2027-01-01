@@ -15,7 +15,7 @@ const subscribe = (listener: () => void) => {
   return () => window.clearInterval(id);
 };
 
-/** "진료 중 · 오후 6시 30분까지" 한 줄. 지금 시각이 필요해 브라우저에서만 그리고(서버 HTML과 어긋나지 않게), 1분마다 다시 잰다. 판단할 수 없으면 그리지 않는다. */
+/** 지금 시각이 필요해 서버 HTML과 어긋나지 않게 브라우저에서만 그리고 1분마다 다시 잰다. */
 export function OpenStatusLine({
   info,
   className,

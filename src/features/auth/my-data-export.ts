@@ -15,7 +15,6 @@ export function myDataFileName(now: Date) {
   return `mediprice-my-data-${kstDate(now).replaceAll('-', '')}.json`;
 }
 
-/** 받은 JSON을 파일로 저장하게 한다. 브라우저 전용이다. */
 export function saveJsonFile(data: unknown, fileName: string) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: 'application/json',

@@ -14,10 +14,7 @@ import { byPriceThenDistance } from './item-view';
 
 const PAGE_SIZE = 30;
 
-/**
- * 내 위치 주변에서 이 항목 가격이 있는 병원. 가격은 지도 화면과 같이 서울·경기 평균과 견줄 수 있는 범위 안에서만 최저가를 매긴다.
- * 가까운 순은 정확한 내 위치로 거리를 다시 재고 다시 놓고, 가격순은 서버 순서에서 같은 가격끼리만 가까운 순으로 고친다. 둘 다 반경 밖은 뺀다.
- */
+/** 가격은 지도 화면과 같이 서울·경기 평균과 견줄 수 있는 범위 안에서만 최저가를 매긴다. */
 export function useItemNearby({
   code,
   position,

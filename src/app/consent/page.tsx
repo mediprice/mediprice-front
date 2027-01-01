@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('metaTitle'), robots: { index: false, follow: false } };
 }
 
-/** 필수 동의 화면. 동의하기 전에는 다른 화면으로 가지 않도록 셸(내비게이션) 밖에 둔다. */
+/** 동의하기 전에는 다른 화면으로 가지 않도록 셸(내비게이션) 밖에 둔다. */
 export default async function ConsentPage({
   searchParams,
 }: PageProps<'/consent'>) {

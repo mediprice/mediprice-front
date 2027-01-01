@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 
 import { ClaimOutcomeChip } from './claim-outcome-chip';
 
-/** 목록에는 판단에 필요한 것(사유·기한·후기 앞부분)만 둔다. 신청인 이름·이메일(개인정보)은 검토 다이얼로그에서만 보인다. */
+/** 신청인 이름·이메일(개인정보)은 목록에 두지 않고 검토 다이얼로그에서만 보인다. */
 export function ClaimRow({
   claim,
   onOpen,

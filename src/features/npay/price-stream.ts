@@ -5,7 +5,7 @@ type PricePage = components['schemas']['PageResponseHospitalPriceResponse'];
 
 export type PriceSortOrder = 'price_asc' | 'price_desc';
 
-/** 백엔드 목록 하나(시도 하나)의 읽기 위치. buffer는 받아 두었지만 아직 내보내지 않은 행이다. */
+/** 백엔드 목록 하나(시도 하나)의 읽기 위치로, buffer는 받아 두었지만 아직 내보내지 않은 행이다. */
 type PriceStream<C> = {
   condition: C;
   nextPage: number;
@@ -15,7 +15,7 @@ type PriceStream<C> = {
 
 export type PriceCursor<C> = {
   streams: PriceStream<C>[];
-  /** 이미 내보낸 병원(ykiho). 한 번에 새 병원을 몇 곳 이상 보여 주려고 센다. */
+  /** 한 번에 새 병원을 몇 곳 이상 보여 주려고 이미 내보낸 병원(ykiho)을 센다. */
   seen: string[];
 };
 
@@ -41,10 +41,7 @@ type PullOptions<C> = {
   maxRows: number;
 };
 
-/**
- * 가격순으로 정렬된 여러 목록(서울·경기)을 하나로 합쳐 다음 묶음을 꺼낸다(k-way merge).
- * 각 목록의 맨 앞을 비교해야 하므로 비어 있는 목록은 다음 페이지를 먼저 받는다. 커서는 고치지 않고 새로 만든다.
- */
+/** 가격순으로 정렬된 여러 목록(서울·경기)을 하나로 합치며(k-way merge), 커서는 고치지 않고 새로 만든다. */
 export async function pullMergedPrices<C>({
   cursor,
   sort,

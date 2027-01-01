@@ -16,19 +16,17 @@ export function isNpayCode(value: unknown): value is string {
   return npayCodeSchema.safeParse(value).success;
 }
 
-/** URL의 h 파라미터(여러 개). 형식이 틀린 값과 중복은 버리고 앞에서부터 3곳만 남긴다. */
 export function parseYkihos(value: unknown): string[] {
   const values = Array.isArray(value) ? value : [value];
   const unique = new Set(values.filter(isYkiho));
   return [...unique].slice(0, MAX_COMPARE);
 }
 
-/** URL의 item 파라미터. 배열이거나 형식이 맞지 않으면 항목 없이 비교한다. */
 export function parseItemCode(value: unknown): string | null {
   return isNpayCode(value) ? value : null;
 }
 
-/** URL의 dropped 파라미터: 공유 링크에서 더 이상 공개되지 않아 뺀 병원 수(1~3). 안내 한 줄에만 쓴다. */
+/** 공유 링크에서 더 이상 공개되지 않아 뺀 병원 수(1~3)이고, 안내 한 줄에만 쓴다. */
 export function parseDropped(value: unknown): number {
   const count = Number(firstParam(value));
   return Number.isInteger(count) && count >= 1 && count <= MAX_COMPARE

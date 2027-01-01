@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { ApiError } from '@/lib/api/errors';
 
-/** 운영 API 실패. 403은 계정 역할이 바뀌었지만 토큰의 역할이 아직 예전 값일 때라 다시 로그인하라고 알린다. */
+/** 403은 계정 역할이 바뀌었지만 토큰의 역할이 아직 예전 값일 때라 다시 로그인하라고 알린다. */
 export function AdminQueryError({
   error,
   title,

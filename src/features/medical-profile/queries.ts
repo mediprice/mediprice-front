@@ -28,7 +28,7 @@ export const medicalProfileMutations = {
         client.setQueryData(medicalProfileKeys.mine(), profile);
       },
     }),
-  /** 동의를 철회하고 프로필과 AI 대화에 불러온 값을 지운다. 동의 현황 캐시도 다시 받게 한다. */
+  /** 철회하면 프로필과 AI 대화에 불러온 값을 지우고, 동의 현황 캐시도 다시 받게 한다. */
   withdraw: () =>
     mutationOptions({
       mutationFn: () => medicalProfileApi.withdrawConsent(),

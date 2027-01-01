@@ -21,7 +21,7 @@ import {
 import type { LatLng } from '@/features/map/map-geo';
 import { cn } from '@/lib/utils';
 
-/** 앱이 열리면 페이지가 가려진다. 이 시간 안에 가려지지 않으면 앱이 없다고 보고 웹 지도로 보낸다. */
+/** 앱이 열리면 페이지가 가려지므로, 이 시간 안에 가려지지 않으면 앱이 없다고 보고 웹 지도로 보낸다. */
 const APP_OPEN_WAIT_MS = 1500;
 
 const isMobileDevice = () =>
@@ -43,10 +43,7 @@ function openWithFallback(scheme: string | null, web: string) {
   window.location.href = scheme;
 }
 
-/**
- * 대중교통 길찾기. 휴대폰은 고른 지도 앱(네이버·카카오)을 열고, 내 위치를 알면 출발지로 넘긴다. 처음에는 앱을 고르는 시트를 띄우고,
- * "다음부터 바로 열기"를 고르면 그 앱으로 바로 연다. 컴퓨터는 시트에서 고른 앱의 웹 지도를 새 창으로 연다.
- */
+/** 휴대폰은 고른 지도 앱을 열고, 컴퓨터는 시트에서 고른 앱의 웹 지도를 새 창으로 연다. */
 export function DirectionsButton({
   name,
   query,
@@ -57,10 +54,10 @@ export function DirectionsButton({
   className,
 }: {
   name: string;
-  /** 웹 지도 검색어. 주소가 있으면 주소가 병원 이름보다 정확하다. */
+  /** 웹 지도 검색어로, 주소가 있으면 병원 이름보다 정확하다. */
   query: string;
   position: LatLng | null;
-  /** 기기에서 잡은 내 위치. 없으면 앱이 현재 위치에서 시작한다. */
+  /** 없으면 앱이 현재 위치에서 시작한다. */
   origin?: LatLng | null;
   variant?: 'outline' | 'primary';
   size?: 'sm' | 'lg';

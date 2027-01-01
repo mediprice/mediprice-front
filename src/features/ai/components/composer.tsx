@@ -13,7 +13,7 @@ import { MAX_INPUT_LENGTH, turnInputSchema } from '@/features/ai/schemas';
 const composerSchema = z.object({ input: turnInputSchema });
 const COUNTER_FROM = MAX_INPUT_LENGTH - 100;
 
-/** 대화 입력창. Enter로 보내고 Shift+Enter는 줄바꿈이다(한글 조합 중 Enter는 무시). 글자가 커서 한 줄에 다 들어가지 않으면 버튼을 다음 줄로 내린다. */
+/** Enter로 보내고 Shift+Enter는 줄바꿈이며, 한글 조합 중 Enter는 무시한다. */
 export function Composer({
   textareaRef,
   isSending,
@@ -29,11 +29,11 @@ export function Composer({
   isDisabled: boolean;
   /** 막혔을 때 입력창에 보일 이유. */
   disabledPlaceholder?: string;
-  /** 보냈으면 true. 입력창은 그때만 비운다. */
+  /** 보냈으면 true이고, 입력창은 그때만 비운다. */
   onSend: (text: string) => boolean;
   /** 음성 입력을 쓸 수 없는 브라우저면 넘기지 않는다. */
   onMic?: () => void;
-  /** 다른 화면에서 넘겨받아 입력창에 채워 둘 글. 바뀔 때마다 채우고 입력창에 포커스한다. */
+  /** 다른 화면에서 넘겨받은 글이고, 바뀔 때마다 입력창에 채우고 포커스한다. */
   draft?: string | null;
 }) {
   const t = useTranslations('ai.composer');

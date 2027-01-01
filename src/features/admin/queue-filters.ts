@@ -14,7 +14,7 @@ const DEFAULT_PAGE = 1;
 /** 백엔드가 허용하는 page 범위 안에서 터무니없는 값을 막는다. */
 const MAX_PAGE = 10_000;
 
-/** 관리자 처리 대기열(신고·이의 제기)의 상태·페이지 URL 필터. 잘못된 값은 기본값으로, 배열은 첫 값으로 읽는다. */
+/** 잘못된 URL 값은 오류 대신 기본값으로, 여러 번 온 값은 첫 값으로 읽는다. */
 export function createQueueFilters<
   const Statuses extends readonly [string, ...string[]],
 >(statuses: Statuses, defaultStatus: Statuses[number]) {
@@ -35,7 +35,6 @@ export function createQueueFilters<
         page: searchParams.page ?? DEFAULT_PAGE,
       });
     },
-    /** 기본값은 링크에서 뺀다. */
     buildQuery(filters: Filters) {
       const params = new URLSearchParams();
       if (filters.status !== defaultStatus) {

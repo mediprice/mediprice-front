@@ -1,12 +1,12 @@
 export type LabelCandidate = {
   id: string;
-  /** 화면 좌표(px). 같은 확대 수준에서 서로의 거리만 쓰므로 기준점은 상관없다. */
+  /** 화면 좌표(px)로, 서로의 거리만 쓰므로 기준점은 상관없다. */
   x: number;
   y: number;
   label: string;
 };
 
-/** text-caption-bold(13px) 알약의 대략적인 크기. 실제 글자 폭보다 조금 넉넉하게 잡는다. */
+/** text-caption-bold(13px) 알약의 크기를 실제 글자 폭보다 조금 넉넉하게 잡은 값이다. */
 const CHAR_WIDTH = 7.5;
 const PILL_PADDING = 28;
 const PILL_HEIGHT = 32;
@@ -27,10 +27,7 @@ type Box = ReturnType<typeof boxOf>;
 const overlaps = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/**
- * 가격 알약이 겹치면 뒤의 것을 점으로 줄인다. 앞에 올수록(고른 것 → 가까운 순) 글자를 남긴다.
- * 줄여야 할 마커 id를 돌려준다.
- */
+/** 가격 알약이 겹치면 앞선 것(고른 것 → 가까운 순)만 글자를 남기고, 점으로 줄일 마커 id를 돌려준다. */
 export function findCollapsedLabels(
   candidates: LabelCandidate[],
   priorityIds: readonly string[] = [],
@@ -68,10 +65,7 @@ export type MarkerGroup<T extends PositionedMarker> = {
 const positionKey = ({ lat, lng }: PositionedMarker['position']) =>
   `${lat.toFixed(5)},${lng.toFixed(5)}`;
 
-/**
- * 같은 자리의 병원 마커를 하나로 묶는다. 겹친 마커끼리 hover가 번갈아 바뀌지 않게 한다.
- * 묶음과 그 안의 순서는 목록 순서(가까운 순·가격 순)를 따르고, 기준 장소(place)는 묶지 않는다.
- */
+/** 겹친 마커끼리 hover가 번갈아 바뀌지 않게 같은 자리의 병원 마커를 하나로 묶는다(place는 묶지 않는다). */
 export function groupByPosition<T extends PositionedMarker>(
   markers: readonly T[],
 ) {
@@ -88,7 +82,7 @@ export function groupByPosition<T extends PositionedMarker>(
   return [...groups.values()];
 }
 
-/** 묶음을 누를 때 고를 병원. 지금 병원이 묶음 밖이면 첫 병원, 안이면 다음 병원(끝이면 처음)이다. */
+/** 지금 병원이 묶음 밖이면 첫 병원, 안이면 다음 병원(끝이면 처음)을 고른다. */
 export function nextMemberId(
   members: readonly [{ id: string }, ...{ id: string }[]],
   currentId: string | null,
@@ -97,7 +91,7 @@ export function nextMemberId(
   return (members[(index + 1) % members.length] ?? members[0]).id;
 }
 
-/** 묶음 마커에 보일 병원. 고른 병원이 묶음 안에 있으면 그 병원, 아니면 목록에서 앞선 병원이다. */
+/** 고른 병원이 묶음 안에 있으면 그 병원, 아니면 목록에서 앞선 병원을 마커에 보인다. */
 export function representativeOf<T extends PositionedMarker>(
   group: MarkerGroup<T>,
   selectedId: string | null,

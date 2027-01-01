@@ -15,7 +15,6 @@ import type { ItemResult } from '@/features/search/queries';
 
 import { KeepPhrase } from './keep-phrase';
 
-/** 그 지역에 공개 가격이 없는 항목. 목록 맨 아래에 접어 두고, 펼치면 흐린 한 줄씩 보여 준다. */
 export function UnpricedItems({
   items,
   region,
@@ -23,7 +22,7 @@ export function UnpricedItems({
 }: {
   items: readonly ItemResult[];
   region: ServiceRegion;
-  /** 처음에 가격 있는 항목이 하나도 없으면 펼쳐서 빈 화면처럼 보이지 않게 한다. 그 뒤로는 사용자가 연 대로 둔다. */
+  /** 가격 있는 항목이 하나도 없으면 빈 화면처럼 보이지 않게 펼치고, 그 뒤로는 사용자가 연 대로 둔다. */
   defaultOpen: boolean;
 }) {
   const [initialOpen] = useState(defaultOpen);

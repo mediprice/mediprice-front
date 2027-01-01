@@ -95,7 +95,6 @@ function RetentionTable() {
   );
 }
 
-/** 1~4항: 처리 목적, 처리 항목, 보유 기간, 파기. */
 export function CollectionSections() {
   const t = useTranslations('legal.privacy');
   return (

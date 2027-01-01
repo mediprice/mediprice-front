@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 import { type MyMenuItem, useMyMenuItems } from './use-my-menu-items';
 
-/** 모든 폭에서 한 줄 목록이다. 폭은 감싼 본문(MySubPageBody)이 정한다. */
+/** 폭은 감싼 본문(MySubPageBody)이 정한다. */
 export function MyMenuList() {
   const t = useTranslations('mypage.menu');
   const items = useMyMenuItems().filter((item) => item.key !== 'home');

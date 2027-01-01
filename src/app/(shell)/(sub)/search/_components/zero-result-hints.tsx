@@ -17,10 +17,7 @@ import { searchQueries, totalCount } from '@/features/search/queries';
 import { SuggestionButtons } from './suggestion-buttons';
 import { suggestionHref } from './suggestion-href';
 
-/**
- * 항목이 0건일 때의 다음 행동. 주 버튼은 하나만 둔다: 같은 말로 찾은 병원이 있으면 병원 결과, 없고 검색어가 홈 분야 이름과 맞으면 그 분야.
- * 나머지는 글자 버튼으로 쌓고, 주 버튼과 같은 곳으로 가는 '병원 이름으로 검색'은 뺀다.
- */
+/** 주 버튼은 하나만 두며, 병원 결과가 있으면 그것이고 없으면 검색어와 맞는 홈 분야다. */
 export function ZeroResultHints({
   keyword,
   region,

@@ -1,6 +1,5 @@
 import { PageTitle } from '@/components/ui/page-title';
 
-/** 운영 화면의 제목과 한 줄 설명. */
 export function AdminPageTitle({
   title,
   description,

@@ -24,7 +24,7 @@ import {
 import { ShareButton } from '@/features/share/share-button';
 import { cn } from '@/lib/utils';
 
-/** 데스크톱은 홈 › 대분류(검색 분류 화면) › 항목 경로와 출처를, 모바일은 대분류 꼬리표를 보여 준다(모바일 출처는 평균 아래에 따로 둔다). */
+/** 모바일 출처는 평균 아래에 따로 두므로 여기서는 데스크톱에서만 보인다. */
 export function ItemHeader({
   code,
   region,
@@ -32,7 +32,7 @@ export function ItemHeader({
 }: {
   code: string;
   region: ServiceRegion;
-  /** 공개 데이터 기준일(YYYY-MM-DD). 모르면 출처만 쓴다. */
+  /** 공개 데이터 기준일(YYYY-MM-DD)이며, 모르면 출처만 쓴다. */
   dataDate?: string | null;
 }) {
   const t = useTranslations('items');
@@ -53,7 +53,7 @@ export function ItemHeader({
     );
   }
 
-  /** 원인과 다시 시도는 아래 목록의 빈 상태 하나로 모은다(같은 문장·버튼이 화면에 두 번 나오지 않게). 이미 받은 이름이 있으면 다시 받기에 실패해도 그대로 둔다. */
+  /** 이미 받은 이름은 다시 받기에 실패해도 두고, 원인과 다시 시도는 아래 목록 하나로 모은다. */
   if (!data) {
     return (
       <div className="flex flex-col gap-2.5">
@@ -153,7 +153,7 @@ export function ItemHeader({
   );
 }
 
-/** 출처·자료 기준일과 공개 가격이 실제 진료비와 다를 수 있다는 한 문장. 가격 화면마다 평균 가까이에 둔다. */
+/** 가격 화면마다 평균 가까이에 둔다. */
 export function SourceLine({
   dataDate,
   className,

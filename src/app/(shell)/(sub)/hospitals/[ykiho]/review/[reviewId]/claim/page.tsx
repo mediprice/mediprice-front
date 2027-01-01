@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('metaTitle') };
 }
 
-/** 양식과 수집·이용 안내가 길어 시트 대신 화면 하나로 둔다. 로그인 없이 들어올 수 있고 주소로 바로 열 수 있다. */
+/** 양식과 수집·이용 안내가 길어 시트 대신 화면 하나로 둔다. */
 export default async function ReviewClaimPage({
   params,
 }: PageProps<'/hospitals/[ykiho]/review/[reviewId]/claim'>) {

@@ -10,7 +10,6 @@ import { prefetchTargets } from './prefetch-targets';
 
 const INTENT_EVENTS = ['pointerover', 'focusin', 'touchstart'] as const;
 
-/** 내 정보·관심 링크에 손이 가면(가리킴·포커스·터치) 세션과 관심 목록을 미리 읽어, 화면에 들어간 뒤 기다리는 시간을 줄인다. */
 export function IntentPrefetch() {
   const queryClient = useQueryClient();
 
@@ -31,6 +30,7 @@ export function IntentPrefetch() {
             return queryClient.prefetchQuery(favoriteQueries.list());
           }
         })
+        /** 미리 읽기는 실패해도 들어간 화면이 다시 읽으므로 무시한다. */
         .catch(() => {});
     };
     for (const type of INTENT_EVENTS) {

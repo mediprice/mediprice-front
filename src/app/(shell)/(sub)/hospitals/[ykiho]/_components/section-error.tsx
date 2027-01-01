@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { cn } from '@/lib/utils';
 
-/** 한 구역만 실패했을 때 그 자리에 문구와 다시 시도를 보여 준다. 다시 불러오는 동안에도 남아 있어 포커스를 잃지 않는다. */
+/** 다시 불러오는 동안에도 남아 있어 포커스를 잃지 않는다. */
 export function SectionError({
   error,
   onRetry,

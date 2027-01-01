@@ -37,6 +37,7 @@ export const turnItemSchema = z.object({
   reason: z.string(),
 });
 
+/** 좌표가 한국 밖이거나 형식이 다르면 좌표만 버린다. */
 const coordinate = (min: number, max: number) =>
   z
     .number()
@@ -47,11 +48,7 @@ const coordinate = (min: number, max: number) =>
     .catch(null)
     .transform((value) => value ?? null);
 
-/**
- * 사용자가 말한 장소를 AI 서버가 DB의 시도·시군구로 맞춘 결과. 네이버 지역 검색으로 찾았으면 장소 이름과 좌표(WGS84)도 온다.
- * 좌표가 한국 밖이거나 형식이 다르면 좌표만 버린다. 시도·이름이 틀리면 지역 전체를 버리고 대화는 이어 간다.
- * 대화를 저장했다가 다시 읽을 때도 같은 스키마를 쓰므로 모양을 바꾸지(transform) 않는다.
- */
+/** 저장한 대화를 다시 읽을 때도 쓰므로, 출력을 다시 넣어도 통과하게 모양을 바꾸지 않는다. */
 export const turnAreaSchema = z.object({
   sidoCode: z.string().regex(/^\d{6}$/),
   sgguCode: z
@@ -82,6 +79,7 @@ export const turnResponseSchema = z.object({
     .default([])
     .transform((items) => items.slice(0, MAX_RESULT_ITEMS)),
   emergencyBanner: z.boolean().default(false),
+  /** 시도·이름이 틀리면 지역만 버리고 대화는 이어 간다. */
   area: turnAreaSchema.nullable().catch(null),
   remainingTurns: z
     .number()
@@ -89,7 +87,7 @@ export const turnResponseSchema = z.object({
     .nonnegative()
     .nullish()
     .transform((value) => value ?? null),
-  /** AI가 더 필요로 하는 정보(예: location). 모르는 값은 버린다. */
+  /** AI가 더 필요로 하는 정보이고, 모르는 값은 버린다. */
   needs: z
     .array(z.string())
     .default([])

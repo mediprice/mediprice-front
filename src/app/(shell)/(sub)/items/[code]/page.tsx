@@ -46,7 +46,6 @@ export async function generateMetadata({
   });
 }
 
-/** 상세·요약·가격 첫 묶음을 서버에서 익명으로 읽어 HTML에 담고, 브라우저는 같은 키로 이어받아 바로 그린다. */
 export default async function ItemPricePage({
   params,
   searchParams,

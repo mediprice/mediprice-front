@@ -10,10 +10,7 @@ import { useDialogHistory } from './dialog-history';
 
 type ButtonVariant = ComponentProps<typeof Button>['variant'];
 
-/**
- * 삭제·이탈 확인. 모든 화면 폭에서 가운데 320px 모달이고(docs 13.3), 열리면 안전한 쪽(취소) 버튼에 포커스가 간다.
- * 확인 중(isPending)에는 닫히지 않아 결과(오류)를 다이얼로그 안에서 보여 줄 수 있다.
- */
+/** 모든 화면 폭에서 가운데 모달이고(docs 13.3), 확인 중(isPending)에는 닫히지 않아 오류를 안에서 보여 준다. */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -41,12 +38,12 @@ export function ConfirmDialog({
   /** 확인 버튼을 왼쪽에 둔다(이탈 확인처럼 머무는 쪽이 대표 행동일 때). */
   isConfirmFirst?: boolean;
   isPending?: boolean;
-  /** 실패 문구. 번역한 문자열을 넘긴다. */
+  /** 번역한 실패 문구를 넘긴다. */
   error?: ReactNode;
   /** 여는 버튼이 사라지는 경우(전체 삭제 뒤 빈 화면) 포커스를 옮길 곳을 정한다. */
   onCloseAutoFocus?: (event: Event) => void;
 }) {
-  /** Trigger 없이 여닫으므로 Radix가 포커스를 돌려줄 곳을 모른다. 열 때의 포커스를 기억했다가 돌려준다. */
+  /** Trigger 없이 여닫아 Radix가 포커스를 돌려줄 곳을 모르므로 열 때의 포커스를 기억했다가 돌려준다. */
   const openerRef = useRef<HTMLElement | null>(null);
   const change = (next: boolean) => {
     if (!isPending) onOpenChange(next);

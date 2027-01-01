@@ -30,17 +30,13 @@ type Hospital = components['schemas']['HospitalDetailResponse'];
 const META_LINK =
   'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-md text-label text-text-primary underline-offset-4 hover:underline [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-text-tertiary';
 
-/**
- * 연한 파란 띠 머리. 띠가 넓으면(지도 없는 한 화면) 관심·비교 버튼을 병원 이름 오른쪽에 두고,
- * 좁으면(지도 옆 패널·모바일) 연락처 아래에 둔다.
- */
+/** 띠가 넓으면(지도 없는 한 화면) 관심·비교 버튼을 이름 오른쪽에, 좁으면 연락처 아래에 둔다. */
 export function HospitalHeader<T extends string>({
   hospital,
   itemCrumb,
   titleInSheet = false,
 }: {
   hospital: Hospital;
-  /** 항목에서 들어왔을 때 경로 가운데 칸(항목 이름 → 항목 가격 화면). */
   itemCrumb: { href: Route<T>; name: string } | null;
   /** 모바일 시트 머리(HospitalSheetTitle)가 이름을 보여 주면 lg 미만에서는 여기서 빼서 두 번 나오지 않게 한다. */
   titleInSheet?: boolean;
@@ -167,7 +163,7 @@ export function HospitalHeader<T extends string>({
   );
 }
 
-/** 모바일 시트의 머리. 숨김 높이에서도 어느 병원인지 보이게 종별·지역과 이름만 둔다. */
+/** 시트의 숨김 높이에서도 어느 병원인지 보이게 종별·지역과 이름만 둔다. */
 export function HospitalSheetTitle({ hospital }: { hospital: Hospital }) {
   const region = formatLocation(hospital.sidoName, hospital.sgguName);
   return (
@@ -178,7 +174,7 @@ export function HospitalSheetTitle({ hospital }: { hospital: Hospital }) {
           {region && <span>{region}</span>}
         </p>
       )}
-      {/** 이름의 제목(h1)은 HospitalHeader가 가진다. 여기는 보이는 사본이라 낭독기에는 숨긴다. */}
+      {/* 제목(h1)은 HospitalHeader가 가지므로, 보이는 사본인 여기는 낭독기에 숨긴다. */}
       <p
         aria-hidden="true"
         className="min-w-0 text-title text-balance wrap-break-word break-keep"

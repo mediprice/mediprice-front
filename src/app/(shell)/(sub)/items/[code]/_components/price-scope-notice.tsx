@@ -6,10 +6,7 @@ import type { PriceFilters } from '@/features/npay/price-filters';
 
 import { useApplyFilters } from './use-apply-filters';
 
-/**
- * 병원 수 옆에서 평균과 차이가 큰 가격을 몇 건 뺐는지 알리고 모두 보기와 오가게 한다. 이유 문장은 모두 보기에서만 목록 위에 쓴다.
- * 뺀 가격이 없으면(백엔드가 범위를 모르거나 모두 범위 안) 기본 화면에서는 그리지 않는다.
- */
+/** 뺀 가격이 없으면(백엔드가 범위를 모르거나 모두 범위 안) 기본 화면에서는 그리지 않는다. */
 export function PriceScopeNotice({
   code,
   filters,

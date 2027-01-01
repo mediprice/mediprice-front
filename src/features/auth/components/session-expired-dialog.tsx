@@ -7,7 +7,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { CenteredDialogContent } from './centered-dialog-content';
 import { focusGoogleLogin, GoogleLoginButton } from './google-login-button';
 
-/** Refresh까지 거부돼 로그인이 끝났을 때. 로그인하면 지금 화면으로 돌아온다. */
+/** Refresh까지 거부돼 로그인이 끝났을 때 띄우고, 로그인하면 지금 화면으로 돌아온다. */
 export function SessionExpiredDialog({
   open,
   onOpenChange,

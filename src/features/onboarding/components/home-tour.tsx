@@ -47,7 +47,6 @@ function readDismissed() {
   }
 }
 
-/** 지금 기기에서 보여 줄 홈 화면 추가 안내의 종류. */
 function currentInstallHint() {
   return installHintKind({
     standalone: window.matchMedia('(display-mode: standalone)').matches,
@@ -57,7 +56,7 @@ function currentInstallHint() {
   });
 }
 
-/** 마지막에 한 번 띄우는 홈 화면 추가 안내. 안드로이드는 설치 버튼, iOS는 공유 메뉴 안내 문구다. */
+/** 안드로이드는 설치 버튼, iOS는 공유 메뉴 안내 문구를 보여 준다. */
 function InstallHint({
   kind,
   onClose,
@@ -113,10 +112,7 @@ function InstallHint({
   );
 }
 
-/**
- * 모바일 첫 방문 안내. 실제 홈 위에 어두운 막을 깔고 증상 상자 → 위치를 차례로 밝혀 짚는다.
- * 끝나거나 건너뛰면 홈 화면 추가를 한 번 안내한다. 모달이라 Radix Dialog가 포커스를 가두고 뒤 화면을 막는다.
- */
+/** 모달이라 Radix Dialog가 포커스를 가두고 뒤 화면을 막으며, 끝나거나 건너뛰면 홈 화면 추가를 한 번 안내한다. */
 export function HomeTour() {
   const t = useTranslations('home.tour');
   const router = useRouter();
@@ -179,13 +175,13 @@ export function HomeTour() {
     };
   }, [step, measure]);
 
-  const finish = useCallback(() => {
+  const finish = () => {
     markTourSeen();
     setStepIndex(null);
     setRect(null);
     if (forced) router.replace('/');
     setHint(currentInstallHint());
-  }, [forced, router]);
+  };
 
   if (hint) {
     return createPortal(
@@ -246,7 +242,7 @@ export function HomeTour() {
           onPointerDownOutside={(event) => event.preventDefault()}
           className="fixed inset-0 z-(--z-overlay) outline-none"
         >
-          {/** 대상만 밝히는 구멍. 나머지는 어둡게 덮고 누를 수 없게 막는다. */}
+          {/* 대상만 밝히고 나머지는 어둡게 덮어 누를 수 없게 막는다. */}
           <div
             aria-hidden="true"
             className="absolute rounded-2xl transition-[top,left,width,height] duration-200 ease-standard motion-reduce:transition-none"

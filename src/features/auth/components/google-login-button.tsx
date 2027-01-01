@@ -8,7 +8,7 @@ import { startGoogleLogin } from '@/features/auth/start-login';
 
 import { GoogleMark } from './google-mark';
 
-/** 로그인 다이얼로그는 닫기(X)보다 로그인 버튼에 먼저 포커스를 둔다. Radix의 onOpenAutoFocus에 넘긴다. */
+/** 닫기(X)보다 로그인 버튼에 먼저 포커스를 두려고 Radix의 onOpenAutoFocus에 넘긴다. */
 export function focusGoogleLogin(event: Event) {
   const target = event.currentTarget;
   if (!(target instanceof HTMLElement)) return;

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** AI 말풍선. 아바타 오른쪽에 말풍선을, 그 아래(아바타 폭만큼 들여서)에 선택지·결과 같은 children을 둔다. */
+/** 아바타 오른쪽에 말풍선을, 그 아래(아바타 폭만큼 들여서)에 선택지·결과 같은 children을 둔다. */
 export function AssistantBubble({
   text,
   children,

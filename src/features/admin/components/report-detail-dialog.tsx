@@ -19,7 +19,6 @@ import { RatingStars } from '@/features/reviews/components/rating-stars';
 import { DetailField } from './detail-field';
 import { ReportOutcomeChip } from './report-outcome-chip';
 
-/** 신고 한 건의 전체 내용. 대기 중이면 아래에 처리 버튼을 두고, 누르면 확인을 한 번 더 받는다(onChoose). */
 export function ReportDetailDialog({
   report,
   open,

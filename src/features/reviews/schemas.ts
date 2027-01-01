@@ -3,16 +3,17 @@ import { z } from 'zod';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/lib/api/schema';
 
+/** 백엔드는 내용을 1자부터 받지만 S-14 시안대로 10자 이상을 받는다. */
 const REVIEW_CONTENT_MIN = 10;
 export const REVIEW_CONTENT_MAX = 2000;
 export const REPORT_DETAIL_MAX = 500;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-/** 실수로 자릿수를 더 넣은 값을 막는 상한(1억 원). 백엔드는 0 이상만 검사한다. */
+/** 백엔드는 0 이상만 검사해서, 실수로 자릿수를 더 넣은 값을 1억 원에서 막는다. */
 const PAID_AMOUNT_MAX = 100_000_000;
 const SEOUL_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-/** 백엔드가 방문일을 한국 시간 기준 오늘까지만 받는다. 서울은 서머타임이 없어 9시간을 더해 날짜만 뗀다. */
+/** 백엔드가 방문일을 한국 시간 오늘까지만 받고, 서울은 서머타임이 없어 9시간을 더해 날짜만 뗀다. */
 export function todayInSeoul(now = Date.now()) {
   return new Date(now + SEOUL_OFFSET_MS).toISOString().slice(0, 10);
 }
@@ -27,10 +28,7 @@ export type ReviewFormErrorKey =
   | 'cannotClear'
   | 'invalid';
 
-/**
- * 백엔드는 내용을 1자부터 받지만 S-14 시안대로 10자 이상을 받는다. 메시지는 reviews.form.errors의 키다.
- * PATCH는 빈 값을 "바꾸지 않음"으로 보므로, 수정할 때 이미 있는 방문일·결제 금액은 지울 수 없다(keep).
- */
+/** PATCH는 빈 값을 "바꾸지 않음"으로 보므로, 수정할 때 이미 있는 방문일·결제 금액은 지울 수 없다(keep). */
 export function buildReviewFormSchema({
   today = todayInSeoul(),
   keep = { visitedOn: false, paidAmount: false },
@@ -105,7 +103,7 @@ export function reviewFormErrorKey(
 export type ReportReason =
   components['schemas']['ReviewReportRequest']['reason'];
 
-/** 화면에 보이는 순서. 시안의 네 가지에 백엔드의 허위 정보를 더했다. */
+/** 화면에 보이는 순서이고, 시안의 네 가지에 백엔드의 허위 정보를 더했다. */
 export const REPORT_REASONS = [
   'PRIVACY',
   'SPAM',
@@ -122,7 +120,7 @@ export const reportFormSchema = z.object({
 export type ReportFormInput = z.input<typeof reportFormSchema>;
 export type ReportForm = z.output<typeof reportFormSchema>;
 
-/** INVALID_INPUT의 fieldErrors 중 폼에 있는 칸만 골라 setError에 넘길 이름으로 돌려준다. 백엔드 reason 문구는 쓰지 않는다. */
+/** 백엔드 reason 문구는 쓰지 않고, 폼에 있는 칸 이름만 골라 setError에 넘기게 돌려준다. */
 export function invalidFields<F extends string>(
   error: unknown,
   fields: readonly F[],

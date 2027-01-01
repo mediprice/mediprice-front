@@ -10,10 +10,7 @@ import {
   readPermission,
 } from './geolocation';
 
-/**
- * 권한 상태를 구독하고, locate()를 부를 때만 위치를 묻는다. 위치는 화면 상태로만 두고 저장하지 않는다.
- * 권한을 읽기 전에는 permission이 'checking'이다.
- */
+/** locate()를 부를 때만 위치를 묻고, 위치는 화면 상태로만 두고 저장하지 않는다. */
 export function useGeolocation() {
   const [permission, setPermission] = useState<LocationPermission>('checking');
   const [location, setLocation] = useState<LocationState>({ status: 'idle' });

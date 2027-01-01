@@ -28,10 +28,7 @@ import { useMapSearch } from './use-map-search';
 import { useMapSelection } from './use-map-selection';
 import { useNearbyResults } from './use-nearby-results';
 
-/**
- * 지도 탭. 처음부터 지도가 화면 전체이고, 내 위치(못 쓰면 시청·도청) 기준 반경 안의 가격 공개 병원을 핀으로 보여 준다.
- * 모바일은 지도 위 시트(목록 → 핀을 누르면 요약 카드 → 펼치면 공개 가격 항목), 데스크톱은 같은 마크업을 왼쪽 패널 + 오른쪽 지도로 푼다.
- */
+/** 모바일은 지도 위 시트, 데스크톱은 같은 마크업을 왼쪽 패널 + 오른쪽 지도로 푼다. */
 export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   const t = useTranslations('map');
   const tField = useTranslations('home.categories');
@@ -77,7 +74,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   }
 
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
-  /** 목록에서 병원으로 들어갈 때의 스크롤과 누른 줄. 목록으로 돌아오면 그 자리와 포커스를 되살린다. */
+  /** 목록으로 돌아오면 병원으로 들어갈 때의 스크롤 자리와 누른 줄의 포커스를 되살린다. */
   const listReturn = useRef<{ scrollTop: number; rowId: string } | null>(null);
   const previousId = useRef(selectedId);
 
@@ -113,18 +110,14 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
       ? t('actions.myLocationLogin')
       : t('actions.myLocation');
 
-  const overlay = (
-    <MapOverlayBar
-      item={item}
-      itemName={itemName}
-      isItemPending={itemDetail.isPending}
-      field={field}
-      onFieldChange={changeField}
-      onClearItem={clearItem}
-      variant="floating"
-      className="pointer-events-auto"
-    />
-  );
+  const overlayProps = {
+    item,
+    itemName,
+    isItemPending: itemDetail.isPending,
+    field,
+    onFieldChange: changeField,
+    onClearItem: clearItem,
+  };
 
   const notice = state.notice && (
     <LocationNoticeBanner
@@ -169,7 +162,11 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
         />
       )}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] px-page lg:hidden">
-        {overlay}
+        <MapOverlayBar
+          {...overlayProps}
+          variant="floating"
+          className="pointer-events-auto"
+        />
       </div>
       {state.canSearchHere && (
         <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top,0px)+7.75rem)] flex justify-center px-3 lg:top-4">
@@ -235,15 +232,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
   ) : (
     <>
       <div className="pt-4 px-page pb-3 max-lg:hidden">
-        <MapOverlayBar
-          item={item}
-          itemName={itemName}
-          isItemPending={itemDetail.isPending}
-          field={field}
-          onFieldChange={changeField}
-          onClearItem={clearItem}
-          variant="panel"
-        />
+        <MapOverlayBar {...overlayProps} variant="panel" />
       </div>
       {notice && <div className="max-lg:hidden">{notice}</div>}
       {listHead}
@@ -293,7 +282,7 @@ export function MapTabView({ initialParams }: { initialParams: MapParams }) {
             />
           ) : (
             <>
-              {/** 모바일은 숨김 높이가 짧게 남도록 위치 안내를 머리가 아닌 목록 위에 둔다. */}
+              {/* 모바일은 숨김 높이가 짧게 남도록 위치 안내를 머리가 아닌 목록 위에 둔다. */}
               {notice && <div className="lg:hidden">{notice}</div>}
               <NearbyRows
                 query={query}

@@ -15,10 +15,7 @@ import { useLocationConsent } from './use-location-consent';
 
 const currentPath = () => window.location.pathname + window.location.search;
 
-/**
- * 지도 밖 화면(항목 가격·AI 찾기)에서 기기 위치를 쓰는 흐름. 로그인 → 위치 동의 → 브라우저 권한 순서는 지도와 같다.
- * 권한이 이미 있고 동의도 있으면 들어올 때 한 번 위치를 잡는다. 잡을 때마다 이용 사실을 한 번 기록한다.
- */
+/** 지도 밖 화면(항목 가격·AI 찾기)도 지도와 같은 순서(로그인 → 위치 동의 → 브라우저 권한)로 기기 위치를 쓴다. */
 export function useDeviceLocation({
   autoLocate,
   onLocated,
@@ -48,7 +45,6 @@ export function useDeviceLocation({
     }
   }
 
-  /** 로그인하지 않았으면 로그인 창, 동의가 없으면 동의 창, 둘 다 있으면 위치를 찾는다. */
   function requestLocation() {
     if (access === null) return;
     if (access === 'signedOut') {

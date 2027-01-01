@@ -8,10 +8,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useIsOnline } from './connection-banner';
 import { useToastStore } from './toast-store';
 
-/**
- * 화면 아래에 붙은 바(탭바·비교함·병원 상세의 하단 버튼)가 차지한 높이. 바마다 높이를 알릴 필요 없이 화면 아래쪽 가운데를
- * 짚어 고정된 요소를 찾고, 바가 위아래로 겹쳐 있으면 그 위를 다시 짚는다. 시트·대화상자는 알림보다 아래 층이라 세지 않는다.
- */
+/** 바마다 높이를 알릴 필요 없이 화면 아래쪽 가운데를 짚어 고정된 바(탭바·비교함 등)가 차지한 높이를 잰다. */
 function coveredBottom(self: Element | null) {
   let top = window.innerHeight;
   for (let i = 0; i < 3; i++) {
@@ -34,10 +31,7 @@ function coveredBottom(self: Element | null) {
 const SURFACE =
   'pointer-events-auto rounded-3xl bg-text-primary text-body-sm text-bg shadow-float transition-[opacity,translate] duration-200 ease-enter starting:translate-y-2 starting:opacity-0';
 
-/**
- * 결과 알림과 연결 끊김 알약. 화면 아래에 붙은 바 바로 위(없으면 화면 아래)에 뜬다. 낭독기에는 role=status로 한 번 읽힌다.
- * 포커스를 옮기지 않아 하던 일을 방해하지 않고, 가리키거나 포커스가 있는 동안에는 사라지지 않는다.
- */
+/** 포커스를 옮기지 않아 하던 일을 방해하지 않고, 가리키거나 포커스가 있는 동안에는 사라지지 않는다. */
 export function Toaster() {
   const t = useTranslations('common');
   const toast = useToastStore((state) => state.toast);

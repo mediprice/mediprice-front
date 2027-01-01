@@ -18,10 +18,7 @@ import { LoadMore } from './load-more';
 import { ResultsError } from './results-error';
 import { ResultsLayout } from './results-layout';
 
-/**
- * 고른 분류의 항목. codes가 없으면(분류 목록을 불러오는 중) 같은 자리에 뼈대만 그린다.
- * 오른쪽 열(모바일은 목록 아래)은 목록이 온 뒤에 붙인다. 뼈대보다 목록이 짧을 때 위로 끌려 올라오지 않게 하려는 것이다.
- */
+/** 오른쪽 열은 목록이 온 뒤에 붙여, 뼈대보다 목록이 짧을 때 위로 끌려 올라오지 않게 한다. */
 export function CategoryItems({
   codes,
   region,
@@ -81,7 +78,6 @@ export function CategoryItems({
           <>
             <ItemGroupList
               pages={pages}
-
               region={region}
               headingAs="h3"
               omitSharedMajor

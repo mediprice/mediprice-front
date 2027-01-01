@@ -8,9 +8,9 @@ import unusedImports from 'eslint-plugin-unused-imports';
 
 const TESTS = ['**/*.test.{ts,tsx}'];
 
-/** 의존 방향(docs/coding-convention.md 2.2). 아래 계층은 위 계층을 import하지 않는다. */
+/** 아래 계층은 위 계층을 import하지 않는다(docs/coding-convention.md 2.2). */
 function layerBoundaries() {
-  // flat config는 같은 파일에 걸린 no-restricted-imports 중 마지막 것만 쓰므로, 파일 묶음마다 패턴을 합쳐 한 번만 건다.
+  /** flat config는 같은 파일에 걸린 no-restricted-imports 중 마지막 것만 쓰므로 파일 묶음마다 패턴을 합쳐 한 번만 건다. */
   const restrict = (files, patterns, ignores = TESTS) => ({
     files,
     ignores,
@@ -68,7 +68,7 @@ const SHADCN_ALIASES =
   'background|foreground|card|card-foreground|popover|popover-foreground|primary-foreground|secondary|secondary-foreground|muted|muted-foreground|accent|accent-foreground|destructive|ring';
 const COLOR_UTILITIES =
   'bg|text|border|ring|outline|fill|stroke|from|via|to|divide|placeholder|decoration|accent|caret';
-/** 기본 팔레트, white/black, shadcn 별칭 색과 Tailwind 기본 글자 크기. 우리 코드는 globals.css의 Figma 토큰만 쓴다. */
+/** globals.css의 Figma 토큰만 쓰도록 기본 팔레트, white/black, shadcn 별칭 색과 Tailwind 기본 글자 크기를 막는다. */
 const RAW_STYLE = `/(^|[\\s:])-?(${COLOR_UTILITIES})-((${TAILWIND_PALETTE})-[0-9]+|white|black|${SHADCN_ALIASES})\\b|(^|[\\s:])text-(xs|sm|base|lg|[2-9]?xl)\\b/`;
 
 /** 화면 문구·디자인 토큰·날짜 포맷 규칙(docs/coding-convention.md 8장, 12장). */

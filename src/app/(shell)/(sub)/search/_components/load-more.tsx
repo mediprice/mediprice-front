@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { useWhenOnline } from '@/features/feedback/require-online';
 import { errorMessageKey } from '@/lib/api/error-message';
 
-/** "더 보기"와 그 실패 배너. 실패해도 이미 본 결과는 그대로 둔다. */
 export function LoadMore({
   hasNextPage,
   isFetchingNextPage,

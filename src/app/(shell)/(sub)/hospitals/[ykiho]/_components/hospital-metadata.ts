@@ -10,7 +10,7 @@ type Translate = Awaited<
   ReturnType<typeof getTranslations<'hospitals.detail'>>
 >;
 
-/** 병원 이름과 시도·시군구를 제목·설명에 넣는다. 항목·세부 항목 파라미터가 붙은 주소도 canonical은 병원 하나다. */
+/** 항목·세부 항목 파라미터가 붙은 주소도 canonical은 병원 하나다. */
 export function buildHospitalMetadata({
   ykiho,
   hospital,
@@ -20,7 +20,6 @@ export function buildHospitalMetadata({
   ykiho: string;
   hospital: Hospital | null;
   t: Translate;
-  /** og:site_name(metadata.title). */
   siteName: string;
 }): Metadata {
   const canonical = `/hospitals/${encodeURIComponent(ykiho)}`;

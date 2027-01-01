@@ -9,10 +9,7 @@ import { NAVIGATE_EVENT } from '@/lib/navigation/start-navigation';
 /** 응답이 끝내 오지 않거나 이동이 취소돼 주소가 바뀌지 않아도 막대가 남지 않게 한다. */
 const GIVE_UP_MS = 10_000;
 
-/**
- * 링크를 누르거나 `startNavigation()`을 부른 뒤 다음 화면이 그려질 때까지 화면 맨 위에 얇은 막대를 보여 준다. 항목·병원 화면은
- * 서버에서 가격을 읽은 뒤 그리므로(진짜 404를 지키려고 loading.tsx를 두지 않는다) 그동안 누른 것이 먹혔는지 알려 준다.
- */
+/** 항목·병원 화면은 진짜 404를 지키려고 loading.tsx 없이 그리므로 그동안 누른 것이 먹혔는지 막대로 알린다. */
 export function NavigationProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -26,7 +23,7 @@ export function NavigationProgress() {
         setPendingFrom(current);
       }
     }
-    /** window에 건 리스너는 캡처 여부와 상관없이 건 순서대로 불린다. 연결 안내가 막았는지는 모두 불린 뒤에 본다. */
+    /** window 리스너는 건 순서대로 불리므로 연결 안내가 막았는지는 모두 불린 뒤에 본다. */
     function onNavigate(event: Event) {
       queueMicrotask(() => {
         if (!event.defaultPrevented) setPendingFrom(current);
@@ -47,7 +44,7 @@ export function NavigationProgress() {
     return () => window.clearTimeout(timer);
   }, [pendingFrom]);
 
-  /** 화면이 바뀌면 끝난 것이다. 뒤로 가기처럼 다른 경로로 바뀌어도 같다. */
+  /** 뒤로 가기처럼 다른 경로로 바뀌어도 주소가 달라지면 끝난 것으로 본다. */
   const isPending = pendingFrom !== null && pendingFrom === current;
   if (!isPending) return null;
   return (

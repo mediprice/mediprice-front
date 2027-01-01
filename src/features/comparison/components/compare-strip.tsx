@@ -31,10 +31,7 @@ const cssVars = (vars: Record<`--${string}`, string>) => vars as CSSProperties;
 
 const at = (position: number) => cssVars({ '--pos': `${position * 100}%` });
 
-/**
- * 여러 병원의 가격을 막대 하나에 번호 점으로 찍는다. 가까운 점은 위로 쌓지 않고 "2·3"처럼 번호를 합친 점 하나로 둔다.
- * 장식(aria-hidden)이고 같은 내용은 옆의 목록이 글자로 전한다. 평균·최저·최고 라벨을 붙인다.
- */
+/** 장식(aria-hidden)이고 같은 내용은 옆의 목록이 글자로 전한다. */
 export function CompareStrip({
   domain,
   markers,
@@ -76,7 +73,7 @@ export function CompareStrip({
             className={cn('absolute inset-y-0 left-(--pos) w-0', fade)}
             style={at(cluster.position)}
           >
-            {/** 합친 번호는 넓어서 양 끝에서는 막대 안쪽으로 밀고, 줄기만 정확한 자리에 둔다. */}
+            {/* 합친 번호는 넓어서 양 끝에서는 막대 안쪽으로 밀고, 줄기만 정확한 자리에 둔다. */}
             <CompareNumber
               value={cluster.numbers}
               isLowest={cluster.isLowest}

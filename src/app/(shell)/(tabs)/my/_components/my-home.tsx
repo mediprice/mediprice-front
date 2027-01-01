@@ -33,7 +33,7 @@ export function MyHome() {
   if (status === 'pending') {
     return (
       <>
-        {/** 로그인 여부를 아직 모르므로 두 모양 모두에 맞는 제목 한 줄과 카드 하나로 자리를 잡는다(대부분은 로그인 안내 카드가 된다). */}
+        {/* 로그인 여부를 아직 모르므로 두 모양 모두에 맞는 제목 한 줄과 카드 하나로 자리를 잡는다. */}
         <MyPageHeader column="md">
           <div role="status">
             <Skeleton className="h-8 w-28 lg:h-10.5" />
@@ -92,7 +92,7 @@ export function MyHome() {
           </div>
         </div>
       </MyPageHeader>
-      {/** 내 정보 홈은 설명이 붙은 이 목록이 곧 메뉴다. 같은 다섯 곳을 옆 메뉴로 또 보이지 않는다(옆 메뉴는 하위 화면에서만). */}
+      {/* 내 정보 홈은 이 목록이 곧 메뉴라 같은 다섯 곳을 옆 메뉴로 또 보이지 않는다. */}
       <MySubPageBody isHub>
         <MyMenuList />
         <Link

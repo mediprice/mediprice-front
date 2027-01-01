@@ -1,16 +1,17 @@
 export type Deployment = {
   nodeEnv: string | undefined;
-  /** Vercel 시스템 환경변수 VERCEL_ENV(production·preview·development). Vercel 밖에서는 없다. */
+  /** Vercel 시스템 환경변수 VERCEL_ENV(production·preview·development)이며, Vercel 밖에서는 없다. */
   vercelEnv: string | undefined;
 };
 
-/** 네이버 지도 SDK(naver-sdk.ts)가 불러오는 출처. SDK가 페이지 scheme을 따라 http/https를 고르므로 scheme 없이 쓴다(https 페이지에서는 https만 허용된다). 인증·스타일은 JSONP 스크립트, 오류 수집은 nelo로 간다. */
+/** 네이버 지도 SDK(naver-sdk.ts)가 페이지 scheme을 따라 http/https를 고르므로 출처를 scheme 없이 쓴다. */
 const NAVER_MAP_SCRIPT = [
   'oapi.map.naver.com',
   '*.map.naver.net',
   'nrbe.pstatic.net',
 ];
 const NAVER_MAP_IMG = ['*.map.naver.net', 'static.naver.net', '*.pstatic.net'];
+/** SDK의 오류 수집은 nelo로 간다. */
 const NAVER_MAP_CONNECT = [
   'oapi.map.naver.com',
   '*.map.naver.net',
@@ -24,7 +25,7 @@ const CLOUDFLARE_INSIGHTS = {
   connect: ['cloudflareinsights.com'],
 };
 
-/** Vercel 미리보기 툴바(댓글)가 쓰는 출처. 운영 배포에는 넣지 않는다. */
+/** Vercel 미리보기 툴바(댓글)가 쓰는 출처라 운영 배포에는 넣지 않는다. */
 const VERCEL_TOOLBAR = {
   script: ['https://vercel.live'],
   style: ['https://vercel.live'],
@@ -34,8 +35,9 @@ const VERCEL_TOOLBAR = {
   frame: ['https://vercel.live'],
 };
 
-/** nonce 없이 정적 렌더링·CDN 캐시를 지키는 정책이라 인라인 스크립트는 허용하고, 그 밖의 지시어로 외부 전송·프레이밍·base 주입을 막는다. 개발 서버는 React 디버깅에 eval이 필요하다. */
+/** nonce 없이 정적 렌더링·CDN 캐시를 지키려고 인라인 스크립트는 허용하고, 나머지 지시어로 외부 전송·프레이밍을 막는다. */
 export function contentSecurityPolicy({ nodeEnv, vercelEnv }: Deployment) {
+  /** 개발 서버는 React 디버깅에 eval이 필요하다. */
   const isDev = nodeEnv === 'development';
   const toolbar = vercelEnv === 'preview' ? VERCEL_TOOLBAR : null;
   const directive = (name: string, ...sources: (string[] | undefined)[]) =>
@@ -101,7 +103,7 @@ function securityHeaders(deployment: Deployment) {
   ];
 }
 
-/** BFF가 중계한 응답은 문서로 열려도 아무것도 실행하지 않게 한다. Next는 같은 키면 뒤의 규칙을 쓴다. */
+/** BFF가 중계한 응답은 문서로 열려도 아무것도 실행하지 않게 하며, Next는 같은 키면 뒤의 규칙을 쓴다. */
 const BFF_CONTENT_SECURITY_POLICY =
   "default-src 'none'; frame-ancestors 'none'; sandbox";
 

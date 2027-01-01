@@ -8,7 +8,7 @@ import {
 } from '@/features/claims/schemas';
 import { cn } from '@/lib/utils';
 
-/** 침해 내용 칸. 글자 수는 접수할 때처럼 앞뒤 공백을 빼고 센다. */
+/** 글자 수는 접수할 때처럼 앞뒤 공백을 빼고 센다. */
 export function ClaimDescriptionField({
   id,
   text,
@@ -16,7 +16,7 @@ export function ClaimDescriptionField({
   ...props
 }: Omit<ComponentProps<'textarea'>, 'id'> & {
   id: string;
-  /** 지금 입력된 글(글자 수 표시용). 입력은 register로 받는다. */
+  /** 글자 수 표시에만 쓰고, 입력은 register로 받는다. */
   text: string;
   error?: string;
 }) {

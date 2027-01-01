@@ -29,10 +29,7 @@ export type ItemDetail = Pick<
   'code' | 'name' | 'mdivCode' | 'mdivName' | 'sdivName'
 >;
 
-/**
- * AI는 항목 코드와 고른 이유만 주고, 이름과 가격은 항상 공개 데이터 API에서 가져온다. 이름을 찾은 항목만 카드로 보여 준다.
- * 사용자가 장소를 말했으면(scope) 그 시도·시군구의 요약을 보여 주고, 병원별 가격 링크도 같은 조건으로 연다.
- */
+/** AI는 항목 코드와 고른 이유만 주고, 이름과 가격은 항상 공개 데이터 API에서 가져온다. */
 export function ResultItemCard({
   item,
   detail,
@@ -41,6 +38,7 @@ export function ResultItemCard({
 }: {
   item: TurnItem;
   detail: ItemDetail;
+  /** 사용자가 말한 장소이고, 요약과 병원별 가격 링크를 같은 지역 조건으로 연다. */
   scope: AreaScope;
   isReasonShared?: boolean;
 }) {
@@ -60,12 +58,12 @@ export function ResultItemCard({
 
   const href =
     `/items/${encodeURIComponent(item.code)}${query ? `?${query}` : ''}` as const;
-  /** AI가 쉬운 말로 적은 이유가 있으면 그것을 제목으로 올리고, 공개 자료의 항목 이름("근골격계-슬관절 · 일반")은 아래에 작게 둔다. 다른 후보와 이유가 같으면 제목이 겹치므로 항목 이름을 제목으로 쓴다. */
+  /** AI가 쉬운 말로 적은 이유를 제목으로 올리되, 다른 후보와 이유가 같으면 제목이 겹치므로 항목 이름을 쓴다. */
   const plainName =
     !isReasonShared && isShownReason(item.reason) ? item.reason : null;
   const heading = (
     <>
-      {/** 분야 이름이 항목 이름과 같으면 같은 말이 되풀이되므로 다를 때만 보인다. */}
+      {/* 분야 이름이 항목 이름과 같으면 같은 말이 되풀이되므로 다를 때만 보인다. */}
       {!plainName && field && field !== itemName && field !== detail.name && (
         <p className="text-caption-strong text-text-secondary">
           {t('path', { field })}
@@ -78,7 +76,7 @@ export function ResultItemCard({
     </>
   );
 
-  /** 장소를 알면 병원을 찾는 일이 먼저다: 지도와 주변 병원 목록을 크게 두고, 지역 평균은 한 줄로 줄인다. */
+  /** 장소를 알면 병원 찾기가 먼저라 지도와 주변 병원 목록을 크게 두고, 지역 평균은 한 줄로 줄인다. */
   if (scope.near) {
     const average = summary.data?.avgPrice;
     return (
@@ -147,7 +145,7 @@ export function ResultItemCard({
             <ChevronRight aria-hidden="true" />
           </Link>
         </Button>
-        {/** 지역을 말하지 않았으면 내 주변 지도로도 갈 수 있게 한다. 지도가 위치 게이트(로그인·동의)를 맡는다. */}
+        {/* 지역을 말하지 않았으면 내 주변 지도로도 가게 하고, 위치 게이트(로그인·동의)는 지도가 맡는다. */}
         {scope.kind === 'default' && (
           <Button
             asChild

@@ -16,10 +16,7 @@ function PendingMark() {
   return pending ? <span data-nav-pending hidden /> : null;
 }
 
-/**
- * 현재 경로면 aria-current="page"를 붙인다. 활성 스타일은 부모가 `nav-on:`(globals.css)으로 준다:
- * 누른 직후 다음 화면이 오기 전에도 누른 항목이 선택 색이 되고, 그동안 이전 항목은 풀린다.
- */
+/** 활성 스타일은 부모가 `nav-on:`(globals.css)으로 줘서 다음 화면이 오기 전에도 누른 항목이 선택 색이 된다. */
 export function NavLink({
   href,
   children,

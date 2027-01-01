@@ -30,6 +30,7 @@ export async function generateMetadata({
 
 const POPULAR_CHIP_COUNT = 6;
 
+/** 순위가 모자라면 홈과 같이 고른 목록을 쓴다. */
 async function popularChips(
   tItems: Awaited<ReturnType<typeof getTranslations<'home.popular.items'>>>,
 ) {
@@ -42,7 +43,7 @@ async function popularChips(
       }));
 }
 
-/** S-02 검색 결과. URL(type·q·region·category·code)이 화면 상태 전부라 그대로 공유할 수 있다. */
+/** URL(type·q·region·category·code)이 화면 상태 전부라 그대로 공유할 수 있다. */
 export default async function SearchPage({
   searchParams,
 }: PageProps<'/search'>) {
@@ -71,7 +72,6 @@ export default async function SearchPage({
 
   const type = state.mode === 'prompt' ? state.type : state.mode;
   const keyword = state.mode === 'prompt' ? '' : state.keyword;
-  /** 검색어를 쓰기 전에는 많이 본 항목을 권한다. 순위가 모자라면 홈과 같이 고른 목록을 쓴다. */
   const popular =
     state.mode === 'prompt' && type === 'item'
       ? await popularChips(await getTranslations('home.popular.items'))

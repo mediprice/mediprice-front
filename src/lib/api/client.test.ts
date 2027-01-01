@@ -27,7 +27,6 @@ function setup() {
   return { client, onSessionExpired };
 }
 
-/** 처음 `failures`번은 401, 이후에는 성공하는 핸들러 */
 function failThenSucceed(failures: number) {
   let calls = 0;
   server.use(

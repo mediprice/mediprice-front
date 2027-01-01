@@ -21,7 +21,6 @@ import { ReviewCard } from './review-card';
 import { SectionError } from './section-error';
 import { useStickyError } from './use-sticky-error';
 
-/** 병원 후기 목록. 작성·수정·삭제·신고는 로그인이 필요해 누를 때 로그인을 먼저 묻는다. */
 export function ReviewSection({ ykiho }: { ykiho: string }) {
   const t = useTranslations('hospitals.detail.reviews');
   const tReviews = useTranslations('reviews.section');

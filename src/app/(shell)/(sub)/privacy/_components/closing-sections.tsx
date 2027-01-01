@@ -7,7 +7,7 @@ import { LegalTable } from '@/features/legal/components/legal-table';
 import { PendingFact } from '@/features/legal/components/pending-fact';
 import { parseLegalDate } from '@/features/legal/legal-date';
 
-/** 처리방침에 안내하는 권익침해 상담·신고 기관(2026-11 확인). 번호나 주소가 바뀌면 함께 고친다. */
+/** 2026-11에 확인한 값이라 기관의 번호나 주소가 바뀌면 함께 고친다. */
 const AGENCIES = [
   { key: 'kopico', website: 'https://www.kopico.go.kr' },
   { key: 'kisa', website: 'https://privacy.kisa.or.kr' },
@@ -18,7 +18,6 @@ const AGENCIES = [
 const LINK =
   'touch-target inline-block text-primary-text underline underline-offset-4 wrap-anywhere hover:decoration-2';
 
-/** 16~17항: 권익침해 구제 방법, 처리방침 변경과 이력. */
 export function ClosingSections() {
   const t = useTranslations('legal.privacy');
   const format = useFormatter();

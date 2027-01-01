@@ -14,15 +14,15 @@ type RangeBarProps = {
   min: number | null | undefined;
   max: number | null | undefined;
   average?: number | null;
-  /** 점으로 찍을 값(예: 이 병원 가격). 파란 점으로 찍는다. 점이 없는 막대는 평균이 늘 가운데라 아무것도 알려 주지 않아 받지 않는다(docs 14장). */
+  /** 점이 없는 막대는 평균이 늘 가운데라 아무것도 알려 주지 않으므로 값은 필수다(docs 14장). */
   value: number;
-  /** 점 위 이름(예: "이 병원"). 번역한 문자열을 넘긴다. */
+  /** 점 위 이름(예: "이 병원")으로, 번역한 문자열을 넘긴다. */
   valueLabel: string;
   /** md는 금액 라벨이 붙은 막대, sm은 목록 행의 라벨 없는 작은 막대다. */
   size?: Size;
-  /** sm에서 평균 눈금 아래에 작은 "평균" 라벨을 붙인다. 목록에서 한 번만 켠다. */
+  /** sm에서 평균 눈금 아래에 작은 "평균" 라벨을 붙이며, 목록에서 한 번만 켠다. */
   showAverageTick?: boolean;
-  /** 값을 평균과 견준 방향. 넘기면 화면 낭독 문장에 높다·낮다를 붙이고, 비교하기 어려운 값(구성이 다른 세부 항목)이면 넘기지 않는다. */
+  /** 넘기면 낭독 문장에 높다·낮다를 붙이고, 비교하기 어려운 값(구성이 다른 세부 항목)이면 넘기지 않는다. */
   comparison?: 'below' | 'above' | 'same' | null;
   className?: string;
 };
@@ -55,10 +55,7 @@ function position(scale: RangeScale, value: number) {
   } as CSSProperties;
 }
 
-/**
- * 값이 최저–평균–최고 사이 어디인지 보여 주는 막대. 평균이 가운데인 구간별 눈금이라 극단값이 있어도 점이 퍼지고, 양 끝 라벨은 실제 최저·최고를 쓴다. 범위가 없으면 그리지 않는다. 막대는 장식이고 의미는 sr-only 문장으로 전한다
- * (md는 범위와 값 위치, sm은 값 위치만). 처음 보일 때 왼쪽부터 그려진다.
- */
+/** 막대는 장식이고 의미는 sr-only 문장으로 전하며(md는 범위와 값 위치, sm은 값 위치만), 범위가 없으면 그리지 않는다. */
 export function RangeBar({ min, max, ...props }: RangeBarProps) {
   if (min == null || max == null || !hasRange(min, max)) return null;
   return <RangeBarBody min={min} max={max} {...props} />;

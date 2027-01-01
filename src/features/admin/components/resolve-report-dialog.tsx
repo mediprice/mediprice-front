@@ -24,7 +24,7 @@ const COPY = {
   },
 } as const;
 
-/** 처리 확인. 낙관적 갱신 없이 성공한 뒤에만 목록을 다시 받고, 다른 운영자가 먼저 처리했으면(409) 그 사실을 다이얼로그 안에서 알린다. */
+/** 낙관적 갱신을 하지 않아, 다른 운영자가 먼저 처리했으면(409) 그 사실을 다이얼로그 안에서 알린다. */
 export function ResolveReportDialog({
   report,
   action,

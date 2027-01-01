@@ -25,7 +25,7 @@ function nullPaths(value: unknown, path: string): string[] {
   return [];
 }
 
-/** 출시 전에만 `pnpm launch:check`(LAUNCH_CHECK=1)로 돌린다. 평소 테스트에서는 건너뛴다. */
+/** 출시 전에만 `pnpm launch:check`(LAUNCH_CHECK=1)로 돌리고, 평소 테스트에서는 건너뛴다. */
 describe.skipIf(process.env.LAUNCH_CHECK !== '1')(
   '출시 전 법적 고지 설정',
   () => {

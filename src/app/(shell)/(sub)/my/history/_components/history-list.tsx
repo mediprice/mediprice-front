@@ -33,7 +33,7 @@ export function HistoryList() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const removeOptions = historyMutations.remove();
-  /** 연달아 지우면 mutate별 콜백은 마지막 것만 불리므로 옵션 단계에서 실패를 받는다. 되돌리기는 그대로 둔다. */
+  /** 연달아 지우면 mutate별 콜백은 마지막 것만 불리므로 옵션 단계에서 실패를 받는다. */
   const remove = useMutation({
     ...removeOptions,
     onError: (error, id, result, context) => {

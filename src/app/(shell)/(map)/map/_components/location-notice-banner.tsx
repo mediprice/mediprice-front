@@ -24,10 +24,7 @@ const DESCRIPTION_KEY = {
   deferred: 'deferredDescription',
 } as const;
 
-/**
- * 현재 위치 대신 지역 중심으로 보여 준다는 안내. 항목이 있으면 가격 목록(S-06)으로 돌아갈 수 있다.
- * 거부는 브라우저가 기억해 다시 물어도 소용없으므로 버튼 대신 허용하는 방법을 쓴다.
- */
+/** 거부는 브라우저가 기억해 다시 물어도 소용없으므로 버튼 대신 허용하는 방법을 쓴다. */
 export function LocationNoticeBanner({
   notice,
   item,
@@ -41,7 +38,7 @@ export function LocationNoticeBanner({
   notice: LocationNotice;
   item: string | null;
   region: ServiceRegion;
-  /** 항목 가격 화면의 필터 쿼리. 목록으로 돌아갈 때 쓴다. */
+  /** 항목 가격 화면의 필터 쿼리로, 목록으로 돌아갈 때 쓴다. */
   back: string | null;
   /** 로그인해야 내 위치를 쓸 수 있다는 것을 버튼을 누르기 전에 알린다. */
   needsLogin: boolean;
@@ -55,7 +52,7 @@ export function LocationNoticeBanner({
 
   return (
     <div role="status" className="border-b border-hairline bg-bg py-3 px-page">
-      {/** 글자를 키우면(좁은 rem 폭) 아이콘을 빼고, 설명·버튼은 제목 줄 아래 전체 폭을 써서 낱말이 세로로 깨지지 않게 한다. */}
+      {/* 글자를 키우면(좁은 rem 폭) 아이콘을 빼고 설명·버튼이 전체 폭을 써서 낱말이 세로로 깨지지 않게 한다. */}
       <div
         className={cn(
           '@container flex flex-col gap-1 rounded-xl p-4',

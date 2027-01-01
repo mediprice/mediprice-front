@@ -8,7 +8,7 @@ import { type DailyUsage, SendCostHint } from './send-cost-hint';
 
 const EXAMPLES = ['manualTherapy', 'shoulder', 'implant', 'shingles'] as const;
 
-/** 시작 화면. 예시를 누르면 그 문장을 바로 보내므로 1회 쓴다는 안내를 함께 둔다. 안내 줄은 세션 확인 전에도 자리를 잡아 화면이 밀리지 않게 한다. */
+/** 예시를 누르면 바로 보내므로 1회 쓴다고 알리고, 안내 줄은 세션 확인 전에도 자리를 잡아 화면이 밀리지 않는다. */
 export function ChatIntro({
   onPick,
   isAnonymous,

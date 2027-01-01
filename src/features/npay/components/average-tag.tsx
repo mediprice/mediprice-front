@@ -13,10 +13,7 @@ const TAG_STYLE = {
   incomparable: { icon: Info, tone: 'text-text-secondary' },
 } as const;
 
-/**
- * 같은 조건 평균과의 차이를 가격 아래에 작은 색 글자로 적는다(줄마다 반복되므로 색 상자를 쓰지 않는다). 색만으로 알리지 않게 아이콘과 문장을 함께 쓴다.
- * 평균의 1/3~3배 밖이면 % 대신 "구성이 달라 비교 어려움"을 쓴다(judgeAgainstAverage). 평균이 없으면 그리지 않는다.
- */
+/** 줄마다 반복되므로 색 상자 대신 작은 색 글자로 적고, 색만으로 알리지 않게 아이콘과 문장을 함께 쓴다. */
 export function AverageTag({
   price,
   average,

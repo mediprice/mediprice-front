@@ -16,7 +16,7 @@ import { showToast } from '@/features/feedback/toast-store';
 
 import { RequiredConsentForm } from './required-consent-form';
 
-/** 로그인 직후나 약관이 바뀐 뒤 필수 동의를 받는 화면. 동의가 필요 없으면(동의를 마쳤거나, 로그인하지 않았거나, 동의를 모르는 예전 백엔드) 돌아갈 경로로 보낸다. */
+/** 동의가 필요 없으면(마쳤거나, 로그인하지 않았거나, 동의를 모르는 예전 백엔드) 돌아갈 경로로 보낸다. */
 export function ConsentStep({ returnTo }: { returnTo: string }) {
   const t = useTranslations('auth.consent');
   const tRequired = useTranslations('auth.required');

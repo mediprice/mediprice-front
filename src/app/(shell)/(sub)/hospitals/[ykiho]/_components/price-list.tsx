@@ -35,7 +35,7 @@ type PriceRow = components['schemas']['HospitalItemPriceResponse'];
 
 const SEARCH_DELAY_MS = 300;
 
-/** 목록 행을 다시 찾을 때 쓰는 값. 선택 카드의 "목록으로 돌아가기"가 고른 행으로 돌아온다. */
+/** 선택 카드의 "목록으로 돌아가기"가 고른 행을 다시 찾을 때 쓰는 값이다. */
 export function priceRowKey(code: string, variant: VariantSelection) {
   return `${code}|${variant.name}|${variant.price ?? ''}`;
 }
@@ -48,7 +48,7 @@ export function PriceList({
 }: {
   ykiho: string;
   selectedItem: string | null;
-  /** 들어올 때 고른 항목의 행. 아직 불러오지 않은 페이지에 있어도 그 분류의 맨 위에 보인다. 목록에서 고를 때는 순서를 바꾸지 않는다. */
+  /** 들어올 때 고른 항목의 행으로, 아직 불러오지 않은 페이지에 있어도 그 분류의 맨 위에 보인다. */
   pinned: { npayCode: string; rows: readonly PriceRow[] } | null;
   onSelect: (
     code: string,

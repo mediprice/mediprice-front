@@ -20,7 +20,6 @@ import { ResultHeader } from './result-header';
 import { ResultsError } from './results-error';
 import { ResultsLayout } from './results-layout';
 
-/** S-02 B 병원 결과. 병원 목록에는 가격이 없다는 안내를 목록 위에 둔다. */
 export function HospitalSearchView({
   keyword,
   region,

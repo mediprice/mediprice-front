@@ -59,7 +59,7 @@ export const npayQueries = {
       staleTime: ONE_HOUR,
     }),
 
-  /** 서울·경기처럼 여러 시도를 한 번에 보내 합친 요약을 받는다. 빈 배열이면 전국이다. */
+  /** 여러 시도를 한 번에 보내 합친 요약을 받으며, 빈 배열이면 전국이다. */
   summaryIn: (
     code: string,
     sidoCodes: readonly string[],
@@ -78,7 +78,7 @@ export const npayQueries = {
         ),
     }),
 
-  /** 시도별 조건에 시군구·종별이 더해진 경우. 조건마다 요약을 받아 합친다. */
+  /** 시도별 조건에 시군구·종별이 더해지면 조건마다 요약을 받아 합친다. */
   summaryOf: (
     code: string,
     conditions: readonly NpayPriceCondition[],
@@ -101,7 +101,7 @@ export const npayQueries = {
         ),
     }),
 
-  /** 항목별 가격 목록의 "더 보기". 조건별 목록을 가격순으로 합치고, 한 번에 새 병원이 20곳 이상 나오게 읽는다. */
+  /** 조건별 목록을 가격순으로 합쳐, 한 번에 새 병원이 20곳 이상 나오게 읽는다. */
   priceList: (
     code: string,
     { conditions, sort }: NpayPriceListParams,

@@ -13,7 +13,6 @@ import { RatingStars } from '@/features/reviews/components/rating-stars';
 
 import { ReportOutcomeChip } from './report-outcome-chip';
 
-/** 목록에서 판단에 필요한 것(사유·설명·후기 앞부분)만 보이고, 전체 내용과 처리는 검토 다이얼로그에서 한다. */
 export function ReportRow({
   report,
   onOpen,

@@ -5,14 +5,13 @@ type NpayCategory = components['schemas']['NpayCategoryResponse'];
 type CategoryNode = { code: string; name: string };
 
 export type CategoryView = {
-  /** 전체 분류(와 홈 분야) 아래의 경로. 마지막이 지금 보는 분류다. */
+  /** 전체 분류(와 홈 분야) 아래의 경로로, 마지막이 지금 보는 분류다. */
   trail: CategoryNode[];
-  /** 항목을 조회할 백엔드 분류 코드와 그 공식 이름 */
+  /** 항목을 조회할 백엔드 분류 코드와 그 공식 이름이다. */
   scopeCodes: string[];
   scopeNames: string[];
-  /** 하위 분류 칩. "전체" 칩은 parentCode로 간다. */
   chips: CategoryNode[];
-  /** "전체" 칩이 가리키는 code 파라미터. undefined면 홈 분야 자체다. */
+  /** "전체" 칩이 가리키는 code 파라미터로, undefined면 홈 분야 자체다. */
   parentCode: string | undefined;
   selectedCode: string | undefined;
 };
@@ -27,7 +26,6 @@ function childrenOf(category: NpayCategory) {
   );
 }
 
-/** 홈 분야(백엔드 대분류 묶음)나 code 파라미터로 지금 보는 분류를 찾는다. 찾지 못하면 null이다. */
 export function resolveCategoryView(
   categories: readonly NpayCategory[],
   { homeCodes, code }: { homeCodes?: readonly string[]; code?: string },
@@ -83,7 +81,6 @@ export function resolveCategoryView(
   return null;
 }
 
-/** 전체 분류에서 홈 분야에 들지 않는 대분류를 가나다순으로 돌려준다. */
 export function otherCategories(
   categories: readonly NpayCategory[],
   homeCodes: readonly string[],

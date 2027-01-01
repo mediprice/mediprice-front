@@ -6,7 +6,7 @@ import { isTimeout } from './upstream';
 
 const LIVENESS_TIMEOUT_MS = 2_000;
 
-/** 연결 실패나 5xx일 때만 true다. 느릴 뿐이면(제한 시간 초과) 로그인을 막지 않는다. DB를 깨우지 않는 liveness만 본다. */
+/** 느릴 뿐이면(제한 시간 초과) 로그인을 막지 않도록 연결 실패나 5xx일 때만 true이며, DB를 깨우지 않는 liveness만 본다. */
 export async function isBackendDown() {
   try {
     const response = await fetch(

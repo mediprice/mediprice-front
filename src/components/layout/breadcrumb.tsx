@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-/** 데스크톱 하위 화면 위쪽의 경로. 모바일은 SubTopBar의 뒤로 가기가 대신하므로 기본으로 숨긴다. */
+/** 모바일은 SubTopBar의 뒤로 가기가 대신하므로 기본으로 숨긴다. */
 export function Breadcrumb({ children }: { children: ReactNode }) {
   const t = useTranslations('common');
   return (

@@ -9,7 +9,7 @@ import { DEFAULT_REGION } from '@/features/regions/service-region';
 import { useApplyFilters } from './use-apply-filters';
 import { useFilterLabels } from './use-filter-labels';
 
-/** 적용된 조건을 하나씩 해제하는 칩. 지역을 해제하면 그 안의 시군구도 함께 풀린다. */
+/** 지역을 해제하면 그 안의 시군구도 함께 풀린다. */
 export function ActiveFilterChips({
   code,
   filters,

@@ -18,7 +18,7 @@ const POLICY_LINKS = [
   { key: 'reviewPolicy', href: '/policy/reviews', emphasized: false },
 ] as const;
 
-/** 운영자 정보 중 정하지 않은 값(null)은 줄째 숨긴다. 법적 문서에서는 "운영자 확정 필요"로 보인다. */
+/** 정하지 않은 값(null)은 줄째 숨긴다(법적 문서에서는 "운영자 확정 필요"로 보인다). */
 function OperatorInfo() {
   const t = useTranslations('common.footer');
   const { operator, privacyOfficer } = LEGAL_FACTS;
@@ -80,16 +80,13 @@ function FooterGroup({
   );
 }
 
-/**
- * 위는 서비스 소개와 링크 묶음(서비스, 약관·정책, 문의), 아래는 데이터 출처와 운영자 정보다.
- * className은 하단 탭바 높이만큼 아래 여백을 줄 때 쓴다(회색 바탕이 끝까지 이어지게).
- */
+/** className은 하단 탭바 높이만큼 아래 여백을 줘 회색 바탕이 끝까지 이어지게 할 때 쓴다. */
 export function SiteFooter({
   className,
   settings,
 }: {
   className?: string;
-  /** 설정 묶음의 줄들(화면 모드, 앱 설치). 도메인 코드라 쓰는 쪽이 넘긴다. */
+  /** 설정 줄(화면 모드, 앱 설치)은 도메인 코드라 쓰는 쪽이 넘긴다. */
   settings: ReactNode;
 }) {
   const t = useTranslations('common.footer');

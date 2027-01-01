@@ -11,7 +11,7 @@ import { POPULAR_ROW_COUNT } from './popular-prices';
 
 type RankedItem = { code: string; name: string };
 
-/** ranked는 최근 30일 로그인 이용자가 많이 본 항목(서버가 읽어 넘긴다). 모바일은 3개, md 4개, xl부터 6개를 보여 준다. */
+/** ranked는 최근 30일 로그인 이용자가 많이 본 항목이다. */
 export function PopularItems({
   ranked = [],
 }: {
@@ -58,7 +58,6 @@ export function PopularItems({
         }
         action={<div className="hidden md:block">{viewAll}</div>}
       />
-      {/** 시안 C: 상자 대신 구분선 목록. 분야 색 타일, 이름과 한 줄 설명, 오른쪽에 평균 가격 하나만 둬서 무엇을 누르는지 바로 보이게 한다. */}
       <List className="flex flex-col divide-y divide-hairline">
         {rows.map((item, index) => (
           <li key={item.code}>

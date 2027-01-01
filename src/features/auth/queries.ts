@@ -23,7 +23,7 @@ export type CurrentUser = components['schemas']['UserResponse'];
 const sessionSchema = z.object({
   authenticated: z.boolean(),
   refreshable: z.optional(z.boolean()),
-  /** BFF가 백엔드 응답을 그대로 담는다. 백엔드 응답은 생성 타입을 믿는다(5.3). */
+  /** BFF가 백엔드 응답을 그대로 담으므로 생성 타입을 믿는다(5.3). */
   user: z.optional(
     z.custom<CurrentUser>(
       (value) => typeof value === 'object' && value !== null,
@@ -35,7 +35,7 @@ export type SessionState = 'authenticated' | 'anonymous' | 'unavailable';
 
 type SessionCheck = { state: SessionState; user?: CurrentUser };
 
-/** 쿠키만 보고 답하는 BFF 세션 확인. Refresh만 남았으면 API 401과 같은 재발급을 함께 기다리고, 세션 만료 이벤트는 내지 않는다. */
+/** Refresh만 남았으면 API 401과 같은 재발급을 함께 기다리고, 세션 만료 이벤트는 내지 않는다. */
 async function checkSession(baseUrl: string): Promise<SessionCheck> {
   let session: z.infer<typeof sessionSchema>;
   try {
@@ -62,7 +62,7 @@ export async function getSession(baseUrl = BFF_BASE): Promise<SessionState> {
   return (await checkSession(baseUrl)).state;
 }
 
-/** 로그인하지 않았거나 토큰이 거부되면(401) 에러가 아니라 `null`이다. 세션 확인이 내 정보까지 담아 오면 다시 묻지 않는다. */
+/** 로그인하지 않았거나 토큰이 거부되면(401) 에러가 아니라 `null`이다. */
 export async function fetchCurrentUser(
   baseUrl = BFF_BASE,
 ): Promise<CurrentUser | null> {
@@ -94,7 +94,7 @@ export const sessionQueries = {
     }),
 };
 
-/** 이전 사용자의 데이터를 지우고 세션을 "로그인 안 함"으로 바꾼다. clear()와 달리 화면의 세션 구독자에게 변경이 전달된다. */
+/** clear()와 달리 화면의 세션 구독자에게 변경이 전달된다. */
 export function markSignedOut(queryClient: QueryClient) {
   queryClient.removeQueries({
     predicate: (query) => query.queryKey[0] !== sessionKeys.all[0],
@@ -140,7 +140,6 @@ export const consentMutations = {
         });
       },
     }),
-  /** 위치 동의를 저장하고 바뀐 동의 현황을 바로 쓴다. */
   agreeLocation: (queryClient: QueryClient) =>
     mutationOptions({
       mutationFn: () =>

@@ -19,7 +19,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** 길찾기에서 "다음부터 바로 열기"로 저장한 지도 앱을 보여 주고 지울 수 있게 한다. 기기에만 저장된 값이다. */
+/** 길찾기의 "다음부터 바로 열기"로 이 기기에만 저장된 값이다. */
 export function DirectionsAppSection() {
   const t = useTranslations('mypage.account.directions');
   const tApps = useTranslations('common.directions.apps');
