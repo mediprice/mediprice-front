@@ -1,6 +1,18 @@
+import { readItem, safeStorage, writeItem } from '@/lib/safe-storage';
+
 export type InstallHintKind = 'prompt' | 'ios';
 
-export const INSTALL_HINT_DISMISSED_KEY = 'mediprice:install-hint-dismissed';
+const INSTALL_HINT_DISMISSED_KEY = 'mediprice:install-hint-dismissed';
+
+/** 저장소를 못 쓰면 닫은 것으로 쳐서 매번 뜨지 않게 한다. */
+export function readInstallHintDismissed(): boolean {
+  if (!safeStorage('local')) return true;
+  return readItem('local', INSTALL_HINT_DISMISSED_KEY) === '1';
+}
+
+export function dismissInstallHint() {
+  writeItem('local', INSTALL_HINT_DISMISSED_KEY, '1');
+}
 
 /** 안드로이드 크롬은 beforeinstallprompt로 설치 창을 띄우고, 그 이벤트가 없는 iOS 사파리는 공유 메뉴를 안내한다. */
 export function installHintKind(input: {

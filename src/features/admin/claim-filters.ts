@@ -7,10 +7,14 @@ type ClaimStatusFilter = (typeof CLAIM_STATUS_FILTERS)[number];
 
 export type ClaimFilters = QueueFilters<ClaimStatusFilter>;
 
-const claimFilters = createQueueFilters(CLAIM_STATUS_FILTERS, 'pending');
+const claimFilters = createQueueFilters(
+  CLAIM_STATUS_FILTERS,
+  'pending',
+  '/admin/claims',
+);
 
 export const parseClaimFilters = claimFilters.parse;
-export const buildClaimFiltersQuery = claimFilters.buildQuery;
+export const buildClaimFiltersHref = claimFilters.buildHref;
 
 const STATUS_CONDITION = {
   pending: 'PENDING',

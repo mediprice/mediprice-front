@@ -9,6 +9,7 @@ import {
   installGuide,
 } from '@/features/onboarding/install-hint';
 import { installPrompt } from '@/features/onboarding/install-prompt';
+import { removeItem, writeItem } from '@/lib/safe-storage';
 
 const ITEM_CLASS =
   'inline-flex min-h-11 items-center gap-1.5 rounded-md text-left text-label text-text-secondary sm:whitespace-nowrap hover:text-text-primary hover:underline lg:min-h-9';
@@ -27,11 +28,9 @@ export function FooterSettings() {
     const system = window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'dark'
       : 'light';
-    try {
-      /** 기기 설정과 같아지면 고른 값을 지워, 그 뒤로는 다시 기기 설정을 따라간다. */
-      if (next === system) localStorage.removeItem('mediprice:theme');
-      else localStorage.setItem('mediprice:theme', next);
-    } catch {}
+    /** 기기 설정과 같아지면 고른 값을 지워, 그 뒤로는 다시 기기 설정을 따라간다. */
+    if (next === system) removeItem('local', 'mediprice:theme');
+    else writeItem('local', 'mediprice:theme', next);
   };
 
   /** 코드로 설치할 수 없는 브라우저면 그 브라우저에서 누를 곳을 알려 준다. */

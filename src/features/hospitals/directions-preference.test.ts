@@ -3,13 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readDirectionsApp, saveDirectionsApp } from './directions-preference';
 
 function stubStorage(store: Record<string, string>) {
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => store[key] ?? null,
-    setItem: (key: string, value: string) => {
-      store[key] = value;
-    },
-    removeItem: (key: string) => {
-      delete store[key];
+  vi.stubGlobal('window', {
+    localStorage: {
+      getItem: (key: string) => store[key] ?? null,
+      setItem: (key: string, value: string) => {
+        store[key] = value;
+      },
+      removeItem: (key: string) => {
+        delete store[key];
+      },
     },
   });
 }
@@ -30,9 +32,11 @@ describe('readDirectionsApp', () => {
   });
 
   it('저장소가 예외를 던지면 null이다', () => {
-    vi.stubGlobal('localStorage', {
-      getItem: () => {
-        throw new Error('blocked');
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: () => {
+          throw new Error('blocked');
+        },
       },
     });
     expect(readDirectionsApp()).toBeNull();

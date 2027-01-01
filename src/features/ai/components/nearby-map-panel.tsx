@@ -1,29 +1,25 @@
 'use client';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { ChevronRight, MapPin, Phone } from 'lucide-react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { NearPlace } from '@/features/ai/area-filters';
 import { nearbyCenter } from '@/features/ai/context';
 import { useConversation } from '@/features/ai/conversation-store';
-import { DirectionsButton } from '@/features/hospitals/components/directions-button';
-import { toTelHref } from '@/features/hospitals/detail-links';
 import { LazyHospitalMap } from '@/features/map/components/lazy-hospital-map';
 import type { MapMarker } from '@/features/map/components/marker-icon';
 import { nearbyWithin } from '@/features/map/exact-distance';
-import type { LatLng } from '@/features/map/map-geo';
 import { defaultRadius } from '@/features/map/map-geo';
 import { buildMapQuery } from '@/features/map/map-params';
-import { mapQueries, type NearbyHospital } from '@/features/map/queries';
-import { useDistanceLabel } from '@/features/map/use-distance-label';
+import { mapQueries } from '@/features/map/queries';
 import type { PriceBand } from '@/features/npay/average-verdict';
 import { DEFAULT_REGION } from '@/features/regions/service-region';
-import { cn } from '@/lib/utils';
+
+import { NearbyRow } from './nearby-row';
 
 const SHOWN = 2;
 /** 서버는 약 1km로 흐린 중심에서 재므로 넉넉히 받아 정확한 중심에서 다시 잰 뒤 가까운 곳을 고른다. */
@@ -204,103 +200,5 @@ export function NearbyMapPanel({
         </Link>
       </div>
     </section>
-  );
-}
-
-function NearbyRow({
-  origin,
-  code,
-  itemName,
-  rank,
-  hospital,
-  isSelected,
-  onSelect,
-}: {
-  /** 내 상황 판에서 잡은 기기 위치이고, 없으면 지도 앱의 현재 위치에서 길찾기를 시작한다. */
-  origin: LatLng | null;
-  code: string;
-  itemName: string;
-  rank: number;
-  hospital: NearbyHospital;
-  isSelected: boolean;
-  onSelect: () => void;
-}) {
-  const t = useTranslations('ai.result.near');
-  const distance = useDistanceLabel(hospital.distanceMeters);
-  const tel = toTelHref(hospital.phone);
-  const href =
-    `/hospitals/${encodeURIComponent(hospital.ykiho)}?${new URLSearchParams({ item: code }).toString()}` as const;
-  const position =
-    hospital.latitude !== null && hospital.longitude !== null
-      ? { lat: hospital.latitude, lng: hospital.longitude }
-      : null;
-
-  return (
-    <article
-      className={cn(
-        'relative flex flex-col gap-2 px-4 py-3.5 transition-colors duration-200 ease-standard',
-        isSelected ? 'bg-primary-tint' : 'hover:bg-surface active:bg-surface',
-      )}
-      onMouseEnter={onSelect}
-      onFocus={onSelect}
-    >
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-caption-bold tabular-nums',
-            isSelected
-              ? 'bg-primary text-on-primary'
-              : 'bg-surface-strong text-text-secondary',
-          )}
-        >
-          {rank}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h5 className="text-label-bold wrap-break-word">
-            <Link
-              href={href}
-              className="rounded-sm after:absolute after:inset-0 hover:text-primary-text"
-            >
-              {hospital.name}
-            </Link>
-          </h5>
-          <p className="text-caption text-text-secondary">
-            {hospital.className
-              ? t('classAndDistance', {
-                  className: hospital.className,
-                  distance,
-                })
-              : t('distance', { distance })}
-          </p>
-          {hospital.address && (
-            <p className="text-caption wrap-break-word text-text-tertiary">
-              {hospital.address}
-            </p>
-          )}
-          {hospital.minPrice != null && (
-            <p className="text-caption text-text-secondary tabular-nums">
-              {t('price', { item: itemName, amount: hospital.minPrice })}
-            </p>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2 pl-9">
-        <DirectionsButton
-          name={hospital.name}
-          query={hospital.address?.trim() || hospital.name}
-          position={position}
-          origin={origin}
-        />
-        {tel && (
-          <Button asChild variant="outline" size="sm" className="relative z-10">
-            <a href={tel}>
-              <Phone aria-hidden="true" />
-              {t('call')}
-            </a>
-          </Button>
-        )}
-      </div>
-    </article>
   );
 }

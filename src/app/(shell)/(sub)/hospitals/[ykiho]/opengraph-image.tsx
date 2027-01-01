@@ -23,7 +23,7 @@ export const alt = createTranslator({
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-/** 병원 키 형식이 아니면 백엔드에 묻지 않고 공통 문구로 그린다. */
+/** 병원 키 형식이 아니거나 백엔드가 실패하면 공통 문구로 그려, 공유 미리보기가 깨지지 않게 한다. */
 export default async function HospitalOpengraphImage({
   params,
 }: {

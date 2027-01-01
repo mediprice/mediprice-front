@@ -15,8 +15,7 @@ type MyMenuKey =
 
 export type MyMenuItem = {
   key: MyMenuKey;
-  /** 화면이 아직 없으면 null이고 "준비 중"으로 보인다(typedRoutes가 없는 경로를 막는다). */
-  href: Route | null;
+  href: Route;
   label: string;
   icon: ReactNode;
 };

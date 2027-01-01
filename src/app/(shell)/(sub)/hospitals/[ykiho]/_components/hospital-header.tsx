@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Globe, MapPin, Phone, Stethoscope } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import type { Route } from 'next';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -15,20 +15,15 @@ import { Tag } from '@/components/ui/tag';
 import { CompareToggle } from '@/features/comparison/components/compare-toggle';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
 import { OpenStatusLine } from '@/features/hospitals/components/open-status-line';
-import {
-  parseItemParam,
-  toHomepageUrl,
-  toTelHref,
-} from '@/features/hospitals/detail-links';
+import { parseItemParam } from '@/features/hospitals/detail-links';
 import { formatLocation } from '@/features/regions/format-location';
 import { ShareButton } from '@/features/share/share-button';
 import type { components } from '@/lib/api/schema';
 import { cn } from '@/lib/utils';
 
-type Hospital = components['schemas']['HospitalDetailResponse'];
+import { HospitalContacts } from './hospital-contacts';
 
-const META_LINK =
-  'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-md text-label text-text-primary underline-offset-4 hover:underline [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-text-tertiary';
+type Hospital = components['schemas']['HospitalDetailResponse'];
 
 /** 띠가 넓으면(지도 없는 한 화면) 관심·비교 버튼을 이름 오른쪽에, 좁으면 연락처 아래에 둔다. */
 export function HospitalHeader<T extends string>({
@@ -41,7 +36,6 @@ export function HospitalHeader<T extends string>({
   /** 모바일 시트 머리(HospitalSheetTitle)가 이름을 보여 주면 lg 미만에서는 여기서 빼서 두 번 나오지 않게 한다. */
   titleInSheet?: boolean;
 }) {
-  const t = useTranslations('hospitals.detail.header');
   const tNav = useTranslations('nav');
   /** HospitalDetail이 선택 항목을 history로 바꿔도 useSearchParams가 따라온다. */
   const itemCode = parseItemParam(useSearchParams().get('item'));
@@ -51,8 +45,6 @@ export function HospitalHeader<T extends string>({
   ]
     .filter(Boolean)
     .join(' ');
-  const tel = toTelHref(hospital.phone);
-  const homepage = toHomepageUrl(hospital.homepage);
 
   return (
     <div className="@container bg-bg">
@@ -106,40 +98,7 @@ export function HospitalHeader<T extends string>({
           info={hospital.operatingInfo}
           className="@5xl:col-start-1"
         />
-        {(tel || homepage || hospital.doctorCount != null) && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 @5xl:col-start-1">
-            {tel && hospital.phone && (
-              <a href={tel} className={META_LINK}>
-                <Phone aria-hidden="true" />
-                <PhoneNumber label={t('call', { phone: hospital.phone })} />
-              </a>
-            )}
-            {homepage && (
-              <a
-                href={homepage.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={META_LINK}
-              >
-                <Globe aria-hidden="true" />
-                {t('homepage')}
-                <span className="text-caption text-text-tertiary">
-                  {t('newWindow')}
-                </span>
-                <ExternalLink aria-hidden="true" />
-              </a>
-            )}
-            {hospital.doctorCount != null && hospital.doctorCount > 0 && (
-              <span className="inline-flex min-h-11 items-center gap-1.5 text-label text-text-secondary">
-                <Stethoscope
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-text-tertiary"
-                />
-                {t('doctors', { count: hospital.doctorCount })}
-              </span>
-            )}
-          </div>
-        )}
+        <HospitalContacts hospital={hospital} />
         <div className="flex flex-wrap items-center gap-2 @5xl:col-start-2 @5xl:row-start-3 @5xl:self-center">
           <FavoriteButton
             ykiho={hospital.ykiho}
@@ -160,39 +119,5 @@ export function HospitalHeader<T extends string>({
         </div>
       </PageContainer>
     </div>
-  );
-}
-
-/** 시트의 숨김 높이에서도 어느 병원인지 보이게 종별·지역과 이름만 둔다. */
-export function HospitalSheetTitle({ hospital }: { hospital: Hospital }) {
-  const region = formatLocation(hospital.sidoName, hospital.sgguName);
-  return (
-    <div className="flex flex-col gap-1 px-page pb-3">
-      {(hospital.className || region) && (
-        <p className="flex flex-wrap items-center gap-2 text-caption-strong text-text-secondary">
-          {hospital.className && <Tag>{hospital.className}</Tag>}
-          {region && <span>{region}</span>}
-        </p>
-      )}
-      {/* 제목(h1)은 HospitalHeader가 가지므로, 보이는 사본인 여기는 낭독기에 숨긴다. */}
-      <p
-        aria-hidden="true"
-        className="min-w-0 text-title text-balance wrap-break-word break-keep"
-      >
-        {hospital.name}
-      </p>
-    </div>
-  );
-}
-
-/** 좁은 화면(큰 글자)에서는 지역번호 뒤에서만 줄을 바꾸고 번호 묶음은 끊지 않는다. */
-function PhoneNumber({ label }: { label: string }) {
-  const cut = label.indexOf('-') + 1;
-  return (
-    <span className="min-w-0 tabular-nums">
-      <span className="whitespace-nowrap">{label.slice(0, cut)}</span>
-      <wbr />
-      <span className="whitespace-nowrap">{label.slice(cut)}</span>
-    </span>
   );
 }

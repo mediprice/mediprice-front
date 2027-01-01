@@ -1,13 +1,12 @@
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { LEGAL_DOCUMENT_VERSIONS, LEGAL_FACTS } from '@/config/legal';
-import { FactList } from '@/features/legal/components/fact-list';
+import { EffectiveDateFact } from '@/features/legal/components/effective-date-fact';
 import { LegalDocument } from '@/features/legal/components/legal-document';
 import { legalRichTags } from '@/features/legal/components/legal-rich-tags';
 import { LegalSection } from '@/features/legal/components/legal-section';
 import { PendingFact } from '@/features/legal/components/pending-fact';
-import { parseLegalDate } from '@/features/legal/legal-date';
 
 /** 조 번호는 메시지 제목에 있으므로 순서를 바꾸면 제목도 고친다. */
 const ARTICLES = [
@@ -30,8 +29,6 @@ type ArticleKey = (typeof ARTICLES)[number]['key'];
 
 export function TermsDocument() {
   const t = useTranslations('legal.terms');
-  const tDocument = useTranslations('legal.document');
-  const format = useFormatter();
   const { minimumAge, retention, effectiveDates } = LEGAL_FACTS;
   const effectiveDate = effectiveDates.TERMS;
 
@@ -55,18 +52,7 @@ export function TermsDocument() {
           policy: retention.reviewOnWithdrawal,
         })
       ),
-    supplementary: (
-      <FactList
-        rows={[
-          {
-            label: tDocument('effectiveDate'),
-            value:
-              effectiveDate &&
-              format.dateTime(parseLegalDate(effectiveDate), 'date'),
-          },
-        ]}
-      />
-    ),
+    supplementary: <EffectiveDateFact date={effectiveDate} />,
   };
 
   return (

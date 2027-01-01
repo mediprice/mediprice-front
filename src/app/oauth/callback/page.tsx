@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** 백엔드가 로그인 결과를 fragment로 넘기므로 셸 밖에 두어 다른 스크립트를 싣지 않는다. */
+/** 백엔드가 fragment로 넘긴 일회용 로그인 코드를 BFF에 보내 쿠키로 바꾸므로, 셸 밖에 두어 다른 스크립트를 싣지 않는다. */
 export default async function OAuthCallbackPage() {
   const t = await getTranslations('auth.callback');
   return (

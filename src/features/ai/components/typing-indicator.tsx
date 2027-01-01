@@ -1,3 +1,5 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
@@ -59,6 +61,7 @@ export function TypingIndicator({
             {DOT_DELAYS.map((delay) => (
               <span
                 key={delay}
+                data-allow-motion
                 className={cn(
                   'size-2 animate-pulse rounded-full bg-border-strong',
                   delay,

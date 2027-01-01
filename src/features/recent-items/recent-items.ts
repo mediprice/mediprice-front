@@ -1,6 +1,6 @@
 import { z } from 'zod/mini';
 
-import { safeStorage } from '@/lib/safe-storage';
+import { readItem, removeItem, writeJson } from '@/lib/safe-storage';
 
 export type RecentItem = { code: string; name: string };
 
@@ -36,8 +36,6 @@ export function pushRecentItem(
   );
 }
 
-type RecentStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
@@ -54,35 +52,20 @@ export function subscribeRecentItems(listener: () => void) {
   };
 }
 
-export function readRecentItemsRaw(
-  storage: RecentStorage | null = safeStorage('local'),
-) {
-  try {
-    return storage?.getItem(RECENT_ITEMS_KEY) ?? null;
-  } catch {
-    return null;
-  }
+export function readRecentItemsRaw() {
+  return readItem('local', RECENT_ITEMS_KEY);
 }
 
-export function recordRecentItem(
-  item: RecentItem,
-  storage: RecentStorage | null = safeStorage('local'),
-) {
-  const next = pushRecentItem(
-    parseRecentItems(readRecentItemsRaw(storage)),
-    item,
+export function recordRecentItem(item: RecentItem) {
+  writeJson(
+    'local',
+    RECENT_ITEMS_KEY,
+    pushRecentItem(parseRecentItems(readRecentItemsRaw()), item),
   );
-  try {
-    storage?.setItem(RECENT_ITEMS_KEY, JSON.stringify(next));
-  } catch {}
   notify();
 }
 
-export function clearRecentItems(
-  storage: RecentStorage | null = safeStorage('local'),
-) {
-  try {
-    storage?.removeItem(RECENT_ITEMS_KEY);
-  } catch {}
+export function clearRecentItems() {
+  removeItem('local', RECENT_ITEMS_KEY);
   notify();
 }

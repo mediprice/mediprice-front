@@ -2,8 +2,6 @@ import { z } from 'zod';
 
 import { MAX_INPUT_LENGTH } from './limits';
 
-export { MAX_INPUT_LENGTH };
-
 /** mediprice-ai의 TurnKind(app/pipeline/state.py)와 같은 값이다. */
 export const TURN_KINDS = [
   'question',

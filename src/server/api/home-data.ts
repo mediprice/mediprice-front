@@ -13,16 +13,22 @@ const homeApi = createPublicApi({ revalidate: HOME_REVALIDATE_SECONDS });
 
 export type SiteStats = components['schemas']['StatsResponse'];
 
-/** 홈은 이 값 없이도 그려지므로 장애면 null이다. */
+/** 통계 없이도 화면이 그려지므로 장애면 서버 로그만 남기고 null이다. */
 export function fetchSiteStats(client: ApiClient = homeApi) {
-  return unwrap(client.GET('/api/stats')).catch(() => null);
+  return unwrap(client.GET('/api/stats')).catch((error: unknown) => {
+    console.warn('home: site stats unavailable', error);
+    return null;
+  });
 }
 
-/** 최근 30일 로그인 이용자가 많이 본 항목이며(5명 미만은 백엔드가 뺀다), 실패하면 빈 배열이다. */
+/** 최근 30일 로그인 이용자가 많이 본 항목이며(5명 미만은 백엔드가 뺀다), 순위 없이도 화면이 그려지므로 실패하면 서버 로그만 남기고 빈 배열이다. */
 export function fetchPopularItems(limit: number, client: ApiClient = homeApi) {
   return unwrap(
     client.GET('/api/npay-items/popular', {
       params: { query: { condition: { limit } } },
     }),
-  ).catch(() => []);
+  ).catch((error: unknown) => {
+    console.warn('home: popular items unavailable', error);
+    return [];
+  });
 }

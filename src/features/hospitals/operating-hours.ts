@@ -16,7 +16,7 @@ export type HoursGroup = {
 const TIME = /^([01]\d|2[0-4]):[0-5]\d$/;
 
 function isWeekDay(day: string): day is WeekDay {
-  return (WEEK_DAYS as readonly string[]).includes(day);
+  return WEEK_DAYS.some((weekDay) => weekDay === day);
 }
 
 function isValidHours(
@@ -57,7 +57,7 @@ export function groupOperatingHours(hours: readonly DayHours[]): HoursGroup[] {
   return groups;
 }
 
-function hasText(value: string | null | undefined): value is string {
+function hasText(value: string | null): value is string {
   return value != null && value.trim() !== '';
 }
 
@@ -71,15 +71,15 @@ export type OperatingSummary = {
   isEmpty: boolean;
 };
 
-function text(value: string | null | undefined) {
+function text(value: string | null) {
   return hasText(value) ? value.trim() : undefined;
 }
 
-function yes(value: string | null | undefined) {
+function yes(value: string | null) {
   return value?.trim().toUpperCase() === 'Y';
 }
 
-function parseCount(value: string | null | undefined) {
+function parseCount(value: string | null) {
   if (!hasText(value)) return undefined;
   const count = Number(value.trim());
   return Number.isInteger(count) && count > 0 ? count : undefined;
@@ -87,33 +87,33 @@ function parseCount(value: string | null | undefined) {
 
 /** 심평원 운영 정보는 자유 형식 문자열이라 보여 줄 수 있는 값만 골라 낸다. */
 export function summarizeOperatingInfo(
-  info: OperatingInfo | null | undefined,
+  info: OperatingInfo | null,
 ): OperatingSummary | null {
   if (!info) return null;
-  const parkingFee = info.parking?.feeYn?.trim().toUpperCase();
+  const parkingFee = info.parking.feeYn?.trim().toUpperCase();
   const summary: OperatingSummary = {
-    hours: groupOperatingHours(info.hours ?? []),
+    hours: groupOperatingHours(info.hours),
     lunch: {
-      weekday: text(info.lunch?.weekday),
-      saturday: text(info.lunch?.saturday),
+      weekday: text(info.lunch.weekday),
+      saturday: text(info.lunch.saturday),
     },
     reception: {
-      weekday: text(info.reception?.weekday),
-      saturday: text(info.reception?.saturday),
+      weekday: text(info.reception.weekday),
+      saturday: text(info.reception.saturday),
     },
     closed: {
-      sunday: text(info.closed?.sunday),
-      holiday: text(info.closed?.holiday),
+      sunday: text(info.closed.sunday),
+      holiday: text(info.closed.holiday),
     },
     parking: {
-      count: parseCount(info.parking?.count),
+      count: parseCount(info.parking.count),
       isPaid:
         parkingFee === 'Y' ? true : parkingFee === 'N' ? false : undefined,
-      note: text(info.parking?.note),
+      note: text(info.parking.note),
     },
     emergency: {
-      isDay: yes(info.emergency?.dayYn),
-      isNight: yes(info.emergency?.nightYn),
+      isDay: yes(info.emergency.dayYn),
+      isNight: yes(info.emergency.nightYn),
     },
     isEmpty: false,
   };

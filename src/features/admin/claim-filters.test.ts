@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  buildClaimFiltersQuery,
+  buildClaimFiltersHref,
   parseClaimFilters,
   toClaimsRequest,
 } from './claim-filters';
@@ -25,11 +25,16 @@ describe('parseClaimFilters', () => {
   });
 });
 
-describe('buildClaimFiltersQuery', () => {
+describe('buildClaimFiltersHref', () => {
   it('기본값은 링크에서 뺀다', () => {
-    expect(buildClaimFiltersQuery({ status: 'pending', page: 1 })).toBe('');
-    expect(buildClaimFiltersQuery({ status: 'resolved', page: 3 })).toBe(
-      'status=resolved&page=3',
+    expect(buildClaimFiltersHref({ status: 'pending', page: 1 })).toBe(
+      '/admin/claims',
+    );
+    expect(buildClaimFiltersHref({ status: 'resolved', page: 3 })).toBe(
+      '/admin/claims?status=resolved&page=3',
+    );
+    expect(buildClaimFiltersHref({ status: 'pending', page: 2 })).toBe(
+      '/admin/claims?page=2',
     );
   });
 });

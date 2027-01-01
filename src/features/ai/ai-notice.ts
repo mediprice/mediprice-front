@@ -36,6 +36,7 @@ export function hasAcknowledgedNotice(
   try {
     return storage?.getItem(STORAGE_KEYS[kind]) === noticeVersion();
   } catch {
+    /** 읽지 못하면 확인하지 않은 것으로 보고 안내를 다시 보여 준다. */
     return false;
   }
 }

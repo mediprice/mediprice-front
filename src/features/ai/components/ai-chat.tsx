@@ -1,12 +1,10 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import {
   type FocusEvent,
   type MouseEvent,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -15,13 +13,10 @@ import {
 import { PageContainer } from '@/components/layout/page-container';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
-  canRetry,
   canSend,
   dailyRemaining,
   type DailyScope,
-  isNearEnd,
   isOverDailyLimit,
-  SESSION_TURN_LIMIT,
   shouldConfirmRestart,
   shouldDiscardFor,
 } from '@/features/ai/conversation';
@@ -34,27 +29,21 @@ import {
 import { takeQueuedAsk } from '@/features/ai/queued-ask';
 import { AI_DAILY_LIMIT } from '@/features/ai/usage-limits';
 import { useAiNotice } from '@/features/ai/use-ai-notice';
+import { useLogPin } from '@/features/ai/use-log-pin';
+import { useSendWithLocation } from '@/features/ai/use-send-with-location';
 import { useVoiceInput } from '@/features/ai/use-voice-input';
 import { useSession } from '@/features/auth/use-session';
-import { locationUsageMutations } from '@/features/map/queries';
-import { useStableLocationAccess } from '@/features/map/use-location-access';
 import { useKstDate } from '@/lib/use-kst-date';
 import { cn } from '@/lib/utils';
 
 import { AiNoticeDialog } from './ai-notice-dialog';
 import { AiSideRail } from './ai-side-rail';
-import { AssistantMessage } from './assistant-message';
-import { ChatEnded } from './chat-ended';
 import { ChatHeader } from './chat-header';
-import { ChatIntro } from './chat-intro';
+import { ChatLog } from './chat-log';
 import { Composer } from './composer';
-import { DailyLimitNotice } from './daily-limit-notice';
 import { EmergencyBanner } from './emergency-banner';
 import type { DailyUsage } from './send-cost-hint';
 import { SituationPanel } from './situation-panel';
-import { TurnFailure } from './turn-failure';
-import { TypingIndicator } from './typing-indicator';
-import { UserBubble } from './user-bubble';
 import { VoicePanel } from './voice-panel';
 
 const MOBILE_QUERY = '(width < 64rem)';
@@ -73,37 +62,12 @@ function resetMobileScroll() {
 export function AiChat() {
   const t = useTranslations('ai');
   const conversation = useConversation((state) => state);
-  const { messages, status, failure, hasEmergency } = conversation;
-  const { send: sendTurn, retry, cancel, restart, sentAt } = conversation;
-  const queryClient = useQueryClient();
-  const { mutate: recordLocationUsage } = useMutation(
-    locationUsageMutations.record(queryClient),
+  const { messages, status, hasEmergency } = conversation;
+  const { cancel, restart } = conversation;
+  const send = useSendWithLocation(
+    conversation.send,
+    conversation.context.location !== null,
   );
-  const locationAccess = useStableLocationAccess();
-  const isLocationAllowed = locationAccess === 'ready';
-  /** 기기 위치를 실은 턴은 지도와 같은 규칙으로 보낼 때마다 위치 이용 사실을 기록한다. */
-  const send = (text: string, sendScope: DailyScope) => {
-    const isSent = sendTurn(text, sendScope);
-    if (isSent && isLocationAllowed && conversation.context.location) {
-      recordLocationUsage();
-    }
-    return isSent;
-  };
-
-  useEffect(() => {
-    conversationStore.getState().setLocationAllowed(isLocationAllowed);
-  }, [isLocationAllowed]);
-
-  /** 위치 동의를 철회했거나 로그아웃했으면 판에 남은 위치를 지운다. */
-  useEffect(() => {
-    if (locationAccess !== 'needsConsent' && locationAccess !== 'signedOut') {
-      return;
-    }
-    const state = conversationStore.getState();
-    if (state.context.location) {
-      state.setContext({ ...state.context, location: null });
-    }
-  }, [locationAccess]);
 
   const isRestored = useSyncExternalStore(
     restoredState.subscribe,
@@ -146,7 +110,6 @@ export function AiChat() {
   const isOverDaily = isOverDailyLimit(conversation, scope, today);
   const isOpen = canSend(conversation) && !isOverDaily;
   const isLocked = status === 'stopped' || status === 'ended' || isOverDaily;
-  const lastMessage = messages.at(-1);
   const usage: DailyUsage = {
     limit:
       sessionStatus === 'pending'
@@ -177,34 +140,12 @@ export function AiChat() {
     void Promise.resolve().then(() => setDraft(queued.text));
   });
 
-  /** 새 답의 첫 줄이 보이게 맞추고, 결과 카드가 늦게 채워져 높이가 바뀌는 1.5초 동안은 다시 맞춘다. */
-  useLayoutEffect(() => {
-    const log = logRef.current;
-    const content = log?.firstElementChild;
-    if (!log || !content) return;
-    function pin(log: HTMLElement) {
-      const items = log.querySelectorAll<HTMLElement>('[data-chat-item]');
-      const last = items[items.length - 1];
-      const bottom = log.scrollHeight - log.clientHeight;
-      const target = last ? Math.min(last.offsetTop - 12, bottom) : bottom;
-      log.scrollTo({ top: Math.max(target, 0) });
-    }
-    pin(log);
-    const until = Date.now() + 1500;
-    const observer = new ResizeObserver(() => {
-      if (Date.now() < until) pin(log);
-      else observer.disconnect();
-    });
-    observer.observe(content);
-    const stop = () => observer.disconnect();
-    log.addEventListener('wheel', stop, { once: true });
-    log.addEventListener('touchmove', stop, { once: true });
-    return () => {
-      stop();
-      log.removeEventListener('wheel', stop);
-      log.removeEventListener('touchmove', stop);
-    };
-  }, [messages.length, status, isRestored, isOverDaily]);
+  useLogPin(logRef, {
+    messageCount: messages.length,
+    status,
+    isRestored,
+    isOverDaily,
+  });
 
   /** 입력창이 사라지거나 막히면 포커스가 body로 빠지지 않게 대화 기록으로 옮긴다. */
   useEffect(() => {
@@ -317,79 +258,19 @@ export function AiChat() {
               <EmergencyBanner />
             </div>
           )}
-          <div
+          <ChatLog
             ref={logRef}
-            role="log"
-            aria-label={t('log.label')}
-            tabIndex={-1}
-            /** 입력창 위에서 내용이 잘려 보이지 않게 아래 24px를 흐리고, 끝까지 내리면 아래 여백(28px)만 흐려진다. */
-            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%-24px),transparent)] outline-none"
-          >
-            <div className="flex min-h-full flex-col justify-end gap-4 pt-4 px-page pb-7 lg:px-8 lg:pt-5">
-              <div data-chat-item>
-                <ChatIntro
-                  onPick={
-                    messages.length === 0 && isOpen ? handlePick : undefined
-                  }
-                  isAnonymous={sessionStatus === 'anonymous'}
-                  usage={usage}
-                />
-              </div>
-              {messages.map((message) => (
-                <div key={message.id} data-chat-item>
-                  {message.role === 'user' ? (
-                    <UserBubble text={message.text} />
-                  ) : (
-                    <AssistantMessage
-                      message={message}
-                      isActive={message === lastMessage && isOpen}
-                      onAnswer={handlePick}
-                      onAskMore={focusComposer}
-                      onRestart={requestRestart}
-                      usage={usage}
-                    />
-                  )}
-                </div>
-              ))}
-              {status === 'sending' && (
-                <div data-chat-item>
-                  <TypingIndicator sentAt={sentAt} onCancel={handleCancel} />
-                </div>
-              )}
-              {status === 'failed' && failure && !isOverDaily && (
-                <div data-chat-item>
-                  <TurnFailure
-                    failure={
-                      failure !== 'quota'
-                        ? failure
-                        : conversation.dailyScope === scope
-                          ? 'resumeNextDay'
-                          : 'resumeAfterLogin'
-                    }
-                    onRetry={
-                      canRetry(conversation) ? () => retry(scope) : undefined
-                    }
-                  />
-                </div>
-              )}
-              {isNearEnd(conversation) && !isOverDaily && (
-                <p className="text-center text-caption text-text-tertiary">
-                  {t('turns.nearEnd', { count: SESSION_TURN_LIMIT })}
-                </p>
-              )}
-              {isOverDaily ? (
-                <div data-chat-item>
-                  <DailyLimitNotice isMember={isMember} />
-                </div>
-              ) : (
-                status === 'ended' && (
-                  <div data-chat-item>
-                    <ChatEnded onRestart={requestRestart} />
-                  </div>
-                )
-              )}
-            </div>
-          </div>
+            conversation={conversation}
+            scope={scope}
+            isOpen={isOpen}
+            isOverDaily={isOverDaily}
+            isAnonymous={sessionStatus === 'anonymous'}
+            usage={usage}
+            onPick={handlePick}
+            onAskMore={focusComposer}
+            onRestart={requestRestart}
+            onCancel={handleCancel}
+          />
           {status === 'stopped' ? null : voice.state.phase !== 'off' ? (
             <VoicePanel
               state={voice.state}

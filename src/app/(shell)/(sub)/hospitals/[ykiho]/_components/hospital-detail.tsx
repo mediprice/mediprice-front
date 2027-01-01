@@ -1,16 +1,11 @@
 'use client';
 
 import { usePrefetchInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Building2, CircleAlert } from 'lucide-react';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { BottomSheet, type SheetSnap } from '@/components/ui/bottom-sheet';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
 import { useRecordView } from '@/features/history/use-record-view';
 import { HospitalAreaMap } from '@/features/hospitals/components/hospital-area-map';
 import { SelectedItemCard } from '@/features/hospitals/components/selected-item-card';
@@ -33,36 +28,19 @@ import {
   DEFAULT_REGION,
   parseServiceRegion,
 } from '@/features/regions/service-region';
-import { errorMessageKey } from '@/lib/api/error-message';
-import { ApiError } from '@/lib/api/errors';
 
 import { DetailSkeleton } from './detail-skeleton';
 import { HospitalActionBar } from './hospital-action-bar';
-import { HospitalHeader, HospitalSheetTitle } from './hospital-header';
+import { HospitalHeader } from './hospital-header';
+import { HospitalLoadError } from './hospital-load-error';
+import { HospitalSheetTitle } from './hospital-sheet-title';
 import { LocationSection } from './location-section';
 import { OperatingSection } from './operating-section';
-import { PriceList, priceRowKey } from './price-list';
+import { PriceList } from './price-list';
 import { PriceTrend } from './price-trend';
 import { ReviewSection } from './review-section';
 import { scrollWithin, SectionNav } from './section-nav';
-
-const DEFAULT_EXPECTED_ROWS = 3;
-
-/** 서버 왕복 없이 history.replaceState로만 주소(item, variant, price)를 맞춘다. */
-function syncItemParams(code: string | null, variant: VariantSelection | null) {
-  const url = new URL(window.location.href);
-  if (code) url.searchParams.set('item', code);
-  else url.searchParams.delete('item');
-  if (code && variant) {
-    url.searchParams.set('variant', variant.name);
-    if (variant.price == null) url.searchParams.delete('price');
-    else url.searchParams.set('price', String(variant.price));
-  } else {
-    url.searchParams.delete('variant');
-    url.searchParams.delete('price');
-  }
-  window.history.replaceState(window.history.state, '', url);
-}
+import { useItemSelection } from './use-item-selection';
 
 export function HospitalDetail({
   ykiho,
@@ -77,16 +55,14 @@ export function HospitalDetail({
   /** 항목 가격 화면의 검증된 검색 조건이며, 처음 들어온 항목으로 돌아갈 때만 붙인다. */
   back: string | null;
 }) {
-  const t = useTranslations('hospitals.detail');
-  const tErrors = useTranslations('errors');
-  const tActions = useTranslations('common.actions');
-  const [item, setItem] = useState(initialItem);
-  const [variant, setVariant] = useState(initialVariant);
-  const [expectedRows, setExpectedRows] = useState(DEFAULT_EXPECTED_ROWS);
-  /** 목록에서 골랐으면 선택 카드의 "목록으로 돌아가기"가 이 행으로 돌아온다. */
-  const [listRow, setListRow] = useState<string | null>(null);
   /** 모바일 시트의 스크롤 영역이며, 구역 탭이 이 안의 스크롤을 따라간다. */
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
+  const selection = useItemSelection({
+    initialItem,
+    initialVariant,
+    scrollRoot,
+  });
+  const { item, variant } = selection;
   /** 가격이 이 화면의 본론이라 시트를 다 편 채로 연다. */
   const [snap, setSnap] = useState<SheetSnap>('full');
   const detail = useQuery(hospitalQueries.detail(ykiho));
@@ -139,78 +115,13 @@ export function HospitalDetail({
   }, [scrollRoot, hasSettled]);
 
   const failure = useStickyError(detail.error, () => detail.refetch());
-  const isNotFound =
-    failure.error instanceof ApiError &&
-    (failure.error.code === 'HOSPITAL_NOT_FOUND' ||
-      failure.error.status === 404);
-  function handleSelectItem(
-    code: string | null,
-    nextVariant: VariantSelection | null = null,
-    variantCount = DEFAULT_EXPECTED_ROWS,
-  ) {
-    setItem(code);
-    setVariant(nextVariant);
-    setExpectedRows(variantCount);
-    syncItemParams(code, nextVariant);
-    if (code) {
-      setListRow(nextVariant ? priceRowKey(code, nextVariant) : null);
-      requestAnimationFrame(() => {
-        const card = document.getElementById('selected-item');
-        if (card) scrollWithin(scrollRoot, card, 'start');
-        card?.focus({ preventScroll: true });
-      });
-    } else {
-      setListRow(null);
-    }
-  }
-
-  /** 고른 행이 사라졌으면(다른 조건으로 검색) 목록 머리로 간다. */
-  function returnToList(row: string | null) {
-    requestAnimationFrame(() => {
-      const target =
-        (row &&
-          document.querySelector<HTMLElement>(
-            `[data-price-row="${CSS.escape(row)}"]`,
-          )) ||
-        document.getElementById('prices');
-      if (target) scrollWithin(scrollRoot, target, 'center');
-      target?.focus({ preventScroll: true });
-    });
-  }
-
   if (failure.error) {
     return (
-      <PageContainer className="py-section">
-        <h1 className="sr-only">{t('topBarTitle')}</h1>
-        {isNotFound ? (
-          <EmptyState
-            icon={<Building2 />}
-            title={tErrors('hospitalNotFound')}
-            description={t('notFound.description')}
-            action={
-              <Button asChild variant="tint" size="md">
-                <Link href="/">{t('notFound.home')}</Link>
-              </Button>
-            }
-          />
-        ) : (
-          <EmptyState
-            icon={<CircleAlert />}
-            title={t('loadErrorTitle')}
-            description={tErrors(errorMessageKey(failure.error))}
-            action={
-              <Button
-                variant="tint"
-                size="md"
-                isLoading={failure.isRetrying}
-                onClick={() => void failure.retry()}
-              >
-                {tActions('retry')}
-              </Button>
-            }
-          />
-        )}
-      </PageContainer>
+      <HospitalLoadError
+        error={failure.error}
+        isRetrying={failure.isRetrying}
+        onRetry={() => void failure.retry()}
+      />
     );
   }
 
@@ -239,16 +150,10 @@ export function HospitalDetail({
             summary={summary}
             region={region}
             activeRow={activeRow}
-            expectedRows={expectedRows}
-            onVariantChange={(next) => {
-              setVariant(next);
-              syncItemParams(item, next);
-            }}
-            onClear={() => {
-              handleSelectItem(null);
-              if (listRow) returnToList(listRow);
-            }}
-            onBackToList={listRow ? () => returnToList(listRow) : undefined}
+            expectedRows={selection.expectedRows}
+            onVariantChange={selection.changeVariant}
+            onClear={selection.clear}
+            onBackToList={selection.backToList}
           />
           {trend.summary.kind === 'trend' && (
             <PriceTrend
@@ -265,7 +170,7 @@ export function HospitalDetail({
             ykiho={ykiho}
             selectedItem={item}
             pinned={pinned}
-            onSelect={handleSelectItem}
+            onSelect={selection.selectItem}
           />
           <OperatingSection hospital={hospital} />
           <LocationSection hospital={hospital} />

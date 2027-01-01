@@ -1,27 +1,24 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
-const storage = vi.hoisted(() => {
-  const values = new Map<string, string>();
-  const fake = {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-    clear: () => values.clear(),
-  };
-  Object.defineProperty(globalThis, 'sessionStorage', {
-    value: fake,
-    configurable: true,
-  });
-  return fake;
-});
-
-const {
-  buildBasketHref,
-  COMPARE_STORAGE_KEY,
+import {
   basketItemCode,
   basketItemCodes,
+  buildBasketHref,
+  COMPARE_STORAGE_KEY,
   useCompareStore,
-} = await import('./compare-store');
+} from './compare-store';
+
+const values = new Map<string, string>();
+const storage = {
+  getItem: (key: string) => values.get(key) ?? null,
+  setItem: (key: string, value: string) => void values.set(key, value),
+  removeItem: (key: string) => void values.delete(key),
+  clear: () => values.clear(),
+};
+
+function setWindow(value: object) {
+  Object.defineProperty(globalThis, 'window', { value, configurable: true });
+}
 
 const hospital = (id: string, itemCode: string | null = 'MX1220000') => ({
   ykiho: `YKIHO${id}`,
@@ -35,8 +32,13 @@ function stored() {
 }
 
 beforeEach(() => {
+  setWindow({ sessionStorage: storage });
   storage.clear();
   useCompareStore.setState({ hospitals: [], notice: null });
+});
+
+afterAll(() => {
+  Reflect.deleteProperty(globalThis, 'window');
 });
 
 describe('useCompareStore', () => {
@@ -83,6 +85,17 @@ describe('useCompareStore', () => {
       state: { hospitals: [hospital('1')] },
       version: 1,
     });
+  });
+
+  it('저장소가 막힌 브라우저에서도 담고 다시 불러올 수 있다', async () => {
+    setWindow({
+      get sessionStorage() {
+        throw new Error('SecurityError');
+      },
+    });
+    expect(useCompareStore.getState().add(hospital('1'))).toBe('added');
+    await useCompareStore.persist.rehydrate();
+    expect(useCompareStore.getState().hospitals).toEqual([hospital('1')]);
   });
 
   it('저장된 비교함을 다시 불러온다', async () => {

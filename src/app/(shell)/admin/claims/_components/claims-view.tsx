@@ -1,16 +1,14 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { CircleCheck, TriangleAlert } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useOptimistic, useRef, useState, useTransition } from 'react';
+import { useRef, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import type { AdminClaim, ClaimAction } from '@/features/admin/claim-api';
 import {
-  buildClaimFiltersQuery,
+  buildClaimFiltersHref,
   CLAIM_STATUS_FILTERS,
   type ClaimFilters,
 } from '@/features/admin/claim-filters';
@@ -19,6 +17,9 @@ import { AdminPageTitle } from '@/features/admin/components/admin-page-title';
 import { ClaimDetailDialog } from '@/features/admin/components/claim-detail-dialog';
 import { ClaimRow } from '@/features/admin/components/claim-row';
 import { QueueList } from '@/features/admin/components/queue-list';
+import { useQueueFilters } from '@/features/admin/use-queue-filters';
+
+import { OverdueClaimsNotice } from './overdue-claims-notice';
 
 const LIST_HEADING_ID = 'admin-claim-list';
 const FILTER_LABEL_ID = 'admin-claim-filter';
@@ -27,12 +28,12 @@ type Notice = { id: number; action: ClaimAction };
 
 export function ClaimsView({ filters }: { filters: ClaimFilters }) {
   const t = useTranslations('admin.claims');
-  const router = useRouter();
-  const [isNavigating, startTransition] = useTransition();
-  /** 서버가 새 searchParams로 다시 그릴 때까지 고른 값을 먼저 보여 주고 바로 불러온다. */
-  const [current, setCurrent] = useOptimistic(filters);
+  const {
+    current,
+    isNavigating,
+    apply: navigate,
+  } = useQueueFilters(filters, buildClaimFiltersHref);
   const query = useQuery(adminClaimQueries.list(current));
-  const overdue = useQuery(adminClaimQueries.count('EXPIRED_PENDING'));
 
   const [selected, setSelected] = useState<AdminClaim | null>(null);
   const [isDetailOpen, setDetailOpen] = useState(false);
@@ -42,13 +43,7 @@ export function ClaimsView({ filters }: { filters: ClaimFilters }) {
 
   function apply(next: ClaimFilters) {
     setNotice(null);
-    startTransition(() => {
-      setCurrent(next);
-      const search = buildClaimFiltersQuery(next);
-      router.replace(search ? `/admin/claims?${search}` : '/admin/claims', {
-        scroll: false,
-      });
-    });
+    navigate(next);
   }
 
   function handlePageChange(page: number) {
@@ -80,32 +75,13 @@ export function ClaimsView({ filters }: { filters: ClaimFilters }) {
     else document.getElementById(LIST_HEADING_ID)?.focus();
   }
 
-  const overdueCount = overdue.data ?? 0;
-
   return (
     <>
       <AdminPageTitle title={t('heading')} description={t('description')} />
-      {overdueCount > 0 && current.status !== 'expired' && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-danger-tint px-4 py-3 text-danger"
-        >
-          <p className="flex min-w-0 flex-[1_1_16rem] items-start gap-2 text-label-bold">
-            <TriangleAlert
-              aria-hidden="true"
-              className="mt-0.5 size-5 shrink-0"
-            />
-            {t('overdueNotice', { count: overdueCount })}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => apply({ status: 'expired', page: 1 })}
-          >
-            {t('overdueShow')}
-          </Button>
-        </div>
-      )}
+      <OverdueClaimsNotice
+        isShowingExpired={current.status === 'expired'}
+        onShow={() => apply({ status: 'expired', page: 1 })}
+      />
       <div className="flex flex-col gap-2">
         <p id={FILTER_LABEL_ID} className="text-label-bold">
           {t('filterLabel')}

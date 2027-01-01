@@ -4,6 +4,7 @@ import { toApiError } from '@/lib/api/errors';
 import { BFF_BASE } from '@/lib/api/paths';
 import { sharedRefresher } from '@/lib/api/refresh';
 import { getQueryClient } from '@/lib/query-client';
+import { removeItem, removeItemsWithPrefix } from '@/lib/safe-storage';
 
 import { parseOAuthCallbackHash } from './oauth';
 import { markSignedOut } from './queries';
@@ -65,7 +66,11 @@ export async function completeOAuthCallback(
   return { ok: true, returnTo };
 }
 
-/** 첫 화면에 zod classic이 실리지 않게 나중에 불러온다. */
+/** conversation-store.ts·review-draft.ts의 저장소 키와 같아야 한다(session.test.ts가 확인한다). */
+const CONVERSATION_STORAGE_KEY = 'mediprice:ai-conversation';
+const REVIEW_DRAFT_PREFIX = 'mediprice:review-draft:';
+
+/** 첫 화면에 zod classic이 실리지 않게 나중에 불러오고, 청크를 받지 못하면 저장소 키를 직접 지워 초안이 남지 않게 한다. */
 async function clearTabDrafts() {
   try {
     const [{ conversationStore }, { clearAllReviewDrafts }] = await Promise.all(
@@ -77,7 +82,10 @@ async function clearTabDrafts() {
     /** 저장소 키만 지우면 메모리의 대화가 다시 써 넣으므로 스토어도 비운다. */
     conversationStore.getState().discard();
     clearAllReviewDrafts();
-  } catch {}
+  } catch {
+    removeItem('session', CONVERSATION_STORAGE_KEY);
+    removeItemsWithPrefix('session', REVIEW_DRAFT_PREFIX);
+  }
 }
 
 /** 진행 중인 재발급이 끝난 뒤 보내고 그동안 새 재발급을 막아야, 재발급 응답이 지운 쿠키를 다시 심지 않는다. */

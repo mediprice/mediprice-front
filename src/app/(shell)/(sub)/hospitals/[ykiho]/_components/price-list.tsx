@@ -5,39 +5,30 @@ import {
   useInfiniteQuery,
   useQuery,
 } from '@tanstack/react-query';
-import { Check, ChevronRight, Info, Search, SearchX } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { Info, Search, SearchX } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PriceRange } from '@/components/ui/price-range';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Select } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useWhenOnline } from '@/features/feedback/require-online';
 import { SectionError } from '@/features/hospitals/components/section-error';
-import { VariantName } from '@/features/hospitals/components/variant-name';
 import type { VariantSelection } from '@/features/hospitals/detail-links';
-import {
-  groupPriceRows,
-  priceRowName,
-} from '@/features/hospitals/price-groups';
+import { groupPriceRows } from '@/features/hospitals/price-groups';
 import { hospitalQueries } from '@/features/hospitals/queries';
 import { useStickyError } from '@/features/hospitals/use-sticky-error';
-import { lastSegment } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
 import type { components } from '@/lib/api/schema';
 import { cn } from '@/lib/utils';
 
+import { PriceListSkeleton } from './price-list-skeleton';
+import { PriceRowButton } from './price-row-button';
+
 type PriceRow = components['schemas']['HospitalItemPriceResponse'];
 
 const SEARCH_DELAY_MS = 300;
-
-/** 선택 카드의 "목록으로 돌아가기"가 고른 행을 다시 찾을 때 쓰는 값이다. */
-export function priceRowKey(code: string, variant: VariantSelection) {
-  return `${code}|${variant.name}|${variant.price ?? ''}`;
-}
 
 export function PriceList({
   ykiho,
@@ -226,99 +217,5 @@ export function PriceList({
         {t('source')}
       </p>
     </section>
-  );
-}
-
-function PriceRowButton({
-  row,
-  isSelected,
-  onSelect,
-}: {
-  row: PriceRow;
-  isSelected: boolean;
-  onSelect: (code: string, variant: VariantSelection) => void;
-}) {
-  const t = useTranslations('hospitals.detail.prices');
-  const format = useFormatter();
-  const name = priceRowName(row);
-  const standardName = lastSegment(row.itemName);
-  const variant = { name, price: row.price };
-
-  return (
-    <button
-      type="button"
-      aria-current={isSelected || undefined}
-      data-price-row={priceRowKey(row.npayCode, variant)}
-      onClick={() => onSelect(row.npayCode, variant)}
-      className={cn(
-        '-mx-2 my-1 flex w-[calc(100%+1rem)] items-center gap-2 rounded-xl px-2 py-3 text-left transition-colors',
-        isSelected
-          ? 'bg-primary-tint'
-          : 'hover:bg-surface active:bg-surface-strong',
-      )}
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-start justify-between gap-3">
-          <span
-            className={cn(
-              'flex min-w-0 items-center gap-1.5 text-label text-text-primary',
-              isSelected && 'text-label-bold text-primary-text',
-            )}
-          >
-            {isSelected && (
-              <Check aria-hidden="true" className="size-4 shrink-0" />
-            )}
-            <span className="min-w-0">
-              <VariantName name={name} />
-            </span>
-          </span>
-          <PriceRange
-            min={row.price}
-            max={row.price}
-            className="shrink-0 text-label-bold text-text-primary"
-          />
-        </span>
-        <span className="text-caption text-text-tertiary">
-          {standardName !== name && (
-            <span title={row.itemName} className="block">
-              {standardName}
-            </span>
-          )}
-          {row.startDate &&
-            t('appliedOn', {
-              date: format.dateTime(new Date(row.startDate), 'date'),
-            })}
-        </span>
-      </span>
-      <ChevronRight
-        aria-hidden="true"
-        className="size-5 shrink-0 text-text-tertiary"
-      />
-    </button>
-  );
-}
-
-const SKELETON_ROWS = 8;
-
-/** 첫 페이지와 같은 행 모양으로 자리를 잡아, 목록이 채워질 때 아래 구역이 화면 안에서 밀려나지 않게 한다. */
-function PriceListSkeleton() {
-  return (
-    <div aria-hidden="true" className="flex flex-col gap-2">
-      <Skeleton className="h-5.5 w-24" />
-      <div className="flex flex-col divide-y divide-hairline">
-        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-          <div key={index} className="py-1">
-            <div className="flex flex-col gap-0.5 py-3">
-              <div className="flex items-start justify-between gap-3">
-                <Skeleton className="my-0.5 h-4.5 w-3/5" />
-                <Skeleton className="my-0.5 h-4.5 w-16" />
-              </div>
-              <Skeleton className="my-0.5 h-3.75 w-2/5 min-w-24" />
-              <Skeleton className="my-0.5 h-3.75 w-24" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }

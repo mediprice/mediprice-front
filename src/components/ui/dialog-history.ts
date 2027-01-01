@@ -96,7 +96,7 @@ function handlePopState(event: PopStateEvent) {
       const here = markOf(window.history.state);
       window.history.replaceState(
         {
-          ...(carried.state as object | null),
+          ...(typeof carried.state === 'object' ? carried.state : null),
           ...(here !== undefined && { [KEY]: here }),
         },
         '',

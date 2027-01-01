@@ -2,10 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useId } from 'react';
+import { useId } from 'react';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { Select, type SelectOption } from '@/components/ui/select';
 import { isPricedInstitution } from '@/features/institutions/price-institutions';
 import { institutionQueries } from '@/features/institutions/queries';
 import {
@@ -15,6 +14,8 @@ import {
 } from '@/features/npay/price-filters';
 import { regionQueries } from '@/features/regions/queries';
 import { SERVICE_REGIONS } from '@/features/regions/service-region';
+
+import { FilterSelect } from './filter-select';
 
 /** 값은 부모가 쥔다(데스크톱 열은 바로 적용, 모바일 시트는 임시 선택). */
 export function FilterPanel({
@@ -109,58 +110,6 @@ export function FilterPanel({
             .map((item) => ({ value: item.code, label: item.name })) ?? []),
         ]}
       />
-    </div>
-  );
-}
-
-function FilterSelect({
-  label,
-  hint,
-  status,
-  value,
-  onValueChange,
-  options,
-  disabled,
-}: {
-  label: string;
-  hint?: ReactNode;
-  status?: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  options: readonly SelectOption[];
-  disabled?: boolean;
-}) {
-  const id = useId();
-  const describedBy = [hint && `${id}-hint`, status && `${id}-status`]
-    .filter(Boolean)
-    .join(' ');
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-label-bold">
-        {label}
-      </label>
-      <Select
-        id={id}
-        aria-describedby={describedBy || undefined}
-        value={value}
-        onValueChange={onValueChange}
-        options={options}
-        disabled={disabled}
-      />
-      {hint && (
-        <p id={`${id}-hint`} className="text-body-sm text-text-tertiary">
-          {hint}
-        </p>
-      )}
-      {status && (
-        <p
-          id={`${id}-status`}
-          role="status"
-          className="text-body-sm text-text-tertiary"
-        >
-          {status}
-        </p>
-      )}
     </div>
   );
 }

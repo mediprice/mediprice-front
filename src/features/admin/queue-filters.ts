@@ -17,7 +17,8 @@ const MAX_PAGE = 10_000;
 /** 잘못된 URL 값은 오류 대신 기본값으로, 여러 번 온 값은 첫 값으로 읽는다. */
 export function createQueueFilters<
   const Statuses extends readonly [string, ...string[]],
->(statuses: Statuses, defaultStatus: Statuses[number]) {
+  Path extends string,
+>(statuses: Statuses, defaultStatus: Statuses[number], pathname: Path) {
   type Filters = QueueFilters<Statuses[number]>;
 
   const searchSchema = z.object({
@@ -35,7 +36,8 @@ export function createQueueFilters<
         page: searchParams.page ?? DEFAULT_PAGE,
       });
     },
-    buildQuery(filters: Filters) {
+    /** 기본값은 주소에서 뺀다. */
+    buildHref(filters: Filters): Path | `${Path}?${string}` {
       const params = new URLSearchParams();
       if (filters.status !== defaultStatus) {
         params.set('status', filters.status);
@@ -43,7 +45,8 @@ export function createQueueFilters<
       if (filters.page !== DEFAULT_PAGE) {
         params.set('page', String(filters.page));
       }
-      return params.toString();
+      const search = params.toString();
+      return search ? `${pathname}?${search}` : pathname;
     },
   };
 }

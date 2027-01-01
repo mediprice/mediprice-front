@@ -5,10 +5,14 @@ type ReportStatusFilter = (typeof REPORT_STATUS_FILTERS)[number];
 
 export type ReportFilters = QueueFilters<ReportStatusFilter>;
 
-const reportFilters = createQueueFilters(REPORT_STATUS_FILTERS, 'pending');
+const reportFilters = createQueueFilters(
+  REPORT_STATUS_FILTERS,
+  'pending',
+  '/admin/reports',
+);
 
 export const parseReportFilters = reportFilters.parse;
-export const buildReportFiltersQuery = reportFilters.buildQuery;
+export const buildReportFiltersHref = reportFilters.buildHref;
 
 const STATUS_CONDITION = {
   pending: 'PENDING',

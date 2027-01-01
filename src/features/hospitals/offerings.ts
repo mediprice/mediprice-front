@@ -14,7 +14,7 @@ const HIGHLIGHT_COUNT = 2;
 function homeRank(categoryCode: string | null): number | null {
   if (!categoryCode) return null;
   const index = HOME_CATEGORIES.findIndex(({ categoryCodes }) =>
-    (categoryCodes as readonly string[]).includes(categoryCode),
+    categoryCodes.some((code) => code === categoryCode),
   );
   return index === -1 ? null : index;
 }
@@ -92,4 +92,16 @@ export function pickHighlights(
     picked.push(offering);
   }
   return picked;
+}
+
+/** 이미 줄 세운 목록에서 이어진 같은 분류끼리만 묶는다. */
+export function groupByCategory(list: readonly HospitalOffering[]) {
+  const groups: { name: string; offerings: HospitalOffering[] }[] = [];
+  for (const offering of list) {
+    const name = offering.categoryName ?? '';
+    const last = groups.at(-1);
+    if (last && last.name === name) last.offerings.push(offering);
+    else groups.push({ name, offerings: [offering] });
+  }
+  return groups;
 }

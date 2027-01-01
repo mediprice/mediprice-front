@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type RefObject, useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ import { BasicInfoFields } from './basic-info-fields';
 import { ConsentField } from './consent-field';
 import { ProfileDialogs } from './profile-dialogs';
 import { ProfileTextField } from './profile-text-field';
+import { useStickyBarPadding } from './use-sticky-bar-padding';
 
 /** 서버 검증 실패를 붙일 칸이 없으면 일반 오류로 보여 준다. */
 function isFieldRejection(error: unknown): error is ApiError {
@@ -44,34 +45,6 @@ function isConsentRejection(error: unknown) {
     error instanceof ApiError &&
     error.code === 'MEDICAL_PROFILE_CONSENT_REQUIRED'
   );
-}
-
-/** 포커스한 입력칸이 붙어 있는 저장 바 아래로 숨지 않게 바 높이만큼 scroll-padding-bottom을 둔다. */
-function useStickyBarPadding(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const bar = ref.current;
-    if (!bar) return;
-    const root = document.documentElement;
-    const update = () => {
-      if (getComputedStyle(bar).position !== 'sticky') {
-        root.style.removeProperty('scroll-padding-bottom');
-        return;
-      }
-      root.style.setProperty(
-        'scroll-padding-bottom',
-        `calc(${Math.ceil(bar.offsetHeight)}px + 0.5rem)`,
-      );
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(bar);
-    window.addEventListener('resize', update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', update);
-      root.style.removeProperty('scroll-padding-bottom');
-    };
-  }, [ref]);
 }
 
 export function ProfileForm({ profile }: { profile: MedicalProfile | null }) {

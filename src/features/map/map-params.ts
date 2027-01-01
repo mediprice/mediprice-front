@@ -46,18 +46,13 @@ const hospitalSchema = z.pipe(
 );
 const fieldSchema = z.pipe(
   z.transform(firstParam),
-  z.enum(
-    HOME_CATEGORIES.map(({ id }) => id) as [
-      HomeCategoryId,
-      ...HomeCategoryId[],
-    ],
-  ),
+  z.enum(HOME_CATEGORIES.map(({ id }) => id)),
 );
 const coordinate = z.pipe(z.transform(firstParam), z.coerce.number());
 const radiusSchema = z.pipe(
   coordinate,
   z.custom<RadiusOption>((value) =>
-    (RADIUS_OPTIONS as readonly unknown[]).includes(value),
+    RADIUS_OPTIONS.some((option) => option === value),
   ),
 );
 

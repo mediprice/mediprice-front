@@ -1,31 +1,23 @@
 'use client';
 
-import { ChevronRight, Plus, X } from 'lucide-react';
 import type { Route } from 'next';
-import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import {
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-  useId,
-  useRef,
-} from 'react';
+import { type CSSProperties, type RefObject, useRef } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import type { ComparisonBasis } from '@/features/comparison/compare-basis';
-import { CompareNumber } from '@/features/comparison/components/compare-number';
 import type {
   ComparisonHospital,
   ComparisonItem,
 } from '@/features/comparison/queries';
-import { DirectionsButton } from '@/features/hospitals/components/directions-button';
-import { toTelHref } from '@/features/hospitals/detail-links';
-import { formatLocation } from '@/features/regions/format-location';
 import { cn } from '@/lib/utils';
 
 import { CommonItemRows } from './common-item-rows';
-import { LABEL_CELL, PriceRow } from './price-row';
+import { CompareColgroup } from './compare-colgroup';
+import { CompareHeadRow } from './compare-head-row';
+import { HospitalInfoRows } from './hospital-info-rows';
+import { InfoRow } from './info-row';
+import { PriceRow } from './price-row';
 import { StickyNames } from './sticky-names';
 
 /** 표의 최소 폭(TABLE_CLASS의 6rem + 병원 수 × 7.5rem)보다 상자가 좁을 때만 "옆으로 밀어" 안내를 보인다. */
@@ -64,11 +56,11 @@ export function CompareTable<T extends string>({
   /** 선택 항목 줄의 "최저" 병원이며 머리 결론과 같은 기준이다. */
   itemLowest?: ReadonlySet<string>;
   /** 정해지면 선택 항목 줄이 머리 결론과 같은 가격을 보인다. */
-  itemBasis?: ComparisonBasis | null;
+  itemBasis: ComparisonBasis | null;
   itemName: string | null;
   /** 병원 순서대로이고 undefined는 불러오는 중이다. */
   dates: readonly (string | null | undefined)[];
-  commonItems: readonly ComparisonItem[] | null;
+  commonItems: readonly ComparisonItem[];
   commonTotal: number;
   onRemove: (ykiho: string) => void;
   regionRef: RefObject<HTMLDivElement | null>;
@@ -77,13 +69,11 @@ export function CompareTable<T extends string>({
   headingId: string;
 }) {
   const t = useTranslations('comparison.table');
-  const tPage = useTranslations('comparison.page');
   const format = useFormatter();
-  const captionId = useId();
   const columnCount = 1 + hospitals.length + slots;
   const infoRows = 3 + (itemRow ? 2 : 0);
-  const detailQuery = item ? `?item=${item}` : '';
   const headRowRef = useRef<HTMLTableRowElement>(null);
+  /** CSSProperties 타입이 CSS 변수(--x)를 몰라 단언한다. */
   const tableStyle = { '--cols': hospitals.length } as CSSProperties;
 
   return (
@@ -115,78 +105,20 @@ export function CompareTable<T extends string>({
           className="overflow-x-auto overscroll-x-contain border-y border-hairline bg-bg -outline-offset-2"
         >
           <table style={tableStyle} className={TABLE_CLASS}>
-            <caption id={captionId} className="sr-only">
+            <caption className="sr-only">
               {itemName ? t('caption', { item: itemName }) : t('captionNoItem')}
             </caption>
-            <colgroup>
-              <col className="w-24 md:w-32 lg:w-47.5" />
-              {hospitals.map((hospital) => (
-                <col key={hospital.ykiho} />
-              ))}
-              {Array.from({ length: slots }, (_, index) => (
-                <col key={index} className="w-0 lg:w-auto" />
-              ))}
-            </colgroup>
+            <CompareColgroup hospitals={hospitals} slots={slots} />
             <tbody>
-              <tr ref={headRowRef} className="border-b border-hairline">
-                <td className={LABEL_CELL}>{t('hospital')}</td>
-                {hospitals.map((hospital, index) => (
-                  <th
-                    key={hospital.ykiho}
-                    scope="col"
-                    className="px-2.5 py-3 align-top lg:px-6 lg:py-5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <CompareNumber
-                        value={index + 1}
-                        size="sm"
-                        className="lg:h-7 lg:min-w-7"
-                      />
-                      <button
-                        type="button"
-                        aria-label={t('remove', { name: hospital.name })}
-                        onClick={() => onRemove(hospital.ykiho)}
-                        className="touch-target -mt-1 -mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface active:bg-surface-strong"
-                      >
-                        <X aria-hidden="true" className="size-5" />
-                      </button>
-                    </div>
-                    <p
-                      title={hospital.name}
-                      className="mt-1.5 line-clamp-2 text-label-bold break-keep text-text-primary lg:line-clamp-3 lg:text-heading"
-                    >
-                      {hospital.name}
-                    </p>
-                    {hospital.className && (
-                      <p className="mt-0.5 text-caption text-text-tertiary">
-                        {hospital.className}
-                      </p>
-                    )}
-                    <Link
-                      href={`/hospitals/${encodeURIComponent(hospital.ykiho)}${detailQuery}`}
-                      className="-mb-2 inline-flex min-h-11 items-center gap-0.5 text-label text-primary-text hover:underline"
-                    >
-                      {t('detail')}
-                      <ChevronRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </th>
-                ))}
-                {Array.from({ length: slots }, (_, index) => (
-                  <td
-                    key={index}
-                    rowSpan={1 + infoRows}
-                    className="relative hidden lg:table-cell"
-                  >
-                    <Link
-                      href={addHref}
-                      className="absolute inset-4 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-primary-tint text-label-bold text-primary-text hover:bg-primary-tint-hover active:bg-primary-tint-pressed"
-                    >
-                      <Plus aria-hidden="true" className="size-5" />
-                      {tPage('addHospital')}
-                    </Link>
-                  </td>
-                ))}
-              </tr>
+              <CompareHeadRow
+                rowRef={headRowRef}
+                hospitals={hospitals}
+                slots={slots}
+                slotRowSpan={1 + infoRows}
+                addHref={addHref}
+                item={item}
+                onRemove={onRemove}
+              />
 
               {itemRow && (
                 <>
@@ -226,92 +158,19 @@ export function CompareTable<T extends string>({
                 </>
               )}
 
-              <InfoRow label={t('region')} hospitals={hospitals}>
-                {(hospital) =>
-                  formatLocation(hospital.sidoName, hospital.sgguName) || (
-                    <None />
-                  )
-                }
-              </InfoRow>
-              <InfoRow label={t('address')} hospitals={hospitals}>
-                {(hospital) => (
-                  <div className="flex flex-col items-start gap-2">
-                    {hospital.address ? (
-                      <span title={hospital.address} className="line-clamp-2">
-                        {hospital.address}
-                      </span>
-                    ) : (
-                      <None />
-                    )}
-                    <DirectionsButton
-                      name={hospital.name}
-                      query={hospital.address ?? hospital.name}
-                      position={null}
-                      className="z-0"
-                    />
-                  </div>
-                )}
-              </InfoRow>
-              <InfoRow label={t('phone')} hospitals={hospitals}>
-                {(hospital) => {
-                  const tel = toTelHref(hospital.phone);
-                  return tel && hospital.phone ? (
-                    <a
-                      href={tel}
-                      className="-my-3 inline-flex min-h-11 items-center whitespace-nowrap text-primary-text tabular-nums underline-offset-4 hover:underline"
-                    >
-                      {hospital.phone}
-                    </a>
-                  ) : (
-                    <None />
-                  );
-                }}
-              </InfoRow>
+              <HospitalInfoRows hospitals={hospitals} />
             </tbody>
 
-            {commonItems && (
-              <CommonItemRows
-                hospitals={hospitals}
-                items={commonItems}
-                total={commonTotal}
-                columnCount={columnCount}
-                slots={slots}
-              />
-            )}
+            <CommonItemRows
+              hospitals={hospitals}
+              items={commonItems}
+              total={commonTotal}
+              columnCount={columnCount}
+              slots={slots}
+            />
           </table>
         </div>
       </div>
     </div>
-  );
-}
-
-function None() {
-  const t = useTranslations('comparison.table');
-  return <span className="text-text-tertiary">{t('none')}</span>;
-}
-
-function InfoRow({
-  label,
-  hospitals,
-  children,
-}: {
-  label: string;
-  hospitals: readonly ComparisonHospital[];
-  children: (hospital: ComparisonHospital, index: number) => ReactNode;
-}) {
-  return (
-    <tr className="border-b border-hairline">
-      <th scope="row" className={LABEL_CELL}>
-        {label}
-      </th>
-      {hospitals.map((hospital, index) => (
-        <td
-          key={hospital.ykiho}
-          className="px-2.5 py-3 align-top text-body-sm text-text-primary lg:px-6 lg:py-4"
-        >
-          {children(hospital, index)}
-        </td>
-      ))}
-    </tr>
   );
 }

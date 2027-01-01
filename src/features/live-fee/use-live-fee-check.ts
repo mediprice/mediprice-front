@@ -3,8 +3,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState, useSyncExternalStore } from 'react';
 
-import { safeStorage } from '@/lib/safe-storage';
-
 import {
   cooldownKey,
   readCooldownUntil,
@@ -26,10 +24,7 @@ export function useLiveFeeCheck(ykiho: string, npayCode: string) {
     subscribeSecondTick,
     () => {
       const now = Date.now();
-      const until = Math.max(
-        localUntil,
-        readCooldownUntil(safeStorage('session'), key, now),
-      );
+      const until = Math.max(localUntil, readCooldownUntil(key, now));
       return secondsUntil(until, now);
     },
     () => 0,
@@ -38,7 +33,7 @@ export function useLiveFeeCheck(ykiho: string, npayCode: string) {
 
   function check() {
     if (mutation.isPending || secondsLeft > 0) return;
-    setLocalUntil(startCooldown(safeStorage('session'), key, Date.now()));
+    setLocalUntil(startCooldown(key, Date.now()));
     mutation.mutate();
   }
 

@@ -25,7 +25,7 @@ h1{margin:0;font-size:20px}
 p{margin:0;font-size:15px;line-height:1.6;color:${BRAND_COLORS.textSecondary}}
 button{margin-top:12px;min-height:48px;padding:0 24px;border:0;border-radius:999px;font:inherit;font-weight:600;background:${BRAND_COLORS.primary};color:${BRAND_COLORS.onPrimary}}
 html[data-theme=dark]{color-scheme:dark}
-html[data-theme=dark] body{background:#121418;color:#f2f3f5}
+html[data-theme=dark] body{background:${BRAND_COLORS.bgDark};color:#f2f3f5}
 html[data-theme=dark] p{color:#a9afba}
 </style>
 </head>

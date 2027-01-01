@@ -10,6 +10,7 @@ export function InstallPromptListener() {
   useEffect(() => {
     /** 개발 서버에서는 캐시가 수정한 코드를 가리지 않게 등록하지 않는다. */
     if (process.env.NODE_ENV !== 'production') return;
+    /** 등록에 실패해도 오프라인 안내와 정적 파일 캐시만 없을 뿐 화면은 그대로 쓸 수 있어 알리지 않는다. */
     void navigator.serviceWorker?.register('/sw.js').catch(() => {});
   }, []);
   return null;

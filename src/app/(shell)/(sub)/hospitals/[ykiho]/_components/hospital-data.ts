@@ -30,6 +30,7 @@ async function prefetchSelectedItem(
   region: ServiceRegion,
 ) {
   const queryClient = getRequestQueryClient();
+  /** 항목 이름을 못 받으면 가격만 건너뛰고, 실패한 쿼리는 브라우저가 다시 읽는다. */
   const loadPrices = async () => {
     const detail = await queryClient
       .fetchQuery(npayQueries.detail(item, publicApi))

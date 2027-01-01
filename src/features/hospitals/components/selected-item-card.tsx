@@ -1,35 +1,19 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowDown,
-  ChartLine,
-  ChevronDown,
-  ChevronRight,
-  Equal,
-  Info,
-  TrendingDown,
-  TrendingUp,
-  X,
-} from 'lucide-react';
+import { ArrowDown, ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { PriceRange } from '@/components/ui/price-range';
-import { RangeBar } from '@/components/ui/range-bar';
 import { RollingNumber } from '@/components/ui/rolling-number';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   decodeYkiho,
   type VariantSelection,
 } from '@/features/hospitals/detail-links';
-import {
-  priceRowName,
-  visibleVariantRows,
-} from '@/features/hospitals/price-groups';
+import { priceRowName } from '@/features/hospitals/price-groups';
 import type {
   ItemPrices,
   PriceTrendState,
@@ -37,21 +21,14 @@ import type {
 } from '@/features/hospitals/use-item-prices';
 import { useStickyError } from '@/features/hospitals/use-sticky-error';
 import { LiveFeeCheck } from '@/features/live-fee/components/live-fee-check';
-import {
-  comparableBand,
-  judgeAgainstAverage,
-} from '@/features/npay/average-verdict';
-import { toPriceConditions } from '@/features/npay/price-filters';
-import { npayQueries } from '@/features/npay/queries';
 import type { ServiceRegion } from '@/features/regions/service-region';
 import { ApiError } from '@/lib/api/errors';
-import { cn } from '@/lib/utils';
 
+import { RegionComparison } from './region-comparison';
 import { SectionError } from './section-error';
-import { VariantName } from './variant-name';
-
-/** 아래 "공개 가격" 목록에 모두 있어 접힌 카드에는 이만큼만 보인다. */
-const VISIBLE_VARIANTS = 3;
+import { SelectedItemSkeleton } from './selected-item-skeleton';
+import { TrendNote } from './trend-note';
+import { VariantPicker } from './variant-picker';
 
 type ItemRow = NonNullable<ItemPrices['rows']>[number];
 
@@ -90,15 +67,10 @@ export function SelectedItemCard({
   const params = useParams<{ ykiho?: string }>();
   const ykiho = ykihoProp ?? decodeYkiho(params.ykiho ?? '');
   const format = useFormatter();
-  const listId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
   const { displayName, rows } = prices;
   const failure = useStickyError(prices.error, prices.refetch);
   const formatDate = (date: string) => format.dateTime(new Date(date), 'date');
-  const shownRows =
-    rows && !isExpanded
-      ? visibleVariantRows(rows, activeRow, VISIBLE_VARIANTS)
-      : rows;
   const isLoading =
     prices.isPending || !rows || (trend.isPending && !trend.error);
   /** 주소에 남은 옛 항목 코드처럼 더 이상 없는 항목이면 다시 시도해도 소용없다. */
@@ -193,83 +165,14 @@ export function SelectedItemCard({
           />
 
           {rows.length > 1 && (
-            <fieldset className="flex min-w-0 flex-col">
-              <legend className="mb-2 text-caption-strong text-text-secondary">
-                {t('variants', { count: rows.length })}
-              </legend>
-              <div
-                id={listId}
-                className="flex flex-col divide-y divide-hairline border-y border-hairline"
-              >
-                {shownRows?.map((row, index) => {
-                  const name = priceRowName(row);
-                  return (
-                    <label
-                      key={`${name}-${index}`}
-                      className={cn(
-                        'flex min-h-12 cursor-pointer items-center gap-3 px-3.5 py-2.5 hover:bg-surface active:bg-surface',
-                        'has-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus-ring',
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name={`variant-${item}`}
-                        value={name}
-                        checked={row === activeRow}
-                        onChange={() =>
-                          onVariantChange({ name, price: row.price })
-                        }
-                        className="peer sr-only"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-border-strong peer-checked:border-primary peer-checked:[&>span]:opacity-100"
-                      >
-                        <span className="size-2.5 rounded-full bg-primary opacity-0" />
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col peer-checked:[&>span:first-child]:text-label-bold">
-                        <span className="text-label text-text-primary">
-                          <VariantName name={name} />
-                        </span>
-                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                          <span className="text-caption text-text-tertiary">
-                            {row.startDate &&
-                              t('appliedOn', {
-                                date: formatDate(row.startDate),
-                              })}
-                          </span>
-                          <PriceRange
-                            min={row.price}
-                            max={row.price}
-                            className="ml-auto max-w-full text-label-bold wrap-anywhere text-text-primary"
-                          />
-                        </span>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-              {rows.length > VISIBLE_VARIANTS && (
-                <button
-                  type="button"
-                  aria-expanded={isExpanded}
-                  aria-controls={listId}
-                  onClick={() => setIsExpanded((value) => !value)}
-                  className="mt-1 inline-flex min-h-11 w-fit items-center gap-1 text-label-bold text-primary-text hover:underline"
-                >
-                  {isExpanded
-                    ? t('showLess')
-                    : t('showAll', { count: rows.length })}
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      'size-4 transition-transform duration-200 ease-standard motion-reduce:transition-none',
-                      isExpanded && 'rotate-180',
-                    )}
-                  />
-                </button>
-              )}
-            </fieldset>
+            <VariantPicker
+              item={item}
+              rows={rows}
+              activeRow={activeRow}
+              isExpanded={isExpanded}
+              onToggleExpanded={() => setIsExpanded((value) => !value)}
+              onVariantChange={onVariantChange}
+            />
           )}
 
           <TrendNote trend={trend} />
@@ -292,200 +195,5 @@ export function SelectedItemCard({
         </Link>
       )}
     </section>
-  );
-}
-
-const DIRECTION_STYLE = {
-  below: { icon: TrendingDown, tone: 'text-positive' },
-  above: { icon: TrendingUp, tone: 'text-warning' },
-  same: { icon: Equal, tone: 'text-text-primary' },
-  incomparable: { icon: Info, tone: 'text-text-secondary' },
-} as const;
-
-/** 평균의 1/3~3배 밖이면 % 대신 비교하기 어렵다고 쓴다(목록 행의 꼬리표와 같은 규칙). */
-function RegionComparison({
-  item,
-  price,
-  summary,
-  region: regionId,
-}: {
-  item: string;
-  price: number;
-  summary: RegionSummaryState;
-  region: ServiceRegion;
-}) {
-  const t = useTranslations('hospitals.detail.selected');
-  const region = useTranslations('common.region')(regionId);
-  const failure = useStickyError(summary.error, summary.refetch);
-  /** 막대의 최저~최고와 병원 수는 항목 목록처럼 평균과 견줄 수 있는 가격 범위로 그린다. */
-  const band = comparableBand(summary.data?.avgPrice);
-  const comparable = useQuery({
-    ...npayQueries.summaryOf(
-      item,
-      toPriceConditions({ region: regionId, sort: 'price_asc' }, band),
-    ),
-    enabled: band !== null,
-  });
-
-  if (failure.error) {
-    return (
-      <SectionError
-        error={failure.error}
-        onRetry={() => void failure.retry()}
-        isRetrying={failure.isRetrying}
-      />
-    );
-  }
-  if (summary.isPending || (band !== null && comparable.isPending)) {
-    return <RegionComparisonSkeleton />;
-  }
-  const data = summary.data;
-  const verdict = data ? judgeAgainstAverage(price, data.avgPrice) : null;
-  if (!data || !verdict || data.priceCount === 0 || data.avgPrice == null) {
-    return (
-      <p className="text-body-sm text-text-secondary">
-        {t('noRegionPrice', { region })}
-      </p>
-    );
-  }
-  /** 비교할 수 없는 가격(범위 밖)이면 점이 범위 안에 없으므로 전체 범위를 그대로 보여 준다. */
-  const scope =
-    verdict.kind === 'comparable' && comparable.data ? comparable.data : data;
-  const { icon: Icon, tone } =
-    verdict.kind === 'comparable'
-      ? DIRECTION_STYLE[verdict.comparison.direction]
-      : DIRECTION_STYLE.incomparable;
-
-  return (
-    <div className="flex flex-col gap-3 border-t border-hairline pt-4">
-      <p className="flex items-start gap-2 text-subheading text-balance break-keep">
-        <Icon
-          aria-hidden="true"
-          className={cn('mt-0.5 size-5 shrink-0', tone)}
-        />
-        <span className="min-w-0">
-          {verdict.kind === 'comparable'
-            ? t.rich('comparison', {
-                region,
-                direction: verdict.comparison.direction,
-                percent: verdict.comparison.percent,
-                em: (chunks) => <span className={tone}>{chunks}</span>,
-              })
-            : t('incomparable', { region })}
-        </span>
-      </p>
-      {verdict.kind === 'incomparable' && (
-        <p className="text-caption text-text-secondary">
-          {t('incomparableNote', { average: data.avgPrice })}
-        </p>
-      )}
-      <RangeBar
-        min={scope.minPrice}
-        max={scope.maxPrice}
-        average={data.avgPrice}
-        value={price}
-        valueLabel={t('valueLabel')}
-        comparison={
-          verdict.kind === 'comparable' ? verdict.comparison.direction : null
-        }
-        className="w-full"
-      />
-      <p className="text-caption text-text-tertiary">
-        {t(scope === data ? 'basis' : 'comparableBasis', {
-          region,
-          count: scope.hospitalCount,
-        })}
-      </p>
-    </div>
-  );
-}
-
-function RegionComparisonSkeleton() {
-  return (
-    <div
-      aria-hidden="true"
-      className="flex flex-col gap-3 border-t border-hairline pt-4"
-    >
-      <Skeleton className="my-0.5 h-6 w-64 max-w-full" />
-      <Skeleton className="h-21 w-full" />
-      <Skeleton className="h-4 w-48 max-w-full" />
-    </div>
-  );
-}
-
-/** 두 달 이상이면 차트 카드가 따로 떠서, 기록이 모자랄 때만 한 줄을 보여 준다. */
-function TrendNote({ trend }: { trend: PriceTrendState }) {
-  const t = useTranslations('hospitals.detail.trend');
-  const format = useFormatter();
-  const failure = useStickyError(trend.error, trend.refetch);
-
-  if (failure.error) {
-    return (
-      <SectionError
-        error={failure.error}
-        onRetry={() => void failure.retry()}
-        isRetrying={failure.isRetrying}
-      />
-    );
-  }
-  if (trend.isPending || trend.summary.kind === 'trend') return null;
-
-  const only = trend.summary.points.at(-1);
-  return (
-    <p className="flex items-start gap-1.5 text-caption text-text-secondary">
-      <ChartLine aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      {only
-        ? t('onlyMonth', {
-            month: format.dateTime(only.date, {
-              year: 'numeric',
-              month: 'long',
-            }),
-          })
-        : t('none')}
-    </p>
-  );
-}
-
-/** 가격·비교·세부 항목 행·최신 가격 확인 버튼·비교 링크까지 실제 카드와 같은 높이로 자리를 잡는다. */
-function SelectedItemSkeleton({ rowCount }: { rowCount: number }) {
-  return (
-    <div aria-hidden="true" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Skeleton className="my-1 h-6.5 w-40" />
-        <Skeleton className="my-0.5 h-3.75 w-56 max-w-full" />
-      </div>
-      <RegionComparisonSkeleton />
-      {rowCount > 1 && (
-        <div className="flex flex-col">
-          <Skeleton className="mb-2 h-4.75 w-20" />
-          <div className="flex flex-col divide-y divide-hairline border-y border-hairline">
-            {Array.from(
-              { length: Math.min(rowCount, VISIBLE_VARIANTS) },
-              (_, index) => (
-                <div
-                  key={index}
-                  className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
-                >
-                  <Skeleton className="size-5 rounded-full" />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <Skeleton className="my-0.5 h-4.5 w-3/5" />
-                    <span className="flex items-center justify-between gap-3">
-                      <Skeleton className="h-3.5 w-24" />
-                      <Skeleton className="my-0.5 h-4.5 w-16" />
-                    </span>
-                  </span>
-                </div>
-              ),
-            )}
-          </div>
-        </div>
-      )}
-      <Skeleton className="h-4.75 w-52 max-w-full" />
-      <div className="flex flex-col gap-1.5">
-        <Skeleton className="h-11 w-full rounded-lg lg:w-48" />
-        <Skeleton className="h-4.75 w-64 max-w-full" />
-      </div>
-      <Skeleton className="h-11 w-40" />
-    </div>
   );
 }
