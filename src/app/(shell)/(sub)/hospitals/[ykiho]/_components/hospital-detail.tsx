@@ -13,12 +13,19 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useRecordView } from '@/features/history/use-record-view';
 import { HospitalAreaMap } from '@/features/hospitals/components/hospital-area-map';
+import { SelectedItemCard } from '@/features/hospitals/components/selected-item-card';
 import type { VariantSelection } from '@/features/hospitals/detail-links';
 import {
   pickVariantRow,
   priceRowName,
 } from '@/features/hospitals/price-groups';
 import { hospitalQueries } from '@/features/hospitals/queries';
+import {
+  useItemPrices,
+  usePriceTrend,
+  useRegionSummary,
+} from '@/features/hospitals/use-item-prices';
+import { useStickyError } from '@/features/hospitals/use-sticky-error';
 import { comparableBand } from '@/features/npay/average-verdict';
 import { npayQueries } from '@/features/npay/queries';
 import { FooterSettings } from '@/features/onboarding/components/footer-settings';
@@ -38,13 +45,6 @@ import { PriceList, priceRowKey } from './price-list';
 import { PriceTrend } from './price-trend';
 import { ReviewSection } from './review-section';
 import { scrollWithin, SectionNav } from './section-nav';
-import { SelectedItemCard } from './selected-item-card';
-import {
-  useItemPrices,
-  usePriceTrend,
-  useRegionSummary,
-} from './use-item-prices';
-import { useStickyError } from './use-sticky-error';
 
 const DEFAULT_EXPECTED_ROWS = 3;
 

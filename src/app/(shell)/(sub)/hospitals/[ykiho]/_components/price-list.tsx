@@ -16,20 +16,19 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWhenOnline } from '@/features/feedback/require-online';
+import { SectionError } from '@/features/hospitals/components/section-error';
+import { VariantName } from '@/features/hospitals/components/variant-name';
 import type { VariantSelection } from '@/features/hospitals/detail-links';
 import {
   groupPriceRows,
   priceRowName,
 } from '@/features/hospitals/price-groups';
 import { hospitalQueries } from '@/features/hospitals/queries';
+import { useStickyError } from '@/features/hospitals/use-sticky-error';
 import { lastSegment } from '@/features/npay/item-name';
 import { npayQueries } from '@/features/npay/queries';
 import type { components } from '@/lib/api/schema';
 import { cn } from '@/lib/utils';
-
-import { SectionError } from './section-error';
-import { useStickyError } from './use-sticky-error';
-import { VariantName } from './variant-name';
 
 type PriceRow = components['schemas']['HospitalItemPriceResponse'];
 

@@ -30,6 +30,12 @@ import {
   priceRowName,
   visibleVariantRows,
 } from '@/features/hospitals/price-groups';
+import type {
+  ItemPrices,
+  PriceTrendState,
+  RegionSummaryState,
+} from '@/features/hospitals/use-item-prices';
+import { useStickyError } from '@/features/hospitals/use-sticky-error';
 import { LiveFeeCheck } from '@/features/live-fee/components/live-fee-check';
 import {
   comparableBand,
@@ -42,12 +48,6 @@ import { ApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/utils';
 
 import { SectionError } from './section-error';
-import type {
-  ItemPrices,
-  PriceTrendState,
-  RegionSummaryState,
-} from './use-item-prices';
-import { useStickyError } from './use-sticky-error';
 import { VariantName } from './variant-name';
 
 /** 아래 "공개 가격" 목록에 모두 있어 접힌 카드에는 이만큼만 보인다. */

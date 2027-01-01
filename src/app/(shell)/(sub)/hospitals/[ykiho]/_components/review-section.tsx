@@ -11,6 +11,8 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLoginGuard, useSession } from '@/features/auth/use-session';
 import { useWhenOnline } from '@/features/feedback/require-online';
+import { SectionError } from '@/features/hospitals/components/section-error';
+import { useStickyError } from '@/features/hospitals/use-sticky-error';
 import { ReviewNoticeBanner } from '@/features/reviews/components/review-notice-banner';
 import { reviewQueries } from '@/features/reviews/queries';
 import { useReviewNotice } from '@/features/reviews/review-notice';
@@ -18,8 +20,6 @@ import { reviewWriteHref } from '@/features/reviews/write-href';
 import { startNavigation } from '@/lib/navigation/start-navigation';
 
 import { ReviewCard } from './review-card';
-import { SectionError } from './section-error';
-import { useStickyError } from './use-sticky-error';
 
 export function ReviewSection({ ykiho }: { ykiho: string }) {
   const t = useTranslations('hospitals.detail.reviews');

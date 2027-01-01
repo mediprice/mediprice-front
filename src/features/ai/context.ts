@@ -1,5 +1,5 @@
 import { coarsenLatLng, type LatLng } from '@/features/map/map-geo';
-import type { MedicalProfile } from '@/features/medical-profile/api';
+import type { MedicalProfile } from '@/features/medical-profile/queries';
 
 export const AGE_BANDS = [
   '10s',

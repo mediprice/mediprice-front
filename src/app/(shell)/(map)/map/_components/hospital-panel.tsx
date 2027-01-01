@@ -6,17 +6,12 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 
-import { SelectedItemCard } from '@/app/(shell)/(sub)/hospitals/[ykiho]/_components/selected-item-card';
-import {
-  useItemPrices,
-  usePriceTrend,
-  useRegionSummary,
-} from '@/app/(shell)/(sub)/hospitals/[ykiho]/_components/use-item-prices';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
 import { DirectionsButton } from '@/features/hospitals/components/directions-button';
 import { OpenStatusLine } from '@/features/hospitals/components/open-status-line';
+import { SelectedItemCard } from '@/features/hospitals/components/selected-item-card';
 import {
   toTelHref,
   type VariantSelection,
@@ -34,6 +29,11 @@ import {
   priceRowName,
 } from '@/features/hospitals/price-groups';
 import { hospitalQueries } from '@/features/hospitals/queries';
+import {
+  useItemPrices,
+  usePriceTrend,
+  useRegionSummary,
+} from '@/features/hospitals/use-item-prices';
 import type { LatLng } from '@/features/map/map-geo';
 import { useDistanceLabel } from '@/features/map/use-distance-label';
 import { DEFAULT_REGION } from '@/features/regions/service-region';

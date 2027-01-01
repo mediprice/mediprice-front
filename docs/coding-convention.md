@@ -133,7 +133,7 @@ src/
   test/                   테스트 공용 설정 (msw 서버, 요청 헬퍼)
 ```
 
-`features/<도메인>`은 지금 `admin`, `ai`, `auth`, `claims`, `comparison`, `favorites`, `feedback`, `history`, `hospitals`, `institutions`, `legal`, `live-fee`, `map`, `medical-profile`, `npay`, `recent-items`, `regions`, `reviews`, `search`가 있다. 필요할 때만 만들고 빈 폴더를 미리 만들지 않는다.
+`features/<도메인>`은 지금 `admin`, `ai`, `auth`, `claims`, `comparison`, `favorites`, `feedback`, `history`, `hospitals`, `institutions`, `legal`, `live-fee`, `map`, `medical-profile`, `npay`, `onboarding`, `recent-items`, `regions`, `reviews`, `search`, `seo`, `share`가 있다. 필요할 때만 만들고 빈 폴더를 미리 만들지 않는다.
 
 ### 2.2 의존 방향 (MUST)
 
@@ -147,12 +147,14 @@ app ──▶ features ──▶ components, lib
 - 클라이언트 코드(`features`, `components`, `lib`, `app`의 화면)는 `server`를 import하지 않는다. 예외는 `app/bff/**` 라우트, 서버 컴포넌트(`page.tsx`·`sitemap.ts`와 `import 'server-only'`를 둔 그 라우트의 조각)가 쓰는 `server/api/**`, 테스트다.
 - `server/**`의 파일은 첫 줄에 `import 'server-only';`를 둔다.
 - feature가 다른 feature에서 가져오는 것은 `queries.ts`와 `components/`, 그리고 여러 feature·화면이 함께 쓰도록 만든 공용 모듈뿐이다. 그 밖의 내부 파일을 직접 가져오지 않는다. 공용 모듈은 다음과 같다.
-  - `auth`: `use-session.ts`(`useSession`, `useLoginGuard`), `login-dialog-store.ts`(`openLoginDialog`)
-  - `feedback`: `toast-store.ts`
+  - `auth`: `use-session.ts`(`useSession`, `useLoginGuard`), `login-dialog-store.ts`(`openLoginDialog`), `consent-status.ts`
+  - `feedback`: `toast-store.ts`, `leave-confirm-dialog.tsx`
   - `regions`: `service-region.ts`, `format-location.ts`
   - `npay`: `average-verdict.ts`, `price-filters.ts`, `price-summary.ts`, `catalog.ts`, `use-category-label.ts`, `item-name.ts`, `use-regional-summary.ts`
-  - `map`: `map-geo.ts`, `map-params.ts`, `exact-distance.ts`, `use-distance-label.ts`
+  - `map`: `map-geo.ts`, `map-params.ts`, `exact-distance.ts`, `use-distance-label.ts`, `use-location-access.ts`, `use-device-location.ts`
   - `hospitals`: `detail-links.ts`
+  - `medical-profile`: `schemas.ts`
+  - `ai`: `conversation-store.ts`, `reviews`: `review-draft.ts` (로그아웃·프로필 변경 때 탭에 남은 초안을 비우는 쪽만 가져온다)
 - 새 파일을 다른 feature가 쓰게 되면 이 목록에 더한다. `app`은 조립하는 쪽이라 features의 어느 파일이든 import할 수 있다.
 - 폴더를 넘나드는 import는 `@/` 절대 경로를 쓰고 `../..`는 쓰지 않는다.
 
@@ -471,7 +473,7 @@ export const hospitalQueries = {
 - 가격처럼 자릿수를 맞춰야 하는 숫자에는 `tabular-nums`를 쓴다. `text-price-*`에는 이미 들어 있다.
 - 글자 크기에 따라 배치가 바뀌어야 하는 곳(필터 열 옆의 목록 행, 고정 바)은 화면 폭 `lg:`·`xl:` 대신 rem 단위 컨테이너 쿼리(`@container` + `@min-[50rem]:`)를 쓴다. rem 기준이라 글자를 200%로 키우면 좁은 배치로 바뀐다.
 - 토큰을 추가하거나 이름을 바꾸면 `src/lib/utils.ts`의 `extendTailwindMerge` 목록도 고친다. 등록하지 않으면 `cn('text-title', 'text-text-primary')`에서 앞 클래스가 지워진다.
-- 다크 모드는 없다.
+- 다크 모드는 `<html data-theme="dark">`로 켠다(`app/layout.tsx`의 스크립트, 푸터의 화면 모드 설정). 색은 `globals.css`의 토큰이 다크 값으로 바뀐다.
 
 ### 8.4 움직임과 공용 조각
 
