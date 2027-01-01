@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('metaTitle') };
 }
 
-/** 비교 대상은 주소(h 여러 개, item)가 기준이라 그대로 공유할 수 있다. 비교함은 이 주소를 만드는 도구다. */
+/** 비교 대상은 주소(h 여러 개, item)가 기준이라 그대로 공유할 수 있다. */
 export default async function ComparePage({
   searchParams,
 }: PageProps<'/compare'>) {

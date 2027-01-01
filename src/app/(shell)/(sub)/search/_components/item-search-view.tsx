@@ -24,7 +24,7 @@ import { ResultsError } from './results-error';
 import { ResultsLayout } from './results-layout';
 import { ZeroResultHints } from './zero-result-hints';
 
-/** S-02 A 항목 결과. 결과 없음·조회 실패에서는 오른쪽 열 대신 안내 패널의 버튼으로 이어 준다. 0건이면 고를 항목이 없으므로 부제를 숨긴다. */
+/** 결과 없음·조회 실패에서는 오른쪽 열 대신 안내 패널의 버튼으로 이어 준다. */
 export function ItemSearchView({
   keyword,
   region,
@@ -41,21 +41,20 @@ export function ItemSearchView({
   const relaxed = relaxedKeyword(keyword);
   const isPrimaryEmpty =
     primary.data?.pages.every((page) => page.content.length === 0) ?? false;
+  const canRelax = isPrimaryEmpty && relaxed !== null;
   const fallback = useInfiniteQuery({
     ...searchQueries.items({ keyword: relaxed ?? '', sidoCodes }),
-    enabled: isPrimaryEmpty && relaxed !== null,
+    enabled: canRelax,
   });
   const usesFallback =
-    isPrimaryEmpty &&
-    relaxed !== null &&
+    canRelax &&
     (fallback.data?.pages.some((page) => page.content.length > 0) ?? false);
-  const isFallbackPending =
-    isPrimaryEmpty && relaxed !== null && fallback.isPending;
+  const isFallbackPending = canRelax && fallback.isPending;
   const query = usesFallback ? fallback : primary;
   const total = query.data ? totalCount(query.data.pages) : undefined;
   const pages = query.data?.pages.map((page) => page.content) ?? [];
   const items = pages.flat();
-  /** 가격이 있는 항목 하나만 맞으면 고르는 단계 없이 가격 화면으로 바로 보낸다. 기록을 바꿔치기해 뒤로 가도 다시 튕기지 않는다. */
+  /** 가격이 있는 항목 하나만 맞으면 바로 가격 화면으로 보내고, 기록을 바꿔치기해 뒤로 가도 다시 튕기지 않게 한다. */
   const only =
     items.length === 1 && !query.hasNextPage && items[0]?.hasPrice
       ? items[0].code

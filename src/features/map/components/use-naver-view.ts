@@ -24,10 +24,7 @@ function isHidden({ map }: NaverHandle) {
   return width === 0 || height === 0;
 }
 
-/**
- * 검색 원을 그리고 검색 영역이 바뀌면 원이 보이게 맞춘다. 목록에서 고른 병원이 화면 밖이면 그쪽으로 옮기고,
- * 모바일 지도/목록 전환으로 숨었다 보이면 크기를 다시 재고 검색 영역에 다시 맞춘다.
- */
+/** 모바일 지도/목록 전환으로 숨었다 보이면 크기를 다시 재고 검색 영역에 다시 맞춘다. */
 export function useNaverView({
   handle,
   container,
@@ -48,9 +45,9 @@ export function useNaverView({
   userPosition: LatLng | null;
   onMoveEnd: (center: LatLng) => void;
   isReducedMotion: boolean;
-  /** 검색 반경 원을 그릴지. 병원 한 곳의 위치처럼 반경이 뜻이 없으면 끈다. */
+  /** 병원 한 곳의 위치처럼 반경이 뜻이 없으면 끈다. */
   showArea?: boolean;
-  /** 지도 높이 중 아래쪽이 시트에 가려진 비율(0~1). 고른 병원을 보이는 영역 가운데로 옮길 때 쓴다. */
+  /** 시트에 가려진 지도 아래쪽 비율(0~1)이다. */
   coveredBottomRatio?: number;
 }) {
   const fittedSearch = useRef(search);

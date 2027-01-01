@@ -1,7 +1,4 @@
-/**
- * 홈의 분류 타일과 인기 항목. 이름·설명 문구는 messages/ko/home.json의 같은 id 키에 있다.
- * 분류는 백엔드 대분류(mdiv) 코드 묶음이고, 인기 항목은 dev 데이터에서 가격이 있는 상세 코드다.
- */
+/** 이름·설명 문구는 messages/ko/home.json의 같은 id 키에 있고, 분류는 백엔드 mdiv 코드 묶음이다. */
 export const HOME_CATEGORIES = [
   { id: 'physio', categoryCodes: ['1070Z'] },
   { id: 'dental', categoryCodes: ['1100Z', '1180Z'] },
@@ -12,6 +9,7 @@ export const HOME_CATEGORIES = [
 
 export type HomeCategoryId = (typeof HOME_CATEGORIES)[number]['id'];
 
+/** dev 데이터에서 가격이 있는 상세 코드다. */
 export const POPULAR_ITEMS = [
   { id: 'manualTherapy', code: 'MX1220000', category: 'physio' },
   { id: 'implant', code: 'UB0010012', category: 'dental' },

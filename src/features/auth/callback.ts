@@ -23,7 +23,7 @@ type Options = {
   discardSession?: () => Promise<void>;
 };
 
-/** 토큰을 쿠키로 바꾼 뒤 내 정보를 한 번 받아 확인한다(세션이 캐시에 들어가 이동한 화면의 헤더가 바로 로그인 상태다). 돌아갈 경로는 fragment의 returnTo, sessionStorage, 홈 순서이고, 필수 동의가 빠졌으면 동의 화면을 먼저 거친다. */
+/** 돌아갈 경로는 fragment의 returnTo, sessionStorage, 홈 순서이고, 필수 동의가 빠졌으면 동의 화면을 먼저 거친다. */
 export async function runOAuthCallback(
   hash: string,
   {
@@ -39,6 +39,7 @@ export async function runOAuthCallback(
 
   let needsConsent = false;
   try {
+    /** 세션을 캐시에 넣어 두어 이동한 화면의 헤더가 바로 로그인 상태가 된다. */
     const user = await queryClient.fetchQuery(sessionQueries.current());
     if (!user) {
       /** 백엔드가 재발급에 5xx로 답하면 BFF가 쿠키를 남기므로 직접 지운다. */
@@ -47,7 +48,7 @@ export async function runOAuthCallback(
     }
     needsConsent = needsRequiredConsent(user);
   } catch {
-    /** 쿠키는 저장됐고 확인만 실패했다. 이동한 화면이 다시 확인한다(동의가 필요하면 셸의 ConsentGate가 보낸다). */
+    /** 쿠키는 저장됐고 확인만 실패한 것이라, 이동한 화면이 다시 확인하게 둔다. */
   }
   const stored = takeReturnPath();
   const destination = returnTo ?? stored ?? '/';
@@ -68,7 +69,7 @@ export function runOAuthCallbackOnce() {
 export type CallbackErrorCopy =
   { kind: 'cancelled' } | { kind: 'failed'; messageKey: ErrorMessageKey };
 
-/** Google 동의 화면에서 취소하면 OAuth 표준 코드 `access_denied`가 온다. 모르는 코드(SESSION_REJECTED 포함)는 로그인 실패 문구다. */
+/** Google 동의 화면에서 취소하면 OAuth 표준 코드 `access_denied`가 온다. */
 export function describeCallbackError(code: string): CallbackErrorCopy {
   if (code === 'access_denied') return { kind: 'cancelled' };
   if (code === 'NETWORK_ERROR')

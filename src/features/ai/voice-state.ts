@@ -4,7 +4,7 @@ import { classifyTranscribeError, type VoiceError } from './ai-errors';
 export const MAX_RECORDING_SECONDS = 60;
 export const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 
-/** speech는 브라우저 음성 인식, recorder는 녹음 후 서버 변환이다. 둘 다 없으면 마이크 버튼을 숨긴다. */
+/** speech는 브라우저 음성 인식, recorder는 녹음 후 서버 변환이고, 둘 다 없으면 마이크 버튼을 숨긴다. */
 export type VoiceEngine = 'speech' | 'recorder';
 
 /** ready는 권한을 묻거나 마이크를 여는 중(대기), confirm은 보내기 전에 고칠 수 있는 확인 단계다. */

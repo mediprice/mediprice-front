@@ -16,7 +16,7 @@ import {
 
 import { type ItemDetail, ResultItemCard } from './result-item-card';
 
-/** S-05 AI 후보 결과. 이름을 아직 받는 중인 후보는 같은 높이의 자리로 둔다. 마지막 결과에만 이어 묻기·다시 찾기를 둔다. 장소를 말하지 않았으면 기본 지역임을 알리고 지역을 바꾸게 한다. */
+/** S-05 후보 결과이고, 이름을 받는 중인 후보는 같은 높이의 자리로 두며 이어 묻기는 마지막 결과에만 둔다. */
 export function ResultList({
   entries,
   pendingCount,

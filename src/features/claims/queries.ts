@@ -16,7 +16,6 @@ export const claimKeys = {
   notice: () => [...claimKeys.all, 'notice'] as const,
 };
 
-/** closed: 접수 중단이나 안내문 버전 불일치(양식을 막음), open: 접수 가능. */
 type ClaimNoticeState = 'closed' | 'open';
 
 export function claimNoticeState(notice: ClaimNotice): ClaimNoticeState {
@@ -27,7 +26,6 @@ export function claimNoticeState(notice: ClaimNotice): ClaimNoticeState {
 }
 
 export const claimQueries = {
-  /** 접수 가능 여부와 안내문 버전. */
   notice: () =>
     queryOptions({
       queryKey: claimKeys.notice(),

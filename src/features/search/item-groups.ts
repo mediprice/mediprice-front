@@ -6,9 +6,9 @@ type CategoryRef = { code: string; name: string };
 
 export type ItemGroup<T extends NpayItem> = {
   key: string;
-  /** 대분류. 화면이 쉬운 이름으로 바꿔 보여 줄 수 있게 코드도 둔다. */
+  /** 화면이 쉬운 이름으로 바꿔 보여 줄 수 있게 코드도 둔다. */
   major: CategoryRef | null;
-  /** 중분류. 대분류와 같거나 없으면 null이다. */
+  /** 이름이 major와 같거나 없으면 null이다. */
   minor: CategoryRef | null;
   items: T[];
 };
@@ -18,7 +18,7 @@ function toRef(code: string | null, name: string | null) {
   return code && trimmed ? { code, name: trimmed } : null;
 }
 
-/** 중분류로 묶는다. 처음 나온 순서를 지키므로 "더 보기"로 늘어나도 앞 묶음의 위치가 바뀌지 않는다. */
+/** 처음 나온 순서를 지키므로 "더 보기"로 늘어나도 앞 묶음의 위치가 바뀌지 않는다. */
 export function groupItems<T extends NpayItem>(
   items: readonly T[],
 ): ItemGroup<T>[] {
@@ -42,10 +42,7 @@ export function groupItems<T extends NpayItem>(
   return [...groups.values()];
 }
 
-/**
- * "더 보기"로 받은 페이지를 차례로 묶는다. 이미 보여 준 묶음과 행의 순서는 바뀌지 않고, 새 행은 항상 뒤에 붙는다.
- * 새 페이지의 첫 묶음이 바로 앞 묶음과 같은 분류일 때만 그 묶음에 이어 붙인다. 묶음 키는 페이지마다 달라 겹치지 않는다.
- */
+/** 새 페이지의 첫 묶음이 바로 앞 묶음과 같은 분류일 때만 이어 붙여, 이미 보여 준 묶음과 행의 순서를 지킨다. */
 export function groupItemsByPages<T extends NpayItem>(
   pages: readonly (readonly T[])[],
 ): ItemGroup<T>[] {
@@ -65,7 +62,7 @@ export function groupItemsByPages<T extends NpayItem>(
 
 const baseKey = (key: string) => key.replace(/#\d+$/, '');
 
-/** 묶음 머리에 보일 단계. omitSharedMajor면 모두 같은 대분류일 때 대분류를 빼고, 항목 하나뿐인 묶음의 머리가 그 이름과 같으면 null이다. */
+/** omitSharedMajor면 모두 같은 대분류일 때 대분류를 빼고, 머리가 하나뿐인 항목 이름과 같은 묶음은 null이다. */
 export function groupHeadingParts<T extends NpayItem>(
   groups: readonly ItemGroup<T>[],
   { omitSharedMajor = false }: { omitSharedMajor?: boolean } = {},
@@ -90,7 +87,7 @@ export function groupHeadingParts<T extends NpayItem>(
   });
 }
 
-/** 그 지역에 가격이 없다고 확인된 항목만 따로 뺀다. 모르는 항목(null)은 가격이 있는 쪽에 둔다. */
+/** 가격 유무를 모르는 항목(null)은 가격이 있는 쪽에 둔다. */
 export function partitionByPrice<T extends { hasPrice: boolean | null }>(
   items: readonly T[],
 ) {

@@ -14,7 +14,7 @@ export const comparisonKeys = {
 };
 
 export const comparisonQueries = {
-  /** 항목을 주지 않으면 병원들이 함께 공개한 항목을 100개까지 준다(넘으면 truncated). 열 순서는 ykihos 순서다. */
+  /** 항목을 주지 않으면 병원들이 함께 공개한 항목을 100개까지 준다(넘으면 truncated). */
   table: (ykihos: readonly string[], npayCodes: readonly string[] = []) =>
     queryOptions({
       queryKey: comparisonKeys.table(ykihos, npayCodes),

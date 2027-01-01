@@ -14,11 +14,7 @@ function interceptedHref(event: MouseEvent) {
   return url ? `${url.pathname}${url.search}${url.hash}` : null;
 }
 
-/**
- * 저장하지 않은 입력이 있을 때 새로고침·창 닫기와 문서 전체(상단 메뉴·푸터 포함)의 앱 안 링크 이동을 멈추고 확인을 받는다.
- * App Router에는 이동 취소 API가 없어 링크 클릭을 문서 캡처 단계에서 막는다(Next Link는 defaultPrevented면 이동하지 않는다).
- * 브라우저 뒤로 가기는 막을 수 없다.
- */
+/** App Router에는 이동 취소 API가 없어 링크 클릭을 문서 캡처 단계에서 막으며, 브라우저 뒤로 가기는 막을 수 없다. */
 export function useLeaveGuard(isDirty: boolean) {
   const router = useRouter();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
@@ -42,9 +38,9 @@ export function useLeaveGuard(isDirty: boolean) {
     };
   }, [isDirty]);
 
+  /** 같은 출처의 DOM 링크나 화면이 만든 앱 안 경로라 typedRoutes가 미리 검사할 수 없어 Route로 단언한다. */
   return {
     pendingHref,
-    /** 바뀐 내용이 있으면 확인을 받고, 없으면 바로 옮긴다. */
     requestLeave: (href: string) => {
       if (isDirty) setPendingHref(href);
       else if (startNavigation(href)) router.push(href as Route);
@@ -53,7 +49,6 @@ export function useLeaveGuard(isDirty: boolean) {
       if (!pendingHref) return;
       setPendingHref(null);
       if (!startNavigation(pendingHref)) return;
-      /** 같은 출처의 DOM 링크나 화면이 만든 앱 안 경로라 typedRoutes가 미리 검사할 수 없다. */
       router.push(pendingHref as Route);
     },
     cancelLeave: () => setPendingHref(null),

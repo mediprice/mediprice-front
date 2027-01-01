@@ -75,7 +75,7 @@ describe('withExactDistances 순서 유지', () => {
 
 describe('nearbyWithin', () => {
   const user = { lat: 37.5649, lng: 126.9849 };
-  /** 내 위치에서 북동쪽 약 400m, 남서쪽 약 1.6km. 흐린 중심(37.56, 126.98)에서는 각각 약 1.1km, 0.9km다. */
+  /** 내 위치에서는 북동쪽 약 400m·남서쪽 약 1.6km, 흐린 중심(37.56, 126.98)에서는 약 1.1km·0.9km다. */
   const northEast = hospital('NE', 37.567441, 126.988105, 1090);
   const southWest = hospital('SW', 37.554736, 126.972077, 910);
 

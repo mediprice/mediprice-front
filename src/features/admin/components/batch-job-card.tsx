@@ -23,7 +23,6 @@ function BatchStatusLabel({ status }: { status: string | null }) {
   );
 }
 
-/** Job 하나의 최근 실행. 실패했거나 종료 메시지가 있으면 원문을 접어서 둔다. */
 export function BatchJobCard({ job }: { job: BatchJob }) {
   const t = useTranslations('admin.batch');
   const format = useFormatter();

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** id는 목차의 앵커(#id)다. 문단·목록은 읽기 좋은 폭(65ch)으로 묶고, 표는 본문 폭 전체를 쓴다. */
+/** id는 목차의 앵커(#id)이며, 문단·목록은 읽기 좋은 폭(65ch)으로 묶고 표는 본문 폭 전체를 쓴다. */
 export function LegalSection({
   id,
   title,

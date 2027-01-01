@@ -13,14 +13,13 @@ import { useSession } from '@/features/auth/use-session';
 
 import { GoogleLoginButton } from './google-login-button';
 
-/** 로그인한 사용자에게만 children을 보여 준다. 로그인하지 않았으면 이유와 로그인 버튼을, 확인 중에는 fallback을 보여 준다. */
 export function LoginRequired({
   reason = 'general',
   fallback,
   children,
 }: {
   reason?: LoginReason;
-  /** 확인 중에 보일 자리. 기본은 회색 블록이다. */
+  /** 세션 확인 중에 보일 자리다. */
   fallback?: ReactNode;
   children: ReactNode | ((user: CurrentUser) => ReactNode);
 }) {

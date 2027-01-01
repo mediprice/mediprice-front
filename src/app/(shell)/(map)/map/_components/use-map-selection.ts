@@ -6,10 +6,10 @@ import { selectionHistoryAction } from './selection-history';
 
 const PARAM = 'h';
 
-/** 지도 탭에서 고른 병원. 주소의 ?h=와 함께 움직여, 휴대폰 뒤로 가기가 카드를 닫고 공유 주소가 카드를 연다. */
+/** 주소의 ?h=와 함께 움직여, 휴대폰 뒤로 가기가 카드를 닫고 공유 주소가 카드를 연다. */
 export function useMapSelection(initial: string | null) {
   const [selectedId, setSelectedId] = useState(initial);
-  /** 이 화면이 pushState로 쌓은 칸이 지금 기록 맨 위에 있는지. 있을 때만 닫으며 뒤로 간다. */
+  /** 이 화면이 pushState로 쌓은 칸이 지금 기록 맨 위에 있을 때만 닫으며 뒤로 간다. */
   const hasPushed = useRef(false);
 
   useEffect(() => {
@@ -19,10 +19,7 @@ export function useMapSelection(initial: string | null) {
       setSelectedId(current);
     };
     window.addEventListener('popstate', sync);
-    /**
-     * 병원 상세에서 뒤로 돌아오면 라우터가 카드를 열기 전 주소(?h 없음)의 값으로 이 화면을 다시 그린다. 서버 값에는 없는데
-     * 주소에 고른 병원이 있으면 이 화면이 쌓은 칸이므로 그 병원을 다시 고른다.
-     */
+    /** 병원 상세에서 뒤로 오면 서버 값(?h 없음)으로 다시 그려지므로, 주소에 남은 병원을 다시 고른다. */
     if (
       initial === null &&
       new URLSearchParams(window.location.search).has(PARAM)

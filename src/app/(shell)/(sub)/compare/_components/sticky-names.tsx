@@ -14,10 +14,7 @@ import { cn } from '@/lib/utils';
 
 import { LABEL_CELL } from './price-row';
 
-/**
- * 비교표 이름 행이 화면 위로 지나가면 상단 바 아래에 붙는 병원 이름 줄. 표가 가로로 스크롤되는 상자 안에 있어 머리 행을
- * sticky로 붙일 수 없으므로, 같은 열 폭의 복사본을 표 위에 겹쳐 두고 가로 위치를 표와 맞춘다. 표 머리 행이 실제 머리라 낭독기에는 숨긴다.
- */
+/** 표가 가로 스크롤 상자 안이라 머리 행을 sticky로 붙일 수 없어, 같은 열 폭의 복사본을 겹치고 가로 위치를 맞춘다. */
 export function StickyNames({
   hospitals,
   slots,

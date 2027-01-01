@@ -6,7 +6,7 @@ import { PendingFact } from '@/features/legal/components/pending-fact';
 
 const ROWS = ['account', 'records', 'consent', 'log'] as const;
 
-/** 개인정보 수집·이용 동의의 필수 고지(항목·목적·보유 기간). 모바일은 행마다 묶은 목록, md부터 표다. 같은 내용을 CSS로만 바꿔 보여 준다. */
+/** 모바일은 행마다 묶은 목록, md부터 표이고 같은 내용을 CSS로만 바꿔 보여 준다. */
 export function ConsentSummary({ id }: { id: string }) {
   const t = useTranslations('auth.consent.summary');
   const months = LEGAL_FACTS.retention.accessLogMonths;

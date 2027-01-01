@@ -4,7 +4,7 @@ import type { components } from '@/lib/api/schema';
 import { unwrap } from '@/lib/api/unwrap';
 
 export type MedicalProfile = components['schemas']['MedicalProfileResponse'];
-/** PUT 본문. consentVersion은 사용자가 체크한 건강 정보 동의 문서의 버전이다(백엔드 필수). */
+/** consentVersion은 사용자가 체크한 건강 정보 동의 문서의 버전이다(백엔드 필수). */
 export type MedicalProfileRequest =
   components['schemas']['MedicalProfileRequest'];
 

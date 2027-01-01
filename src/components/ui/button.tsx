@@ -7,11 +7,11 @@ import type { ComponentProps, MouseEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** 변형 이름은 Figma M/Button 변형을 따른다. 긴 문구는 줄바꿈되고, 모바일 전체 폭은 className="w-full"로 준다. */
+/** 변형 이름은 Figma M/Button을 따르고, 모바일 전체 폭은 className="w-full"로 준다. */
 const buttonVariants = cva(
   [
     'relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center text-label-bold text-balance',
-    /** 누르는 순간 살짝 눌려 들어가 손끝에 반응한다(0.97, 150ms). 움직임 줄이기 설정이면 색만 바뀐다. */
+    /** 누르는 순간 살짝 눌려 들어가고(0.97, 150ms), 움직임 줄이기 설정이면 색만 바뀐다. */
     'transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-standard active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100',
     'data-loading:pointer-events-none inactive:pointer-events-none inactive:text-text-disabled inactive:shadow-none',
     '[&_svg]:size-5 [&_svg]:shrink-0',
@@ -51,10 +51,7 @@ const buttonVariants = cva(
 
 type Click = { at: number; x: number; y: number };
 
-/**
- * 마지막으로 받아들인 누름. 버튼이 아니라 화면 자리로 견준다. 줄이 지워져 올라온 다음 줄의 버튼이나 그 자리에 새로 뜬 버튼에
- * 닿은 둘째 누름도 같은 두 번 누름이다.
- */
+/** 줄이 지워져 그 자리에 올라온 다른 버튼에 닿은 둘째 누름도 막도록 버튼이 아니라 화면 자리로 견준다. */
 let lastClick: Click = { at: -Infinity, x: 0, y: 0 };
 
 /** 같은 자리(손가락 폭 안)를 0.3초 안에 다시 누른 것인지. */
@@ -66,7 +63,7 @@ export function isRepeatClick(last: Click, next: Click) {
   );
 }
 
-/** 누름을 받아들일지 정하고, 받아들였으면 기억한다. Button이 아닌 토글 버튼도 같은 판정을 쓴다. */
+/** Button이 아닌 토글 버튼도 같은 두 번 누름 판정을 쓰도록 내보낸다. */
 export function acceptClick(event: MouseEvent<HTMLElement>) {
   const click = { at: event.timeStamp, x: event.clientX, y: event.clientY };
   if (isRepeatClick(lastClick, click)) return false;
@@ -88,7 +85,7 @@ export function Button({
 }: ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
-    /** 너비·색·포커스를 유지한 채 스피너를 보여주고 클릭을 막는다. asChild와 함께 쓰지 않는다. */
+    /** 너비·색·포커스를 유지한 채 스피너를 보여 주며, asChild와 함께 쓰지 않는다. */
     isLoading?: boolean;
   }) {
   const classes = cn(buttonVariants({ variant, size, elevated }), className);
@@ -106,10 +103,7 @@ export function Button({
     );
   }
 
-  /**
-   * disabled로 막으면 포커스가 사라지므로 로딩 중에는 aria-disabled와 클릭 차단을 쓴다.
-   * isLoading은 다음 그리기에야 반영되므로, 같은 자리를 연달아 누른 둘째 누름(0.3초 안)도 여기서 버려 중복 전송을 막는다.
-   */
+  /** disabled는 포커스를 잃게 해 aria-disabled로 막고, isLoading 반영 전의 둘째 누름도 버려 중복 전송을 막는다. */
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     if (isLoading || !acceptClick(event)) {
       event.preventDefault();

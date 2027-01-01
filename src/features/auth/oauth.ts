@@ -6,7 +6,7 @@ import { sanitizeReturnPath } from './return-path';
 const CALLBACK_PATH = '/oauth/callback';
 const LOGIN_START_PATH = `${BFF_BASE}/session/login`;
 
-/** 로그인은 BFF를 거쳐 시작한다. BFF가 로그인 요청 확인 값을 쿠키에 심고 백엔드로 보낸다. */
+/** BFF가 로그인 요청 확인 값을 쿠키에 심어야 해서 로그인은 BFF를 거쳐 시작한다. */
 export function loginStartHref(returnTo: string | null) {
   const safeReturnTo = sanitizeReturnPath(returnTo);
   return safeReturnTo
@@ -29,7 +29,7 @@ export function loginErrorUrl(
   return url.href;
 }
 
-/** 백엔드의 구글 로그인 시작 주소. 백엔드가 허용한 출처면 이 앱의 콜백으로, 안전한 return_to면 그 경로로 돌려보낸다(모르는 값은 백엔드가 무시한다). */
+/** 백엔드는 허용한 출처의 콜백과 안전한 return_to만 받고, 모르는 값은 무시한다. */
 export function loginUrl({
   origin,
   returnTo,
@@ -49,7 +49,7 @@ export function loginUrl({
   return url.href;
 }
 
-/** returnTo는 백엔드가 fragment로 돌려준 경로를 다시 검증한 값이다. 없거나 안전하지 않으면 null이다. */
+/** returnTo는 백엔드가 fragment로 돌려준 경로를 다시 검증한 값이다. */
 export type CallbackResult =
   | {
       ok: true;
@@ -60,7 +60,7 @@ export type CallbackResult =
     }
   | { ok: false; code: string; returnTo: string | null };
 
-/** 콜백 주소의 fragment(`#code=…&loginState=…` 또는 `#error=…`)를 해석한다. loginState는 BFF가 로그인 시작 때 심은 쿠키와 대조한다. */
+/** fragment는 `#code=…&loginState=…` 또는 `#error=…`이고, loginState는 BFF가 심은 쿠키와 대조한다. */
 export function parseOAuthCallbackHash(hash: string): CallbackResult {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   const returnTo = sanitizeReturnPath(params.get('returnTo'));

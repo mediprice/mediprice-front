@@ -1,4 +1,4 @@
-/** 네이버 지도 JavaScript API v3에서 쓰는 부분만 옮긴 타입. 타입 패키지를 들이지 않으려고 직접 둔다. */
+/** 타입 패키지를 들이지 않으려고 네이버 지도 JavaScript API v3에서 쓰는 부분만 직접 옮겼다. */
 type NaverLatLng = { lat(): number; lng(): number };
 type NaverLatLngBounds = { hasLatLng(latlng: NaverLatLng): boolean };
 type NaverPoint = { x: number; y: number };

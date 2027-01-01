@@ -9,7 +9,7 @@ export function serializeJsonLd(data: unknown) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
-/** 검색엔진이 읽는 구조화 데이터. 화면에는 보이지 않는다. */
+/** 검색엔진이 읽는 구조화 데이터라 화면에는 보이지 않는다. */
 export function JsonLd({ graph }: { graph: Thing[] }) {
   return (
     <script
@@ -85,7 +85,7 @@ export function breadcrumbJsonLd(
   };
 }
 
-/** 검색 결과에 도메인 대신 서비스 이름이 뜨게 하는 사이트 정보. 홈에만 둔다. */
+/** 검색 결과에 도메인 대신 서비스 이름이 뜨게 하며, 홈에만 둔다. */
 export function siteJsonLd({
   url,
   name,

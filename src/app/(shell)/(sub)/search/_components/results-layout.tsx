@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import { PageContainer } from '@/components/layout/page-container';
 
-/** 모바일은 회색 바탕에 목록 다음 제안 카드(태블릿은 가운데 열), lg부터 흰 바탕에 목록과 360px 오른쪽 열이다. */
 export function ResultsLayout({
   children,
   aside,

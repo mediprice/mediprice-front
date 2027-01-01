@@ -2,7 +2,7 @@ import type { ServiceRegion } from '@/features/regions/service-region';
 
 export type LatLng = { lat: number; lng: number };
 
-/** 주변 병원 API가 받는 범위다. 밖이면 400이다. */
+/** 주변 병원 API가 받는 범위로, 밖이면 400이다. */
 export const KOREA_BOUNDS = {
   south: 33,
   north: 39,
@@ -13,7 +13,7 @@ export const KOREA_BOUNDS = {
 export const SEOUL_CITY_HALL: LatLng = { lat: 37.5665, lng: 126.978 };
 const GYEONGGI_PROVINCIAL_OFFICE: LatLng = { lat: 37.2893, lng: 127.0535 };
 
-/** 반경 선택지(m). 백엔드는 100m~10km만 받는다. */
+/** 단위는 m이고 백엔드는 100m~10km만 받는다. */
 export const RADIUS_OPTIONS = [1000, 3000, 5000, 10000] as const;
 export type RadiusOption = (typeof RADIUS_OPTIONS)[number];
 const MIN_RADIUS = 100;
@@ -53,20 +53,17 @@ export function roundLatLng({ lat, lng }: LatLng): LatLng {
   return { lat: round(lat), lng: round(lng) };
 }
 
-/** 서버로 보내는 좌표의 소수 자릿수. 둘째 자리는 위도 약 1.1km, 서울 경도 약 0.9km 간격이다. */
+/** 소수 둘째 자리는 위도 약 1.1km, 서울 경도 약 0.9km 간격이다. */
 const COARSE_DECIMALS = 2;
 
-/**
- * 서버로 보낼 좌표를 약 1km 격자로 흐린다(소수 둘째 자리). 정확한 현재 위치는 브라우저에만 두고 서버에는 이 값만 보내
- * 위치정보법의 개인위치정보(특정 개인의 위치를 알 수 있는 정보)를 서버가 받지 않게 한다(docs 13.5).
- */
+/** 서버가 개인위치정보를 받지 않게 정확한 위치는 브라우저에만 두고 약 1km 격자로 흐린 값만 보낸다(docs 13.5). */
 export function coarsenLatLng({ lat, lng }: LatLng): LatLng {
   const factor = 10 ** COARSE_DECIMALS;
   const round = (value: number) => Math.round(value * factor) / factor;
   return { lat: round(lat), lng: round(lng) };
 }
 
-/** 위치를 쓸 수 없을 때 보여 줄 지역 중심. 서울·경기와 전국은 서울시청이다. */
+/** 위치를 쓸 수 없을 때 보여 줄 지역 중심이다. */
 export function regionCenter(region: ServiceRegion): LatLng {
   return region === 'gyeonggi' ? GYEONGGI_PROVINCIAL_OFFICE : SEOUL_CITY_HALL;
 }
@@ -86,7 +83,7 @@ export function distanceBetween(a: LatLng, b: LatLng) {
   return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(h));
 }
 
-/** 여러 지점 가운데 평균에 가장 가까운 지점. 병원이 흩어진 지역에서도 중심 둘레에 적어도 한 곳은 있게 평균 대신 쓴다. 없으면 null. */
+/** 병원이 흩어진 지역에서도 중심 둘레에 한 곳은 있도록 평균 대신 평균에 가장 가까운 지점을 쓴다. */
 export function centralPoint(points: readonly LatLng[]): LatLng | null {
   const mean = (pick: (point: LatLng) => number) =>
     points.reduce((total, point) => total + pick(point), 0) / points.length;
@@ -110,7 +107,7 @@ export function hasMovedAway(from: LatLng, to: LatLng, radius: number) {
 
 const METERS_PER_DEGREE_LAT = 111320;
 
-/** 중심에서 반경만큼 떨어진 사각형(원을 감싸는 영역). 지도가 검색 원 전체를 보이게 맞출 때 쓴다. */
+/** 지도가 검색 원 전체를 보이게 맞출 때 쓰는, 원을 감싸는 사각형이다. */
 export function boundsAround({ lat, lng }: LatLng, radius: number) {
   const dLat = radius / METERS_PER_DEGREE_LAT;
   const dLng = radius / (METERS_PER_DEGREE_LAT * Math.cos(toRadians(lat)));
@@ -122,7 +119,7 @@ export function boundsAround({ lat, lng }: LatLng, radius: number) {
   };
 }
 
-/** 화면 좌표(px)의 점이 지도 가장자리에서 padding 안쪽에 있는지. 밖이면 그쪽으로 옮겨야 한다. */
+/** 화면 좌표(px)의 점이 지도 가장자리에서 padding 안쪽에 있는지 본다. */
 export function isWithinView(
   point: { x: number; y: number },
   center: { x: number; y: number },
@@ -135,10 +132,7 @@ export function isWithinView(
   );
 }
 
-/**
- * 아래쪽이 시트에 `coveredBottom`(px)만큼 가려진 지도에서, 점을 보이는 영역 가운데로 데려오려면 지도 중심을 얼마나 옮겨야 하는지(px).
- * 이미 보이는 영역의 여백 안쪽이면 `null`이다.
- */
+/** 시트에 가려진 아래쪽(coveredBottom, px)을 뺀 영역 가운데로 점을 데려올 이동량(px)이며, 이미 보이면 null이다. */
 export function panIntoVisibleView(
   point: { x: number; y: number },
   center: { x: number; y: number },

@@ -12,7 +12,7 @@ import { FieldError } from './field-error';
 
 const INPUT = cn(FIELD_CLASS, 'h-12');
 
-/** 선택 입력인 방문일과 결제 금액. 수정(PATCH)은 빈 값을 무시해서, 한 번 넣은 값은 바꿀 수만 있고 지울 수 없다고 미리 알린다. */
+/** 수정(PATCH)은 빈 값을 무시해서, 한 번 넣은 값은 지울 수 없다고 미리 알린다. */
 export function VisitFields({
   register,
   errors,
@@ -48,7 +48,7 @@ export function VisitFields({
             max={today}
             aria-invalid={visitedError ? true : undefined}
             aria-describedby={describe('visited', visitedError)}
-            /** iOS는 날짜 값을 가운데에 두고 칸을 줄여서 모양을 끄고 왼쪽에 맞춘다. 누르면 뜨는 선택기는 그대로다. */
+            /** iOS는 날짜 값을 가운데에 두고 칸을 줄여서, 기본 모양을 끄고 왼쪽에 맞춘다. */
             className={cn(
               INPUT,
               'appearance-none text-left tabular-nums [&::-webkit-date-and-time-value]:text-left',

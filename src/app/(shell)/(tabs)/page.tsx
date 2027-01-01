@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** 통계·인기 순위·카드 가격은 서버에서 읽어 넘긴다(10분 캐시). 실패하면 각각 숫자 없이, 고른 목록으로, 브라우저가 읽어 그린다. */
+/** 통계·인기 순위·카드 가격 읽기가 실패하면 각각 숫자 없이, 고른 목록으로, 브라우저가 읽어 그린다. */
 export default async function HomePage() {
   const ranked = fetchPopularItems(POPULAR_ROW_COUNT).then((items) =>
     items.map(({ npayCode, name }) => ({ code: npayCode, name })),
@@ -72,8 +72,7 @@ export default async function HomePage() {
           description: tMeta('description'),
         })}
       />
-      {/** 모바일은 상자 없이 흰 바탕에 구역을 띠로 나누고, 데스크톱은 왼쪽 묻는 칸과 오른쪽 자주 찾는 항목을 선으로 나눈다. */}
-      {/** 띠가 화면 끝까지 닿도록 두 구역을 따로 가운데 정렬하고, lg에서만 한 격자로 묶는다. */}
+      {/* 띠가 화면 끝까지 닿도록 두 구역을 따로 가운데 정렬하고, lg에서만 한 격자로 묶는다. */}
       <div className="bg-bg">
         <div className="lg:mx-auto lg:grid lg:max-w-page lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12 lg:py-14 lg:px-page">
           <PageContainer className="flex min-w-0 flex-col gap-4 pt-5 pb-6 md:max-w-2xl lg:max-w-none lg:gap-5 lg:px-0 lg:py-0">

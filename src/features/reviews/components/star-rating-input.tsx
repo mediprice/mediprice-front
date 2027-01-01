@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 const RATINGS = [1, 2, 3, 4, 5] as const;
 
-/** 별 다섯 개로 고르는 네이티브 라디오 묶음. 화살표 키로 옮기고, 고른 별까지 채워 굵기와 함께 보여 준다. */
+/** 네이티브 라디오 묶음이라 화살표 키 이동은 브라우저가 맡는다. */
 export function StarRatingInput({
   name,
   value,

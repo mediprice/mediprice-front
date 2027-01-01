@@ -2,7 +2,7 @@ import { DIRECTIONS_APPS, type DirectionsApp } from './directions';
 
 const STORAGE_KEY = 'mediprice:directions-app';
 
-/** 길찾기에 바로 열 앱. 기기에만 저장하고 서버로 보내지 않는다. */
+/** 기기에만 저장하고 서버로 보내지 않는다. */
 export function readDirectionsApp(): DirectionsApp | null {
   try {
     const value = localStorage.getItem(STORAGE_KEY);

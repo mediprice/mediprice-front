@@ -17,7 +17,7 @@ import { errorMessageKey } from '@/lib/api/error-message';
 import { ClaimForm } from './claim-form';
 import { ClaimReceipt } from './claim-receipt';
 
-/** 접수 가능 여부를 먼저 확인한다. 서버에 기능이 없거나 접수가 멈췄거나 안내문 버전이 다르면 양식을 보이되 막는다. */
+/** 접수가 멈췄거나 안내문 버전이 다르면 양식을 숨기지 않고 보이되 막는다. */
 export function ClaimPanel<T extends string>({
   reviewId,
   backHref,

@@ -12,7 +12,7 @@ export function HospitalIdentity({
   className,
 }: {
   name: ReactNode;
-  /** "의원 · 서울 강남구"처럼 이미 합친 한 줄. */
+  /** "의원 · 서울 강남구"처럼 호출부가 이미 합친 한 줄이다. */
   meta?: ReactNode;
   as?: ElementType;
   nameClassName?: string;

@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** Figma M/Chip. 고른 칩은 색과 함께 굵기도 바뀐다. 보이는 높이는 36px이고 누르는 영역은 44px이다. selected를 넘긴 칩만 선택형(aria-pressed)이다. */
+/** 보이는 높이는 36px이고 누르는 영역은 44px이며, selected를 넘긴 칩만 선택형(aria-pressed)이다. */
 const chipVariants = cva(
   [
     'touch-target inline-flex h-9 shrink-0 items-center gap-1 rounded-full border px-3.5 whitespace-nowrap',

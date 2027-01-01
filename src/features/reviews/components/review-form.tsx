@@ -63,7 +63,6 @@ export function ReviewForm({
   const isEdit = review != null;
   const [today] = useState(todayInSeoul);
   const draftKey = reviewDraftKey(ykiho, review?.id);
-  /** 이 탭에서 쓰다 만 글. 세션이 끝나 다시 로그인하고 돌아와도 이어 쓸 수 있다. */
   const [restoredDraft, setRestoredDraft] = useState(() =>
     readReviewDraft(draftKey),
   );
@@ -286,7 +285,7 @@ export function ReviewForm({
   );
 }
 
-/** 한 병원에는 후기를 하나만 쓸 수 있다. 쓴 후기를 찾으면 바로 고치러, 못 찾으면 내 후기 목록으로 보낸다. */
+/** 한 병원에는 후기를 하나만 쓸 수 있어, 쓴 후기를 찾으면 고치러 못 찾으면 내 후기 목록으로 보낸다. */
 function AlreadyWrittenNotice({ ykiho }: { ykiho: string }) {
   const t = useTranslations('reviews.form');
   const existing = useQuery(reviewQueries.myReviewAtHospital(ykiho));

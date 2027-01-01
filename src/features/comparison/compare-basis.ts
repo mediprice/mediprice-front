@@ -2,24 +2,20 @@ import type { PriceBand } from '@/features/npay/average-verdict';
 
 import type { ComparisonHospital, ComparisonItem } from './queries';
 
-/** 병원 한 곳이 공개한 세부 항목 하나(이름·가격). */
 export type VariantPrice = { name: string; price: number };
 
 export type BasisEntry = {
   ykiho: string;
   price: number;
-  /** 이 가격의 세부 항목 이름. 모르면 null이다. */
+  /** 이 가격의 세부 항목 이름이고, 모르면 null이다. */
   variant: string | null;
 };
 
-/**
- * 결론을 낼 기준. sameVariant는 모든 병원이 같은 이름으로 공개한 세부 항목끼리, lowest는 병원마다 가장 낮은 공개 가격끼리 견준다.
- * 세부 항목은 병원마다 시간·횟수가 달라 가장 낮은 값끼리는 같은 조건의 비교가 아니다(docs 14장).
- */
+/** 세부 항목은 병원마다 시간·횟수가 달라, 같은 이름끼리(sameVariant) 못 견줄 때만 최저가끼리(lowest) 견준다. */
 export type ComparisonBasis = {
   kind: 'sameVariant' | 'lowest';
   entries: BasisEntry[];
-  /** 가격은 있지만 평균과 견줄 수 있는 범위 안 가격이 없어(시간·횟수 같은 구성이 다른 세부 항목) 결론에서 뺀 병원. */
+  /** 가격은 있지만 평균과 견줄 수 있는 범위 안 가격이 없어 결론에서 뺀 병원이다. */
   excluded: string[];
 };
 
@@ -29,8 +25,7 @@ const inBand = (price: number, band: PriceBand | null | undefined) =>
 const normalizeName = (name: string) =>
   name.trim().replace(/\s+/g, ' ').toLowerCase();
 
-/** 이름별로 그 병원의 가장 낮은 가격을 남긴다. */
-function byName(variants: readonly VariantPrice[]) {
+function lowestByName(variants: readonly VariantPrice[]) {
   const map = new Map<string, VariantPrice>();
   for (const variant of variants) {
     const key = normalizeName(variant.name);
@@ -40,15 +35,12 @@ function byName(variants: readonly VariantPrice[]) {
   return map;
 }
 
-/**
- * 가격을 낸 병원들이 모두 같은 이름의 세부 항목을 공개했으면 그 항목으로(첫 병원의 낮은 가격 순으로 첫 번째), 아니면 병원별 가장 낮은 가격으로 견준다.
- * variants는 hospitals와 같은 순서이고, 아직 모르는 병원은 undefined다.
- */
+/** variants는 hospitals와 같은 순서이고, 아직 모르는 병원은 undefined다. */
 export function comparisonBasis(
   row: ComparisonItem,
   hospitals: readonly ComparisonHospital[],
   variants: readonly (readonly VariantPrice[] | undefined)[] = [],
-  /** 지역 평균의 1/3~3배. 주면 이 범위 밖 가격(단위가 다른 세부 항목)은 기준으로 쓰지 않는다. */
+  /** 지역 평균의 1/3~3배이고, 이 범위 밖 가격(단위가 다른 세부 항목)은 기준으로 쓰지 않는다. */
   band: PriceBand | null = null,
 ): ComparisonBasis {
   const priced = hospitals.flatMap((hospital, index) => {
@@ -59,7 +51,7 @@ export function comparisonBasis(
   });
   const maps = priced.map(({ index }) => {
     const list = variants[index];
-    return list && list.length > 0 ? byName(list) : null;
+    return list && list.length > 0 ? lowestByName(list) : null;
   });
 
   const [firstMap] = maps;
@@ -88,7 +80,7 @@ export function comparisonBasis(
     }
   }
 
-  /** 병원마다 범위 안 가격 중 가장 낮은 것. 세부 항목을 모르면 공개 최저가가 범위 안일 때만 쓴다. */
+  /** 세부 항목을 모르는 병원은 공개 최저가가 범위 안일 때만 쓴다. */
   const entries: BasisEntry[] = [];
   const excluded: string[] = [];
   priced.forEach(({ ykiho, minPrice, index }) => {
@@ -117,7 +109,7 @@ export function comparisonBasis(
   return { kind: 'lowest', entries, excluded };
 }
 
-/** 기준 가격이 가장 낮은 병원들. 둘 이상이고 서로 다를 때만 고른다. */
+/** 가격이 둘 이상이고 서로 다를 때만 가장 낮은 병원을 고른다. */
 export function lowestOf(entries: readonly BasisEntry[]) {
   if (entries.length < 2) return new Set<string>();
   const prices = entries.map((entry) => entry.price);
@@ -136,7 +128,6 @@ export type CompareSummary =
       ykiho: string;
       name: string;
       price: number;
-      /** 이긴 병원의 세부 항목 이름. 모르면 null이다. */
       variant: string | null;
       /** 가장 높은 기준 가격과의 차이. */
       gap: number;
@@ -144,7 +135,7 @@ export type CompareSummary =
   | (SummaryBase & { kind: 'tie'; tied: number; gap: number })
   | (SummaryBase & { kind: 'same' });
 
-/** 기준 가격으로 머리 문장을 고른다. 가격을 낸 병원이 2곳 미만이면 결론을 내지 않는다(null). */
+/** 가격을 낸 병원이 2곳 미만이면 결론을 내지 않는다(null). */
 export function summarizeComparison(
   basis: ComparisonBasis,
   hospitals: readonly ComparisonHospital[],

@@ -5,12 +5,12 @@ import { resolveSiteUrl } from './config/site-url';
 
 /** 클라이언트에도 인라인되는 값이라 서버·브라우저가 같은 결과를 내도록 NODE_ENV만 본다(Vercel 미리보기 빌드 포함). */
 const isProductionBuild = process.env.NODE_ENV === 'production';
-/** 서버 전용 값은 실제 운영 배포(Vercel production)에서만 강제한다. 로컬 `next build`와 미리보기는 비워 둘 수 있다. */
+/** 서버 전용 값은 실제 운영 배포(Vercel production)에서만 강제해 로컬 `next build`와 미리보기는 비워 둘 수 있다. */
 const isProductionDeploy = process.env.VERCEL_ENV === 'production';
 
 const DEV_SITE_URL = 'http://localhost:3000';
 
-/** zod/mini는 기본 영어 문구가 없어 "Invalid input"만 남는다. 배포를 막는 검사는 무엇이 틀렸는지 직접 적는다. */
+/** zod/mini는 기본 문구가 "Invalid input"뿐이라 배포를 막는 검사는 무엇이 틀렸는지 직접 적는다. */
 export const envSchema = {
   shared: {
     NODE_ENV: z._default(
@@ -21,7 +21,7 @@ export const envSchema = {
     ),
   },
   server: {
-    /** 백엔드가 BFF를 믿고 사용자 IP 헤더를 받아들일 때 쓰는 공유 비밀값. 운영 배포에서는 필수다. */
+    /** 백엔드가 BFF를 믿고 사용자 IP 헤더를 받아들일 때 쓰는 공유 비밀값이라 운영 배포에서는 필수다. */
     BFF_SHARED_SECRET: z
       .optional(
         z.string().check(
@@ -40,7 +40,7 @@ export const envSchema = {
     NEXT_PUBLIC_API_URL: z.url({
       error: 'NEXT_PUBLIC_API_URL must be an absolute URL',
     }),
-    /** canonical·OG·sitemap의 절대 주소 기준(origin). 운영 빌드에서는 필수(Vercel 미리보기는 브랜치 주소)이고 개발에서는 localhost:3000이다. */
+    /** canonical·OG·sitemap의 절대 주소 기준(origin)이며, 운영 빌드에서는 필수이고 개발에서는 localhost:3000이다. */
     NEXT_PUBLIC_SITE_URL: z.pipe(
       z
         .optional(
@@ -53,7 +53,7 @@ export const envSchema = {
         ),
       z.transform((value) => new URL(value ?? DEV_SITE_URL).origin),
     ),
-    /** 네이버 지도(NCP Maps) Client ID. 없으면 지도 탐색 화면이 지도 없이 목록만 보여 준다. */
+    /** 네이버 지도(NCP Maps) Client ID가 없으면 지도 탐색 화면이 지도 없이 목록만 보여 준다. */
     NEXT_PUBLIC_NAVER_MAP_CLIENT_ID: z.optional(
       z
         .string()
@@ -64,7 +64,7 @@ export const envSchema = {
   },
 };
 
-/** @public Validated env; import this instead of reading process.env directly. */
+/** @public process.env를 직접 읽지 말고 검증된 이 값을 쓴다. */
 export const env = createEnv({
   ...envSchema,
   runtimeEnv: {

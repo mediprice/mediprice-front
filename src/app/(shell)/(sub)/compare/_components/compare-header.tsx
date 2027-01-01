@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import {
   Breadcrumb,
@@ -20,10 +21,11 @@ import type {
 
 import { CompareSummaryPanel } from './compare-summary-panel';
 
-/**
- * 비교 머리. 선택 항목이 있으면 제목 아래 요약 카드를 둔다. 모든 병원이 같은 이름의 세부 항목을 공개했으면 "3곳 중 OO병원이 가장 낮아요"와 가장 높은 곳과의 차이를,
- * 아니면 "가장 낮은 공개 가격은 OO병원이에요"와 어느 세부 항목의 값인지를 쓴다(같은 조건의 비교가 아니라서 병원 이름을 주어로 쓰지 않는다).
- */
+const noWrap = (chunks: ReactNode) => (
+  <span className="whitespace-nowrap tabular-nums">{chunks}</span>
+);
+
+/** 같은 조건의 비교가 아니면(세부 항목이 다름) 결론 문장에서 병원 이름을 주어로 쓰지 않는다. */
 export function CompareHeader({
   item,
   itemName,
@@ -36,10 +38,9 @@ export function CompareHeader({
 }: {
   item: string | null;
   itemName: string | null;
-  /** 불러오기 전이거나 실패하면 null이고, 제목은 "병원 비교"가 된다. */
+  /** 불러오기 전이거나 실패하면 null이다. */
   count: number | null;
   summary: CompareSummary | null;
-  /** 항목을 골라 왔고 표를 불러오는 중이면 요약 자리를 미리 잡는다. */
   isSummaryLoading: boolean;
   itemRow: ComparisonItem | null;
   basis: ComparisonBasis | null;
@@ -82,9 +83,7 @@ export function CompareHeader({
               name: summary.name,
               variant: summary.variant,
               price: summary.price,
-              nb: (chunks) => (
-                <span className="whitespace-nowrap tabular-nums">{chunks}</span>
-              ),
+              nb: noWrap,
             })
           : t('basisLowestUnnamed');
 
@@ -115,14 +114,7 @@ export function CompareHeader({
             basisNote={basisNote}
             gap={
               isSame && summary.kind !== 'same' && summary.gap > 0
-                ? t.rich('gap', {
-                    amount: summary.gap,
-                    nb: (chunks) => (
-                      <span className="whitespace-nowrap tabular-nums">
-                        {chunks}
-                      </span>
-                    ),
-                  })
+                ? t.rich('gap', { amount: summary.gap, nb: noWrap })
                 : null
             }
           />

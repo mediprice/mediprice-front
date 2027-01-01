@@ -27,7 +27,6 @@ function OperatorFacts() {
   );
 }
 
-/** 8~12항: 민감정보, 정보주체 권리, 보호책임자, 14세 미만, 안전성 확보 조치. */
 export function RightsSections() {
   const t = useTranslations('legal.privacy');
   const { privacyOfficer, ai, minimumAge, security } = LEGAL_FACTS;

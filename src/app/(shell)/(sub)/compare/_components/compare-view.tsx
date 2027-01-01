@@ -83,7 +83,7 @@ export function CompareView({
   const baseItemRow = item
     ? base.data?.items.find((row) => row.npayCode === item)
     : undefined;
-  /** 함께 공개한 항목(기본 응답)에 선택 항목이 있으면 한 번으로 끝내고, 없을 때만(일부 병원만 공개·100개 초과) 항목을 따로 묻는다. */
+  /** 함께 공개한 항목(기본 응답)에 선택 항목이 없을 때만(일부 병원만 공개·100개 초과) 항목을 따로 묻는다. */
   const needsItemQuery =
     item != null && base.isSuccess && !base.isPlaceholderData && !baseItemRow;
   const selected = useQuery({
@@ -125,8 +125,7 @@ export function CompareView({
       buildCompareHref(remaining, item, dropped + missingKey.split(',').length),
       { scroll: false },
     );
-    // remaining은 missingKey에서 나온다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- remaining은 missingKey에서 나온다.
   }, [missingKey]);
 
   const hospitals = base.data
@@ -141,7 +140,7 @@ export function CompareView({
     ? formatItemPath(itemRow.itemName, itemRow.categoryName)
     : null;
 
-  /** 병원별 세부 항목. 적용일과, 같은 세부 항목끼리 견줄 수 있는지 보는 데 쓴다. */
+  /** 병원별 세부 항목은 적용일과, 같은 세부 항목끼리 견줄 수 있는지 보는 데 쓴다. */
   const variantQueries = useQueries({
     queries: hospitals.map((hospital) => {
       const options = hospitalQueries.itemPrices(
@@ -175,7 +174,7 @@ export function CompareView({
   const isVariantsPending = variantQueries.some(
     (query) => query.fetchStatus === 'fetching' && !query.data,
   );
-  /** 병원 상세·항목 목록과 같은 기준: 서울·경기 평균의 1/3~3배 밖 가격(시간·횟수가 다른 세부 항목)은 결론에 쓰지 않는다. */
+  /** 서울·경기 평균의 1/3~3배 밖 가격(시간·횟수가 다른 세부 항목)은 결론에 쓰지 않는다. */
   const regional = useQuery({
     ...npayQueries.summaryIn(
       itemRow?.npayCode ?? '',

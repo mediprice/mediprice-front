@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 
-/** legal-facts.json에서 아직 null인 값 자리에 보인다. item을 주면 무엇이 빠졌는지 함께 쓴다. */
+/** legal-facts.json에서 아직 null인 값 자리에 보이며, item을 주면 무엇이 빠졌는지 함께 쓴다. */
 export function PendingFact({
   item,
   className,

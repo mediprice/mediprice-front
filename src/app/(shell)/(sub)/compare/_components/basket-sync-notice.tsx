@@ -9,9 +9,7 @@ import {
   useCompareStore,
 } from '@/features/comparison/compare-store';
 
-/**
- * 공유받은 비교가 내 비교함과 다르면 알리고, 원하면 이 비교로 비교함을 바꾼다. 비교함이 비어 있으면 자동으로 채우므로 보이지 않는다.
- */
+/** 비교함이 비어 있으면 CompareView가 자동으로 채우므로 알리지 않는다. */
 export function BasketSyncNotice({
   hospitals,
 }: {

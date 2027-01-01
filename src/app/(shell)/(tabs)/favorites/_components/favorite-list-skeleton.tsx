@@ -8,7 +8,7 @@ export function FavoriteListSkeleton() {
   return (
     <div role="status">
       <Skeleton className="h-7 w-24" />
-      {/** 비교함 띠 자리. */}
+      {/* 비교함 띠 자리다. */}
       <div className="mt-2 flex min-h-17 items-center border-b border-hairline">
         <Skeleton className="h-4 w-48 max-w-full" />
       </div>

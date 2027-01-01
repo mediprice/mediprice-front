@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 import { listenForInstallPrompt } from '@/features/onboarding/install-prompt';
 
-/** 셸에 두어 어느 화면에서 와도 설치 제안 이벤트를 놓치지 않고, 서비스 워커(public/sw.js)를 등록한다. 화면에는 아무것도 그리지 않는다. */
+/** 셸에 두어 어느 화면에서 와도 설치 제안 이벤트를 놓치지 않고, 서비스 워커(public/sw.js)도 여기서 등록한다. */
 export function InstallPromptListener() {
   useEffect(() => listenForInstallPrompt(), []);
   useEffect(() => {

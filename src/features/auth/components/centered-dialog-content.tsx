@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { ResponsiveDialogContent } from '@/components/ui/responsive-dialog';
 import { cn } from '@/lib/utils';
 
-/** 확인 다이얼로그는 모든 화면 폭에서 가운데 모달이다(docs 13.3). 큰 글자에서 폭이 줄지 않게 calc 폭 대신 좌우 여백으로 맞춘다. */
+/** 큰 글자에서 폭이 줄지 않게 calc 폭 대신 좌우 여백으로 가운데 모달을 맞춘다(docs 13.3). */
 export function CenteredDialogContent({
   className,
   ...props

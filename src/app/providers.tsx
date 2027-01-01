@@ -8,7 +8,7 @@ import { HistoryTracker } from '@/components/layout/history-tracker';
 import { NavigationProgress } from '@/components/layout/navigation-progress';
 import { getQueryClient } from '@/lib/query-client';
 
-/** devDependency라서 개발 빌드에서만 불러온다. 운영 번들에서는 이 분기가 통째로 빠진다. */
+/** devDependency라서 개발 빌드에서만 불러온다. */
 const ReactQueryDevtools =
   process.env.NODE_ENV === 'development'
     ? dynamic(

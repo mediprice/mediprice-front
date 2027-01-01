@@ -18,7 +18,7 @@ export function readCooldownUntil(
   return until;
 }
 
-/** 저장소가 가득 차거나 막혀 있어도 확인은 계속한다. 그때는 화면 상태만으로 막는다. */
+/** 저장소가 가득 차거나 막혀 있어도 확인은 계속하고, 그때는 화면 상태만으로 막는다. */
 export function startCooldown(
   storage: CooldownStorage | null,
   key: string,
@@ -27,9 +27,7 @@ export function startCooldown(
   const until = now + LIVE_FEE_COOLDOWN_MS;
   try {
     storage?.setItem(key, String(until));
-  } catch {
-    return until;
-  }
+  } catch {}
   return until;
 }
 

@@ -7,7 +7,7 @@ import type { TurnFailure as Failure } from '@/features/ai/ai-errors';
 
 import { AssistantBubble } from './assistant-bubble';
 
-/** 답을 받지 못했을 때. 다시 보내기는 같은 입력과 같은 대화 상태를 다시 보낸다. 재시도가 없으면 검색을 tint로 앞세운다. */
+/** 다시 보내기는 같은 입력과 같은 대화 상태를 다시 보내고, 재시도가 없으면 검색을 tint로 앞세운다. */
 export function TurnFailure({
   failure,
   onRetry,

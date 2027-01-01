@@ -26,7 +26,7 @@ const DURATION_WITH_ACTION_MS = 7000;
 let nextId = 1;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** 화면 아래에 잠깐 뜨는 결과 알림 하나. 새 알림은 이전 알림을 바꾼다(쌓지 않는다). */
+/** 새 알림은 이전 알림을 바꾸고 쌓지 않는다. */
 export const useToastStore = create<ToastState>((set, get) => ({
   toast: null,
   show: (text, action, durationMs) => {
@@ -55,7 +55,7 @@ export const useToastStore = create<ToastState>((set, get) => ({
   },
 }));
 
-/** 컴포넌트 밖(뮤테이션 콜백 등)에서도 부를 수 있다. `durationMs`를 주지 않으면 4초, 행동 버튼이 있으면 7초다. */
+/** 컴포넌트 밖(뮤테이션 콜백 등)에서도 부를 수 있다. */
 export function showToast(
   text: string,
   action?: ToastAction,

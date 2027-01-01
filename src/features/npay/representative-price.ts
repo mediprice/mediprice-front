@@ -1,9 +1,6 @@
 import type { HospitalPrice, PriceSortOrder } from './price-stream';
 
-/**
- * 병원 행에 크게 쓰는 대표 세부 항목. 목록이 정렬된 기준(낮은 가격순은 가장 낮은 것, 높은 가격순은 가장 높은 것)과 같게 둬서
- * 큰 숫자가 정렬 순서대로 읽히게 하고, 세부 가격이 여럿이면 반대쪽 끝을 작게 함께 쓴다. 같은 값이면 먼저 나온 행이다.
- */
+/** 큰 숫자가 정렬 순서대로 읽히도록 정렬 기준과 같은 쪽 끝을 대표로 쓰고, 같은 값이면 먼저 나온 행이다. */
 export function representativeVariant(
   variants: readonly HospitalPrice[],
   sort: PriceSortOrder,

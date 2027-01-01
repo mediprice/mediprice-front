@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** 라벨·값 두 칸 표(Figma 시간표·정보표). 값이 없는 행은 호출하는 쪽이 뺀다. */
+/** 값이 없는 행은 호출하는 쪽이 뺀다. */
 export function InfoTable({
   rows,
 }: {

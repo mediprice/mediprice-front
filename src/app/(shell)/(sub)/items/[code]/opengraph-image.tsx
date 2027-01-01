@@ -24,7 +24,7 @@ export const alt = createTranslator({
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-/** 항목 이름, 서울·경기 평균, 공개 가격 기준일. 백엔드가 답하지 않으면 이름 없이 공통 문구로 그린다. */
+/** 백엔드가 답하지 않으면 이름 없이 공통 문구로 그린다. */
 export default async function ItemOpengraphImage({
   params,
 }: {

@@ -13,12 +13,19 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useRecordView } from '@/features/history/use-record-view';
 import { HospitalAreaMap } from '@/features/hospitals/components/hospital-area-map';
+import { SelectedItemCard } from '@/features/hospitals/components/selected-item-card';
 import type { VariantSelection } from '@/features/hospitals/detail-links';
 import {
   pickVariantRow,
   priceRowName,
 } from '@/features/hospitals/price-groups';
 import { hospitalQueries } from '@/features/hospitals/queries';
+import {
+  useItemPrices,
+  usePriceTrend,
+  useRegionSummary,
+} from '@/features/hospitals/use-item-prices';
+import { useStickyError } from '@/features/hospitals/use-sticky-error';
 import { comparableBand } from '@/features/npay/average-verdict';
 import { npayQueries } from '@/features/npay/queries';
 import { FooterSettings } from '@/features/onboarding/components/footer-settings';
@@ -38,17 +45,10 @@ import { PriceList, priceRowKey } from './price-list';
 import { PriceTrend } from './price-trend';
 import { ReviewSection } from './review-section';
 import { scrollWithin, SectionNav } from './section-nav';
-import { SelectedItemCard } from './selected-item-card';
-import {
-  useItemPrices,
-  usePriceTrend,
-  useRegionSummary,
-} from './use-item-prices';
-import { useStickyError } from './use-sticky-error';
 
 const DEFAULT_EXPECTED_ROWS = 3;
 
-/** 선택 항목·세부 항목은 URL(item, variant, price)과 같이 움직이되, 서버 왕복 없이 history.replaceState로만 바꾼다. */
+/** 서버 왕복 없이 history.replaceState로만 주소(item, variant, price)를 맞춘다. */
 function syncItemParams(code: string | null, variant: VariantSelection | null) {
   const url = new URL(window.location.href);
   if (code) url.searchParams.set('item', code);
@@ -72,9 +72,9 @@ export function HospitalDetail({
 }: {
   ykiho: string;
   initialItem: string | null;
-  /** 항목 가격 목록의 행이 보여 준 세부 항목. 카드가 이것을 먼저 골라 목록과 같은 가격·비교 문장을 보여 준다. */
+  /** 항목 가격 목록의 행이 보여 준 세부 항목이라, 카드가 먼저 골라 목록과 같은 가격을 보여 준다. */
   initialVariant: VariantSelection | null;
-  /** 항목 가격 화면의 검색 조건(검증됨). 처음 들어온 항목으로 돌아갈 때만 붙인다. */
+  /** 항목 가격 화면의 검증된 검색 조건이며, 처음 들어온 항목으로 돌아갈 때만 붙인다. */
   back: string | null;
 }) {
   const t = useTranslations('hospitals.detail');
@@ -83,17 +83,17 @@ export function HospitalDetail({
   const [item, setItem] = useState(initialItem);
   const [variant, setVariant] = useState(initialVariant);
   const [expectedRows, setExpectedRows] = useState(DEFAULT_EXPECTED_ROWS);
-  /** 목록에서 골랐으면 그 행. 선택 카드의 "목록으로 돌아가기"가 이 행으로 돌아온다. */
+  /** 목록에서 골랐으면 선택 카드의 "목록으로 돌아가기"가 이 행으로 돌아온다. */
   const [listRow, setListRow] = useState<string | null>(null);
-  /** 모바일 시트의 스크롤 영역. 구역 탭이 이 안의 스크롤을 따라간다. */
+  /** 모바일 시트의 스크롤 영역이며, 구역 탭이 이 안의 스크롤을 따라간다. */
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
-  /** 가격이 이 화면의 본론이라 시트를 다 편 채로 연다. 지도는 시트를 내리거나 위치 구역에서 본다. */
+  /** 가격이 이 화면의 본론이라 시트를 다 편 채로 연다. */
   const [snap, setSnap] = useState<SheetSnap>('full');
   const detail = useQuery(hospitalQueries.detail(ykiho));
   useRecordView(hospitalQueries.detail(ykiho));
-  /** 선택 항목의 상세도 서버가 채우므로, 로그인했으면 항목도 최근 본 기록에 남긴다(서버 렌더 전과 같은 동작). */
+  /** 선택 항목의 상세도 서버가 채우므로, 로그인했으면 항목도 최근 본 기록에 남긴다. */
   useRecordView(npayQueries.detail(item ?? ''), item != null);
-  /** 카드가 채워지는 동안 가격 목록이 아직 그려지지 않아도 첫 페이지를 함께 받아 둔다(PriceList의 첫 조건과 같은 키). 구독하지 않아 이 화면이 그 상태 변화로 다시 그려지지 않는다. */
+  /** PriceList의 첫 조건과 같은 키로 첫 페이지를 미리 받되, 구독하지 않아 이 화면은 다시 그려지지 않는다. */
   usePrefetchInfiniteQuery(hospitalQueries.priceList(ykiho, {}));
   const prices = useItemPrices(ykiho, item);
   const activeRow = prices.rows
@@ -123,12 +123,12 @@ export function HospitalDetail({
     setPinned({ npayCode: initialItem, rows: prices.rows });
   }
 
-  /** 구역 주소(#reviews 등)로 들어오면 시트를 다 편 뒤 그 구역으로 간다. 반만 열린 채 브라우저가 스크롤하면 구역이 잘려 보인다. */
+  /** 반만 열린 채 브라우저가 스크롤하면 구역이 잘려 보여, 구역 주소(#reviews 등)로 오면 시트를 다 편 뒤 간다. */
   useEffect(() => {
     const id = window.location.hash.slice(1);
     const target = id && hasSettled ? document.getElementById(id) : null;
     if (!scrollRoot || !target) return;
-    // 데스크톱(창 스크롤)은 브라우저가 이미 그 구역으로 옮겼다.
+    /** 데스크톱(창 스크롤)은 브라우저가 이미 그 구역으로 옮겼다. */
     if (getComputedStyle(scrollRoot).overflowY === 'visible') return;
     const frame = requestAnimationFrame(() => {
       setSnap('full');
@@ -164,7 +164,7 @@ export function HospitalDetail({
     }
   }
 
-  /** 고른 행으로 돌아가 포커스를 둔다. 행이 사라졌으면(다른 조건으로 검색) 목록 머리로 간다. */
+  /** 고른 행이 사라졌으면(다른 조건으로 검색) 목록 머리로 간다. */
   function returnToList(row: string | null) {
     requestAnimationFrame(() => {
       const target =
@@ -228,7 +228,6 @@ export function HospitalDetail({
     itemHref && prices.displayName
       ? { href: itemHref, name: prices.displayName }
       : null;
-  /** 선택 항목 카드와 구역들. 지도가 있든 없든 같은 내용이다. */
   const sections = (
     <>
       {item && (
@@ -281,7 +280,6 @@ export function HospitalDetail({
       ? { lat: hospital.latitude, lng: hospital.longitude }
       : null;
 
-  /** 위치를 모르면 지도 없이 머리 띠 아래 한 열로 둔다. */
   if (!position) {
     return (
       <div className="min-h-dvh">
@@ -293,10 +291,7 @@ export function HospitalDetail({
     );
   }
 
-  /**
-   * 지도와 함께 보는 상세. 모바일은 지도 위에 끌어 올리는 시트이고(숨김·반·전체), 처음에는 항목을 골라 왔으면 다 펼쳐 가격 카드를 보여 준다.
-   * 데스크톱은 같은 마크업을 lg 클래스로 풀어 왼쪽 패널(창 스크롤) + 오른쪽 고정 지도로 그린다. 화면 크기로 갈라 그리지 않아 서버 렌더와 같다.
-   */
+  /** 모바일 시트와 데스크톱 패널을 같은 마크업의 lg 클래스로만 갈라 서버 렌더와 같게 한다. */
   return (
     <div
       data-sheet-page

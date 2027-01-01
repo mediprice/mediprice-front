@@ -32,7 +32,6 @@ import { ClaimTextField } from './claim-text-field';
 
 const AFTER = ['hidden', 'author', 'decision'] as const;
 
-/** 권리침해 신고 양식. 접수를 받을 수 없으면(isClosed) 내용은 보이되 입력과 제출을 막는다. */
 export function ClaimForm({
   reviewId,
   isClosed,

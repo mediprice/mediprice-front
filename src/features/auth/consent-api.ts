@@ -12,7 +12,7 @@ export function createConsentApi(client: ApiClient = apiClient) {
     fetchStatus: () => unwrap(client.GET('/api/users/me/consents')),
     save: (consents: ConsentDecision[]) =>
       unwrap(client.POST('/api/users/me/consents', { body: { consents } })),
-    /** 선택 동의를 철회한다(필수 동의는 400). */
+    /** 선택 동의만 철회할 수 있다(필수 동의는 400). */
     withdraw: (type: ConsentType) =>
       unwrap(
         client.DELETE('/api/users/me/consents/{type}', {

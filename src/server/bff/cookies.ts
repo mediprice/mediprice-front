@@ -8,7 +8,7 @@ const ACCESS_NAME = 'mp_access';
 const REFRESH_NAME = 'mp_refresh';
 const SIGNED_IN_NAME = 'mp_signed_in';
 
-/** 백엔드 Refresh Token의 수명(14일). 백엔드가 응답으로 알려주지 않아 상수로 맞춘다. */
+/** 백엔드 Refresh Token의 수명(14일)으로, 백엔드가 응답으로 알려주지 않아 상수로 맞춘다. */
 const REFRESH_MAX_AGE_SECONDS = 14 * 24 * 60 * 60;
 
 /** Access는 /bff 전체에, Refresh는 세션 경로로만 보내 일반 API 요청에 실리지 않게 한다. */
@@ -27,7 +27,7 @@ function isSecure() {
   return process.env.NODE_ENV === 'production';
 }
 
-/** __Secure- 접두사는 Secure 쿠키에만 붙일 수 있어 로컬 http에서는 접두사 없이 쓴다. Path를 /bff로 좁혀 두어 __Host-는 쓸 수 없다. */
+/** __Secure- 접두사는 Secure 쿠키에만 붙일 수 있어 로컬 http에서는 빼며, Path를 /bff로 좁혀 __Host-는 쓸 수 없다. */
 export function sessionCookieNames() {
   const prefix = isSecure() ? '__Secure-' : '';
   return {

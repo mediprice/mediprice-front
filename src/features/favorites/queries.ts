@@ -7,7 +7,7 @@ import { unwrap } from '@/lib/api/unwrap';
 export type FavoriteHospital =
   components['schemas']['FavoriteHospitalResponse'];
 
-/** 낙관적으로 목록에 넣을 때 쓰는 병원 정보. 응답이 오면 서버 값으로 바뀐다. */
+/** 낙관적으로 목록에 넣을 때 쓰는 병원 정보로, 응답이 오면 서버 값으로 바뀐다. */
 export type FavoriteSeed = Pick<
   FavoriteHospital,
   'name' | 'className' | 'address' | 'phone'
@@ -15,13 +15,13 @@ export type FavoriteSeed = Pick<
 
 export type FavoriteToggle = {
   ykiho: string;
-  /** 바꾼 뒤의 상태. true면 찜하고 false면 해제한다. */
+  /** 지금 상태가 아니라 바꾼 뒤의 상태다. */
   isFavorite: boolean;
   hospital?: FavoriteSeed;
 };
 
 const PAGE_SIZE = 100;
-/** 찜은 손으로 하나씩 누르는 것이라 많지 않다. 끝없이 부르지 않도록 상한을 둔다. */
+/** 찜은 손으로 하나씩 누르는 것이라 많지 않으므로, 끝없이 부르지 않도록 상한을 둔다. */
 const MAX_PAGES = 10;
 
 export const favoriteKeys = {
@@ -84,7 +84,6 @@ export function applyFavoriteToggle(
 }
 
 export const favoriteMutations = {
-  /** 목록 캐시를 먼저 바꾸고, 실패하면 되돌린 뒤 서버 목록으로 다시 맞춘다. */
   toggle: () =>
     mutationOptions({
       mutationKey: favoriteKeys.toggle(),

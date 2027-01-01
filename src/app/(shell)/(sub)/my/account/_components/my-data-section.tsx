@@ -15,7 +15,6 @@ import { exportMyData } from '@/features/auth/queries';
 import { errorMessageKey } from '@/lib/api/error-message';
 import { cn } from '@/lib/utils';
 
-/** 개인정보 열람: 저장한 내 정보를 파일로 받고, 그 밖의 요구는 처리방침의 권리 행사 방법과 보호책임자로 안내한다. */
 export function MyDataSection() {
   const t = useTranslations('mypage.account.data');
   const tErrors = useTranslations('errors');

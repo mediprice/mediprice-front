@@ -17,7 +17,7 @@ const FIELDS = {
   author: { at: 'authorNotifiedAt', body: 'authorNotified' },
 } as const;
 
-/** 처리한 신고의 결과 안내 기록. 메일 발송 기능이 없어 운영자가 직접 알린 뒤 한 번만 기록한다(지울 수 없음). */
+/** 메일 발송 기능이 없어 운영자가 직접 알린 뒤 한 번만 기록한다(지울 수 없음). */
 export function ClaimNotifySection({ claim }: { claim: AdminClaim }) {
   const t = useTranslations('admin.claims.notify');
   const tErrors = useTranslations('errors');

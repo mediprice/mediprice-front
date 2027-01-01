@@ -15,21 +15,21 @@ type PageResponse<T> = {
   totalPages: number;
 };
 
-/** 여러 조건(분류 코드·시도)을 하나의 목록처럼 이어 붙일 때 지금 읽는 조건과 그 조건의 페이지. */
+/** 여러 조건(분류 코드·시도)을 한 목록처럼 이어 붙일 때 지금 읽는 조건과 그 조건의 페이지다. */
 type StreamCursor = { stream: number; page: number };
 
-/** 모든 조건의 첫 페이지를 함께 읽는 첫 페이지 표시. 실제 조건 번호가 아니라서 조건 순서를 바꿔 {stream: 0, page: 0}을 나중에 읽어도 겹치지 않는다. */
+/** 실제 조건 번호가 아닌 -1을 써서, 조건 순서를 바꿔 {stream: 0, page: 0}을 나중에 읽어도 겹치지 않게 한다. */
 const FIRST_PAGE: StreamCursor = { stream: -1, page: 0 };
 
 type MergedPage<T> = {
   content: T[];
   cursor: StreamCursor;
   totalPages: number;
-  /** 조건별 전체 개수. 첫 페이지에만 있다. */
+  /** 조건별 전체 개수로, 첫 페이지에만 있다. */
   totals: number[];
-  /** 조건별 첫 페이지에 가격 있는 항목이 있는지. 모든 조건의 첫 페이지가 요약을 함께 줬을 때 첫 페이지에만 있다. */
+  /** 조건별 첫 페이지에 가격 있는 항목이 있는지이며, 요약을 함께 받은 첫 페이지에만 있다. */
   priced?: boolean[];
-  /** 조건을 읽는 순서. priced가 있으면 가격 있는 조건을 먼저 읽는다. 첫 페이지에만 있다. */
+  /** 조건을 읽는 순서로, 첫 페이지에만 있다. */
   order?: number[];
 };
 
@@ -37,9 +37,9 @@ type ListedItem = Schemas['NpayItemResponse'];
 
 export type ItemSearchParams = {
   keyword?: string;
-  /** 비어 있으면 분류 조건 없이 검색한다. 백엔드는 코드 하나만 받으므로 여러 개는 차례로 조회한다. */
+  /** 백엔드는 코드 하나만 받으므로 여러 개는 차례로 조회하고, 비어 있으면 분류 조건 없이 검색한다. */
   categoryCodes?: readonly string[];
-  /** 가격 요약을 낼 지역(시도 코드). 비어 있으면 전국이다. */
+  /** 가격 요약을 낼 시도 코드로, 비어 있으면 전국이다. */
   sidoCodes: readonly string[];
 };
 
@@ -94,7 +94,6 @@ async function fetchMergedPage<T>(
   };
 }
 
-/** 항목 목록이면(가격 유무를 알면) 조건별로 첫 페이지에 가격 있는 항목이 있는지 돌려준다. */
 function pricedStreamsOf<T>(
   responses: readonly PageResponse<T>[],
   isPriced?: (item: T) => boolean,
@@ -103,10 +102,7 @@ function pricedStreamsOf<T>(
   return responses.map((response) => response.content.some(isPriced));
 }
 
-/**
- * 가격 있는 항목을 먼저 주는 응답이면 조건 안에서는 가격 없는 항목이 뒤에 있으므로, 가격 있는 조건을 먼저 읽고
- * 가격 없는 조건은 그 뒤에 읽는다. 항목을 빼지 않고 순서만 바꾸므로 "더 보기"로 모든 항목에 닿는다.
- */
+/** 항목을 빼지 않고 가격 있는 조건을 먼저 읽도록 순서만 바꾸므로 "더 보기"로 모든 항목에 닿는다. */
 function streamOrder(streamCount: number, priced?: readonly boolean[]) {
   const all = Array.from({ length: streamCount }, (_, index) => index);
   if (!priced) return all;
@@ -135,7 +131,7 @@ function nextCursor<T>(
   return next === undefined ? undefined : { stream: next, page: 0 };
 }
 
-/** 이어 붙인 목록 전체 개수. 첫 페이지가 아직 없으면 undefined다. */
+/** 첫 페이지가 아직 없으면 undefined다. */
 export function totalCount(pages: readonly { totals: number[] }[]) {
   return pages[0]?.totals.reduce((sum, total) => sum + total, 0);
 }
@@ -186,7 +182,7 @@ async function loadPage(
 }
 
 export const searchQueries = {
-  /** 페이지마다 항목별 가격 요약을 캐시에 채워 두고 가격 유무를 붙인다. 화면이 가격 없는 항목을 따로 모아도 행이 나중에 움직이지 않는다. */
+  /** 가격 유무를 페이지에 붙여 두어, 화면이 가격 없는 항목을 따로 모아도 행이 나중에 움직이지 않는다. */
   items: (params: ItemSearchParams) =>
     infiniteQueryOptions({
       queryKey: searchKeys.items(params),

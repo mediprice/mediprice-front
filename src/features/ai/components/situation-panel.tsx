@@ -34,7 +34,7 @@ import { cn } from '@/lib/utils';
 
 const ALLERGIES_MAX = 100;
 
-/** 위치·나이대·알레르기 입력. 데스크톱 옆 칸과 모바일 시트가 같은 내용을 쓴다. */
+/** 데스크톱 옆 칸과 모바일 시트가 같은 위치·나이대·알레르기 입력을 쓴다. */
 function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
   const t = useTranslations('ai.situation');
   const context = useConversation((state) => state.context);
@@ -132,7 +132,7 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
           <UserRound aria-hidden="true" className="size-4" />
           {t('age.title')}
         </p>
-        {/** 나이대는 몇 개 안 돼 목록을 여는 대신 알약 칩으로 바로 고른다. 다시 누르면 선택이 풀린다. */}
+        {/* 나이대는 몇 개 안 돼 목록 대신 칩으로 바로 고르고, 다시 누르면 선택이 풀린다. */}
         <div
           role="group"
           aria-labelledby={ageId}
@@ -212,11 +212,11 @@ function SituationFields({ isLocationNeeded }: { isLocationNeeded: boolean }) {
   );
 }
 
-/** AI 찾기 "내 상황" 판. 데스크톱은 옆 칸 맨 위에 펼쳐 두고, 모바일은 대화 위 한 줄 요약을 누르면 시트로 연다. */
+/** 데스크톱은 옆 칸 맨 위에 펼쳐 두고, 모바일은 대화 위 한 줄 요약을 누르면 시트로 연다. */
 export function SituationPanel({
   placement,
 }: {
-  /** 같은 판을 데스크톱은 옆 칸(rail), 모바일은 대화 위(chat)에 둔다. 화면 폭에 맞는 자리에서만 그린다. */
+  /** 데스크톱은 옆 칸(rail), 모바일은 대화 위(chat)에 두고 화면 폭에 맞는 자리에서만 그린다. */
   placement: 'chat' | 'rail';
 }) {
   const t = useTranslations('ai.situation');

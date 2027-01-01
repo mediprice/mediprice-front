@@ -21,14 +21,14 @@ import { type AiNoticeKind, aiProviders } from '@/features/ai/ai-notice';
 import type { VoiceEngine } from '@/features/ai/voice-state';
 import { PendingFact } from '@/features/legal/components/pending-fact';
 
-/** 첫 전송(또는 첫 음성 입력) 전에 한 번 보이는 안내. 확인하면 막았던 행동을 이어서 한다. 닫으면 아무것도 보내지 않는다. */
+/** 첫 전송(또는 첫 음성 입력) 전에 한 번 보이고, 확인하면 막았던 행동을 잇고 닫으면 아무것도 보내지 않는다. */
 export function AiNoticeDialog({
   kinds,
   engine,
   onConfirm,
   onDismiss,
 }: {
-  /** 아직 확인하지 않은 안내. 비었으면 닫혀 있다. */
+  /** 아직 확인하지 않은 안내이고, 비었으면 닫혀 있다. */
   kinds: AiNoticeKind[];
   engine: VoiceEngine | null;
   onConfirm: () => void;

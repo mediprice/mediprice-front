@@ -7,7 +7,7 @@ import { SubTopBar } from '@/components/layout/sub-top-bar';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 
-/** 항목·병원 주소가 없을 때 셸(내비·푸터) 안에서 보여 주고, 다시 찾을 길(검색·홈)을 먼저 둔다. 본문 main은 하위 레이아웃이 감싼다. */
+/** 본문 main은 하위 레이아웃이 감싸므로 여기서는 두지 않는다. */
 export async function SubNotFound({ kind }: { kind: 'item' | 'hospital' }) {
   const [t, tMeta, barTitle] = await Promise.all([
     getTranslations('errors.page.notFound'),
@@ -21,9 +21,9 @@ export async function SubNotFound({ kind }: { kind: 'item' | 'hospital' }) {
   const title = t(kind === 'item' ? 'itemTitle' : 'hospitalTitle');
   return (
     <>
-      {/** not-found 파일은 metadata를 낼 수 없어, 탭 제목이 서비스 이름만 남지 않게 직접 둔다. */}
+      {/* not-found 파일은 metadata를 낼 수 없어, 탭 제목이 서비스 이름만 남지 않게 직접 둔다. */}
       <title>{tMeta('titleTemplate').replace('%s', title)}</title>
-      {/** 상단 바는 화면 이름을, 본문 h1은 무슨 일인지를 말해 같은 말이 두 번 나오지 않게 한다. */}
+      {/* 상단 바는 화면 이름을, 본문 h1은 무슨 일인지를 말해 같은 말이 두 번 나오지 않게 한다. */}
       <SubTopBar title={barTitle} backHref="/" />
       <PageContainer className="pt-4 pb-section lg:pt-10">
         <EmptyState

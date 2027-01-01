@@ -32,10 +32,7 @@ type Crumb = {
   href: ReturnType<typeof categoryHref>;
 };
 
-/**
- * 분류 경로, 제목(쉬운 이름)과 공식 이름, 하위 분류 칩. view가 없으면(분류 목록을 불러오는 중) 같은 높이의 자리만 잡는다.
- * 모바일 경로는 이 화면에서 직접 그리고, 데스크톱은 다른 하위 화면과 같은 Breadcrumb를 쓴다.
- */
+/** view가 없으면(분류 목록을 불러오는 중) 같은 높이의 자리만 잡는다. */
 export function CategoryHeader({
   homeId,
   code,
@@ -109,6 +106,7 @@ export function CategoryHeader({
           )}
         </BreadcrumbCurrent>
       </Breadcrumb>
+      {/* 모바일 경로는 이 화면에서 직접 그리고, 데스크톱은 위의 Breadcrumb를 쓴다. */}
       <nav aria-label={t('category.breadcrumb')} className="lg:hidden">
         <ol className="flex flex-wrap items-center gap-x-1 text-caption-bold text-text-secondary">
           {parents.map((crumb) => (
@@ -150,7 +148,7 @@ export function CategoryHeader({
         {t('category.description')}
       </p>
 
-      {/** 모바일은 분류 화면에 검색 띠가 없어, 지역을 여기서 바꾼다(데스크톱은 위 검색 띠의 지역 선택을 쓴다). */}
+      {/* 모바일은 분류 화면에 검색 띠가 없어 지역을 여기서 바꾼다. */}
       <div className="lg:hidden">
         <ChipLinks
           label={t('form.region')}

@@ -9,7 +9,7 @@ import type { TurnQuestion } from '@/features/ai/schemas';
 
 import { type DailyUsage, SendCostHint } from './send-cost-hint';
 
-/** 질문이 하나면 고르는 즉시 보내고, 둘이면 각각 고른 뒤 한 번에 보낸다. 어느 쪽이든 보내면 1회 쓴다고 알린다. */
+/** 질문이 하나면 고르는 즉시 보내고 둘이면 각각 고른 뒤 한 번에 보내며, 어느 쪽이든 1회 쓴다고 알린다. */
 export function QuestionOptions({
   questions,
   reply,
@@ -17,7 +17,7 @@ export function QuestionOptions({
   usage,
 }: {
   questions: TurnQuestion[];
-  /** 말풍선 문장. 질문이 하나이고 이 문장과 같으면 제목을 눈에는 숨긴다. */
+  /** 말풍선 문장이고, 질문이 하나이고 이 문장과 같으면 제목을 눈에는 숨긴다. */
   reply?: string;
   onAnswer: (text: string) => void;
   usage: DailyUsage;

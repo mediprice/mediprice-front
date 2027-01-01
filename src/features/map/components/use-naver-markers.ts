@@ -28,10 +28,7 @@ const Z_INDEX: Record<MarkerDisplay, number> = {
 
 type Entry = { marker: NaverMarker; listeners: NaverListener[]; key: string };
 
-/**
- * 같은 자리의 병원은 마커 하나로 묶고(대표 병원 문구 + 나머지 수), 누를 때마다 그 자리의 병원을 차례로 고른다.
- * 확대 수준마다 겹치는 가격 알약을 점으로 줄인다. 고른 병원과 마우스를 올린 점은 늘 글자로 보인다.
- */
+/** 같은 자리의 병원은 마커 하나로 묶어 누를 때마다 차례로 고르고, 겹치는 가격 알약은 점으로 줄인다. */
 export function useNaverMarkers(
   handle: NaverHandle | null,
   markers: MapMarker[],

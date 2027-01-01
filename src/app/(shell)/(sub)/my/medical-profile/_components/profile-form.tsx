@@ -29,8 +29,8 @@ import { ConsentField } from './consent-field';
 import { ProfileDialogs } from './profile-dialogs';
 import { ProfileTextField } from './profile-text-field';
 
-/** 서버 검증 실패를 칸에 붙였으면 true. 붙일 칸이 없으면 일반 오류로 보여 준다. */
-function isFieldRejection(error: unknown) {
+/** 서버 검증 실패를 붙일 칸이 없으면 일반 오류로 보여 준다. */
+function isFieldRejection(error: unknown): error is ApiError {
   return (
     error instanceof ApiError &&
     error.code === 'INVALID_INPUT' &&
@@ -38,7 +38,7 @@ function isFieldRejection(error: unknown) {
   );
 }
 
-/** 저장하는 사이 동의 문서가 바뀌었다. 동의 칸을 비우고 다시 묻는다. */
+/** 저장하는 사이 동의 문서가 바뀌면 오는 오류로, 동의 칸을 비우고 다시 묻는다. */
 function isConsentRejection(error: unknown) {
   return (
     error instanceof ApiError &&
@@ -46,7 +46,7 @@ function isConsentRejection(error: unknown) {
   );
 }
 
-/** 붙어 있는 저장 바 높이만큼 문서의 아래 스크롤 여백을 둔다. 포커스한 입력칸이 바 아래로 숨지 않게 한다(lg부터는 바가 제자리라 두지 않는다). */
+/** 포커스한 입력칸이 붙어 있는 저장 바 아래로 숨지 않게 바 높이만큼 scroll-padding-bottom을 둔다. */
 function useStickyBarPadding(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const bar = ref.current;
@@ -118,7 +118,7 @@ export function ProfileForm({ profile }: { profile: MedicalProfile | null }) {
           setFocus('consent');
           return;
         }
-        if (!(error instanceof ApiError) || !isFieldRejection(error)) return;
+        if (!isFieldRejection(error)) return;
         const fields = error.fieldErrors
           .map(({ field }) => toFormField(field))
           .filter((field) => field !== null);
@@ -174,14 +174,14 @@ export function ProfileForm({ profile }: { profile: MedicalProfile | null }) {
         />
       ))}
       <p className="text-caption text-text-tertiary">
-        {/** 저장 응답에 날짜가 빠져 와도 날짜 포매터가 오류(Invalid time value)를 내지 않게 한다. */}
+        {/* 저장 응답에 날짜가 빠져 와도 날짜 포매터가 오류(Invalid time value)를 내지 않게 한다. */}
         {profile?.updatedAt
           ? t('updatedAt', {
               date: format.dateTime(new Date(profile.updatedAt), 'date'),
             })
           : !profile && t('notSaved')}
       </p>
-      {/** 긴 폼이라 모바일은 저장 바를 화면 아래에 붙인다. 폼 안에서만 붙어 있어 끝에 오면 제자리에 놓이고 내용을 가리지 않는다. */}
+      {/* 폼 안에서만 붙어 있어(sticky) 끝에 오면 제자리에 놓이고 내용을 가리지 않는다. */}
       <div
         ref={barRef}
         className="sticky bottom-0 z-(--z-bottom-cta) mx-[calc(50%-50vw)] flex flex-col gap-2 border-t border-hairline bg-bg px-[calc(50vw-50%)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-bar lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"

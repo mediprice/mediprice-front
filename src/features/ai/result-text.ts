@@ -1,4 +1,4 @@
-/** AI 서버는 결과 답 끝에 비급여 고지를 붙인다. 결과 목록이 같은 고지를 따로 보여 주므로 말풍선에서는 뺀다. 문구가 달라지면 그대로 둔다. */
+/** 결과 목록이 같은 비급여 고지를 따로 보여 주므로, AI 서버가 답 끝에 붙인 고지는 말풍선에서 뺀다. */
 export function withoutNotice(reply: string, notice: string) {
   if (!notice || !reply.includes(notice)) return reply;
   return reply
@@ -17,7 +17,7 @@ export function isShownReason(reason: string) {
   return text.length > 0 && !text.includes(JUDGE_MARKER);
 }
 
-/** 여러 후보에 똑같이 붙은 이유. 제목으로 쓰면 카드 제목이 모두 같아져 구분할 수 없다. */
+/** 여러 후보에 똑같이 붙은 이유는 제목으로 쓰면 카드를 구분할 수 없어 따로 고른다. */
 export function sharedReasons(reasons: string[]) {
   const seen = new Set<string>();
   const shared = new Set<string>();

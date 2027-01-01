@@ -40,7 +40,7 @@ function join(prefix: string, key: string) {
   return [prefix, key].filter(Boolean).join('.');
 }
 
-/** 번역 함수가 읽는 키 경로. 키를 코드에서 알 수 없으면 번역 함수의 접두어 전체를 쓴다고 본다. */
+/** 키를 코드에서 알 수 없으면 번역 함수의 접두어 전체를 쓴다고 본다. */
 function keysReadBy(translator: ts.Identifier, prefix: string) {
   const keys = new Set<string>();
   let scope: ts.Node = translator.parent;
@@ -83,7 +83,6 @@ function isReturnedRoot(opening: ts.JsxOpeningLikeElement, file: string) {
   );
 }
 
-/** 이 파일이 읽는 메시지 경로와 ClientMessages로 더하는 경로를 모은다. */
 function messagesOf(file: string): Messages {
   const cached = analyzed.get(file);
   if (cached) return cached;
@@ -150,7 +149,7 @@ function clientNamespacesOf(entry: string) {
   return namespaces;
 }
 
-/** 이 파일과 조상 레이아웃이 ClientMessages로 더한 네임스페이스. 루트 레이아웃은 CLIENT_NAMESPACES를 넘긴다. */
+/** 조상 레이아웃이 ClientMessages로 더한 네임스페이스까지 모으며, 루트 레이아웃은 CLIENT_NAMESPACES를 넘긴다. */
 function scopedNamespacesOf(entry: string) {
   const scoped = new Set<string>(messagesOf(entry).scoped ?? []);
   for (let dir = path.dirname(entry); dir.startsWith(APP);) {

@@ -5,7 +5,7 @@ type ItemFields = {
   description: string | null;
 };
 
-/** 항목 화면 머리에 보일 심평원 분류 경로(중분류 › 소분류), 소분류와 다른 상세분류, 상세분류 설명(cmmtTxt). */
+/** 분류 경로(중분류 › 소분류)와 겹치는 상세분류는 다시 보이지 않게 뺀다. */
 export function itemExplanation(item: ItemFields) {
   const path = [item.mdivName, item.sdivName]
     .map((name) => name?.trim())

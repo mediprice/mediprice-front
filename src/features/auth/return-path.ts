@@ -6,7 +6,7 @@ const PLACEHOLDER_ORIGIN = 'http://return.invalid';
 /** 백엔드 return_to 규칙과 같다. */
 const MAX_LENGTH = 512;
 
-/** 오픈 리다이렉트를 막기 위해 같은 출처의 상대 경로(`/…`, 512자 이하)만 받는다. 콜백 주소로 돌아가면 반복되므로 뺀다. */
+/** 오픈 리다이렉트를 막기 위해 같은 출처의 상대 경로만 받고, 반복을 막으려고 콜백 주소는 뺀다. */
 export function sanitizeReturnPath(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > MAX_LENGTH) return null;
   if (!value.startsWith('/') || value.startsWith('//')) return null;
@@ -35,7 +35,6 @@ export function readReturnPath(): string | null {
   return sanitizeReturnPath(readItem('session', STORAGE_KEY));
 }
 
-/** 저장한 경로를 읽고 지운다. 없거나 안전하지 않으면 `null`이다. */
 export function consumeReturnPath(): string | null {
   const value = readReturnPath();
   removeItem('session', STORAGE_KEY);

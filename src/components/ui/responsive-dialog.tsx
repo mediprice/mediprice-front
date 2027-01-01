@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 import { useDialogHistory } from './dialog-history';
 
-/** Radix Dialog에 뒤로 가기를 잇는다. 열려 있는 동안 뒤로 가기는 화면을 떠나지 않고 이 대화상자만 닫는다. */
+/** Radix Dialog에 뒤로 가기를 이어, 열려 있는 동안 뒤로 가기가 이 대화상자만 닫게 한다. */
 export function ResponsiveDialog({
   open,
   defaultOpen = false,
@@ -27,7 +27,7 @@ export function ResponsiveDialog({
 }
 export const ResponsiveDialogTrigger = Dialog.Trigger;
 
-/** md(768px) 미만은 바텀시트, md부터 가운데 모달. 화면 폭을 JS로 재지 않고 CSS로만 바꾼다(docs 13.3). */
+/** md(768px) 미만은 바텀시트, md부터 가운데 모달이며 화면 폭을 JS로 재지 않고 CSS로만 바꾼다(docs 13.3). */
 export function ResponsiveDialogContent({
   title,
   description,
@@ -40,13 +40,13 @@ export function ResponsiveDialogContent({
   ...props
 }: Omit<ComponentProps<typeof Dialog.Content>, 'title'> & {
   title: string;
-  /** 보조 설명. 화면에는 숨기고 스크린 리더에만 읽힌다. */
+  /** 화면에는 숨기고 스크린 리더에만 읽힌다. */
   description?: string;
   /** 하단에 고정되는 행동 영역(초기화·적용). */
   footer?: ReactNode;
 }) {
   const t = useTranslations('common.actions');
-  /** Trigger 없이 열면 Radix가 포커스를 돌려줄 곳을 모른다. 열 때의 포커스를 기억했다가 돌려준다. */
+  /** Trigger 없이 열면 Radix가 포커스를 돌려줄 곳을 모르므로 열 때의 포커스를 기억했다가 돌려준다. */
   const openerRef = useRef<HTMLElement | null>(null);
   const openedAt = useRef(0);
   return (

@@ -2,7 +2,6 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** 페이지 안 섹션 머리. 작은 꼬리말(eyebrow)·설명·오른쪽 행동은 선택이고, 모든 섹션이 같은 모양을 쓴다. */
 export function SectionHeader({
   id,
   eyebrow,

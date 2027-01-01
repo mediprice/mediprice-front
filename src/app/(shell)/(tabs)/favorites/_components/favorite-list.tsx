@@ -22,7 +22,7 @@ import { FavoritesCompareBand } from './favorites-compare-band';
 import { RemovedFavoriteRow } from './removed-favorite-row';
 
 type Notice = { id: number; text: string };
-/** 되돌릴 수 있게 잠깐 남겨 두는 뺀 병원과 원래 자리. 되돌리기 하나만 유지한다(새로 빼면 앞의 것은 확정). */
+/** 되돌리기는 하나만 유지한다(새로 빼면 앞의 것은 확정). */
 type PendingUndo = { favorite: FavoriteHospital; index: number };
 
 export function FavoriteList() {
@@ -35,7 +35,7 @@ export function FavoriteList() {
   const [failure, setFailure] = useState<string | null>(null);
   const [undo, setUndo] = useState<PendingUndo | null>(null);
   const toggleOptions = favoriteMutations.toggle();
-  /** 연달아 빼면 mutate별 콜백은 마지막 것만 불리므로 옵션 단계에서 결과를 받는다. 캐시 되돌리기(onError)는 그대로 둔다. */
+  /** 연달아 빼면 mutate별 콜백은 마지막 것만 불리므로 옵션 단계에서 결과를 받는다. */
   const toggle = useMutation({
     ...toggleOptions,
     onError: (error, variables, result, context) => {

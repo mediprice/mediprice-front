@@ -12,10 +12,7 @@ import {
 } from '@/features/comparison/compare-store';
 import { npayQueries } from '@/features/npay/queries';
 
-/**
- * 비교함에 서로 다른 항목에서 담은 병원이 섞여 있으면, 지금 어느 항목 기준인지 알리고 다른 항목 기준으로 바꿀 링크를 준다.
- * 지금 보는 병원들이 비교함과 같을 때만 보인다(공유 링크로 연 비교에는 담은 항목 정보가 없다).
- */
+/** 지금 보는 병원들이 비교함과 같을 때만 보인다(공유 링크로 연 비교에는 담은 항목 정보가 없다). */
 export function MixedItemsNotice({
   ykihos,
   item,

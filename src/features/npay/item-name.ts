@@ -15,7 +15,7 @@ export function formatItemPath(name: string, majorName: string | null) {
     .join(' · ');
 }
 
-/** "예방접종료/대상포진/스카이조스터주"처럼 분류 경로가 붙은 이름의 마지막 조각. */
+/** "예방접종료/대상포진/스카이조스터주"처럼 분류 경로가 붙은 이름에서 마지막 조각만 쓴다. */
 export function lastSegment(name: string) {
   return segments(name).findLast((part) => part !== '') ?? name.trim();
 }

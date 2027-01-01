@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect, useState } from 'react';
 
-/** 화면 아래에 고정된 요소가 가리는 높이. 본문 끝에 같은 높이의 여백을 두고, 포커스 이동이 가려지지 않게 scroll-padding도 맞춘다. */
+/** 포커스 이동이 가려지지 않게 문서의 scroll-padding-bottom도 가리는 높이에 맞춘다. */
 export function useCoveredHeight(
   ref: RefObject<HTMLElement | null>,
   isActive: boolean,

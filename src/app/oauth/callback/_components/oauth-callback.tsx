@@ -29,13 +29,13 @@ export function OAuthCallback() {
     let isActive = true;
     void runOAuthCallbackOnce().then((outcome) => {
       if (!isActive) return;
-      /** returnTo는 sanitizeReturnPath를 거친 같은 출처의 경로다. */
       if (outcome.status !== 'success') {
         setFailure(outcome);
         return;
       }
-      /** 필수 동의가 남았으면 아직 다 된 것이 아니라 알리지 않는다. 알림은 돌아간 화면(셸)에서 보인다. */
+      /** 필수 동의가 남았으면 아직 다 된 것이 아니라 알리지 않는다. */
       if (!outcome.returnTo.startsWith(CONSENT_PATH)) showToast(t('loggedIn'));
+      /** returnTo는 sanitizeReturnPath를 거친 같은 출처의 경로다. */
       router.replace(outcome.returnTo as Route);
     });
     return () => {
@@ -98,7 +98,7 @@ function CallbackFailure({
               returnTo={returnTo}
             />
             <Button asChild variant="ghost" size="md">
-              {/** 로그인하려던 화면을 알면 그 화면으로, 모르면 홈으로 돌아간다. returnTo는 같은 출처 경로로 검증된 값이다. */}
+              {/* returnTo는 같은 출처 경로로 검증된 값이다. */}
               <Link href={(returnTo ?? '/') as Route} replace>
                 {returnTo && returnTo !== '/' ? t('back') : t('home')}
               </Link>

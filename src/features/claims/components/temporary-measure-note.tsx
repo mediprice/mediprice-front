@@ -12,7 +12,7 @@ import {
 
 import { ObjectionDialog } from './objection-dialog';
 
-/** 내 후기의 임시조치 안내. 기한, 신고 사유(신청인은 알리지 않음), 재게시 요청을 보여 준다. */
+/** 신고 사유는 보여 주되 신청인은 알리지 않는다. */
 export function TemporaryMeasureNote({
   reviewId,
   measure,
@@ -20,7 +20,7 @@ export function TemporaryMeasureNote({
 }: {
   reviewId: number;
   measure: TemporaryMeasure;
-  /** 버튼 이름에 붙일 대상(병원 이름). 카드가 여러 개라 버튼 문구만으로는 어느 후기인지 알 수 없다. */
+  /** 카드가 여러 개라 버튼 문구만으로는 어느 후기인지 알 수 없어 병원 이름을 붙인다. */
   subject: string;
 }) {
   const t = useTranslations('claims.measure');

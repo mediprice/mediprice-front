@@ -26,7 +26,7 @@ import { ClaimOutcomeChip } from './claim-outcome-chip';
 import { ClaimResolveForm } from './claim-resolve-form';
 import { DetailField } from './detail-field';
 
-/** 권리침해 신고 한 건. 신청인 정보는 여기서만 보인다. 대기 중이면 아래에서 처리하고, 처리한 신고는 결과 안내를 기록한다. */
+/** 신청인 이름·이메일(개인정보)은 이 다이얼로그에서만 보인다. */
 export function ClaimDetailDialog({
   claim,
   open,

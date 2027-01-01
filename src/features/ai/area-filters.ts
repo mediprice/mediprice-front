@@ -9,7 +9,7 @@ import type { TurnArea } from './schemas';
 
 const METRO = { '110000': 'seoul', '310000': 'gyeonggi' } as const;
 
-/** 좌표까지 아는 장소. 그 주변 병원을 가까운 순으로 보여 준다. */
+/** 좌표까지 아는 장소라 그 주변 병원을 가까운 순으로 보여 준다. */
 export type NearPlace = { place: string; center: LatLng };
 
 export type AreaScope =
@@ -22,7 +22,7 @@ export type AreaScope =
       label: string;
       near: NearPlace | null;
     }
-  /** 지역 선택은 서울·경기만 되므로 그 밖의 장소는 전국으로 보여 준다. 주변 병원은 좌표로 찾으므로 그대로 보여 준다. */
+  /** 지역 선택은 서울·경기만 되므로 그 밖의 장소는 전국 가격을 보여 주고, 주변 병원은 좌표로 찾아 그대로 보여 준다. */
   | {
       kind: 'outside';
       filters: PriceFilters;
@@ -38,7 +38,7 @@ function nearOf(area: TurnArea): NearPlace | null {
   };
 }
 
-/** AI가 알려 준 장소를 항목 가격 화면의 필터로 바꾼다. 장소가 없으면 picked(없으면 기본 지역)를 쓴다. 시군구는 시도 코드 앞 두 자리가 같을 때만 쓴다. */
+/** 장소가 없으면 picked(없으면 기본 지역)를 쓰고, 시군구는 시도 코드 앞 두 자리가 같을 때만 쓴다. */
 export function areaScope(
   area: TurnArea | null,
   picked: ServiceRegion = DEFAULT_REGION,

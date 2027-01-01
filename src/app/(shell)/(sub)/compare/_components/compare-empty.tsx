@@ -16,7 +16,6 @@ import {
 
 import { CompareSkeleton } from './compare-skeleton';
 
-/** 주소에 병원이 없을 때. 비교함에 2곳 이상 있으면 그 비교 주소로 바로 바꾸고, 아니면 고르는 방법을 안내한다. */
 export function CompareEmpty() {
   const t = useTranslations('comparison.empty');
   const router = useRouter();

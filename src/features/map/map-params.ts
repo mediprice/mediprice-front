@@ -25,14 +25,14 @@ import {
 export type MapParams = {
   item: string | null;
   region: ServiceRegion;
-  /** URL로 받은 지도 중심. 없으면 현재 위치나 지역 중심을 쓴다. */
+  /** 없으면 현재 위치나 지역 중심을 쓴다. */
   center: LatLng | null;
   radius: RadiusOption;
-  /** 항목 가격 화면의 필터 조건(검증해 다시 만든 쿼리). 목록으로 돌아갈 때 그대로 되살린다. */
+  /** 항목 가격 화면의 필터 쿼리로, 목록으로 돌아갈 때 되살린다. */
   back?: string | null;
-  /** 지도 탭에서 고른 병원(ykiho). 공유하면 그 병원 카드가 열린 채 시작한다. */
+  /** 고른 병원의 ykiho로, 공유하면 그 병원 카드가 열린 채 시작한다. */
   hospital?: string | null;
-  /** 지도 탭의 분야 칩(홈 분야). 항목이 있으면 쓰지 않는다. */
+  /** 항목이 있으면 쓰지 않는다. */
   field?: HomeCategoryId | null;
 };
 
@@ -61,7 +61,7 @@ const radiusSchema = z.pipe(
   ),
 );
 
-/** 검증하지 못한 값은 버린다. 범위(한국) 밖 좌표는 중심이 없는 것으로 본다. */
+/** 검증하지 못한 값은 버리고, 한국 밖 좌표는 중심이 없는 것으로 본다. */
 export function parseMapParams(
   search: Record<string, string | string[] | undefined>,
 ): MapParams {
@@ -94,7 +94,7 @@ export function parseMapParams(
   };
 }
 
-/** 기본값은 빼서 짧은 쿼리 문자열을 만든다. 현재 위치는 사용자가 지역을 직접 고른 경우에만 담는다. */
+/** 기본값은 빼서 짧게 만들고, 현재 위치는 사용자가 지역을 직접 고른 경우에만 담는다. */
 export function buildMapQuery(params: MapParams) {
   const search = new URLSearchParams();
   if (params.item) search.set('item', params.item);
@@ -114,7 +114,7 @@ export function buildMapQuery(params: MapParams) {
   return search.toString();
 }
 
-/** 항목 조건을 지운 지도 주소. "이 지역에서 다시 찾기"가 주소창에 바로 쓴 중심·반경을 지키도록 지금 주소에서 만든다. */
+/** "이 지역에서 다시 찾기"가 주소창의 중심·반경을 지키도록 지금 주소에서 항목 조건만 지운다. */
 export function mapQueryWithoutItem(currentSearch: string) {
   const search = new URLSearchParams(currentSearch);
   const current = parseMapParams(Object.fromEntries(search));
@@ -128,7 +128,7 @@ export function mapQueryWithoutItem(currentSearch: string) {
   });
 }
 
-/** 항목 가격 화면에서 지도로 가는 링크. 지금 필터를 back으로 넘겨 돌아올 때 되살린다. */
+/** 지금 필터를 back으로 넘겨 돌아올 때 되살린다. */
 export function mapHrefForItem(item: string, filters: PriceFilters) {
   const search = new URLSearchParams({ item, ...regionQuery(filters.region) });
   const back = buildPriceFiltersQuery(filters);

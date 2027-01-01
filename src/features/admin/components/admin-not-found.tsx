@@ -7,7 +7,7 @@ import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 
-/** 앱의 404 화면과 같은 문구·모양. 모바일은 셸에 위 바가 없어서 로고 머리를 직접 둔다. */
+/** 모바일은 셸에 위 바가 없어서 로고 머리를 직접 둔다. */
 export function AdminNotFound() {
   const t = useTranslations('errors.page.notFound');
   return (

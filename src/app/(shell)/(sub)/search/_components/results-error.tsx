@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { errorMessageKey } from '@/lib/api/error-message';
 
-/** 첫 페이지 조회 실패. 검색 조건은 URL에 그대로 있으므로 같은 요청을 다시 보낸다. */
 export function ResultsError({
   error,
   isRetrying,

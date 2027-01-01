@@ -19,7 +19,7 @@ export const CLAIM_NOTE_MAX = 1000;
 export function createAdminClaimApi(client: ApiClient = apiClient) {
   const path = (claimId: number) => ({ params: { path: { claimId } } });
   return {
-    /** page는 백엔드처럼 0부터 센다. 먼저 들어온 신고부터 온다. */
+    /** page는 백엔드처럼 0부터 세고, 먼저 들어온 신고부터 온다. */
     list: ({
       status,
       page,
@@ -45,7 +45,7 @@ export function createAdminClaimApi(client: ApiClient = apiClient) {
           body,
         }),
       ),
-    /** true로 보낸 쪽만 지금 시각으로 한 번 기록된다. 지울 수 없다. */
+    /** true로 보낸 쪽만 지금 시각으로 한 번 기록되고 지울 수 없다. */
     markNotified: (claimId: number, body: ClaimNotification) =>
       unwrap(
         client.PATCH('/api/admin/claims/{claimId}/notifications', {

@@ -18,7 +18,7 @@ export function ConsentField({
 }: Omit<ComponentProps<'input'>, 'id' | 'type'> & {
   id: string;
   error?: string;
-  /** 지금 유효한 동의의 시각. 없으면 날짜를 보이지 않는다. */
+  /** 지금 유효한 동의의 시각이다. */
   consentedAt?: string | null;
 }) {
   const t = useTranslations('library.medicalProfile');

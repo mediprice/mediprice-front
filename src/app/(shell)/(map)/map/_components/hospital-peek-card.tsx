@@ -15,10 +15,6 @@ import { useDistanceLabel } from '@/features/map/use-distance-label';
 
 import { OfferingPriceText } from './offering-price-text';
 
-/**
- * 모바일에서 핀을 누르면 시트 머리에 뜨는 작은 카드. 지도를 거의 가리지 않고, 대표 항목 두 개와 길찾기를 보여 준다.
- * 위로 끌거나 "공개 가격 보기"를 누르면 시트가 펼쳐져 병원 패널이 된다.
- */
 export function HospitalPeekCard({
   ykiho,
   distanceMeters,
@@ -33,7 +29,7 @@ export function HospitalPeekCard({
   ykiho: string;
   distanceMeters: number | null;
   categoryCodes: readonly string[] | null;
-  /** 지도에서 보던 항목. 있으면 대표 항목 대신 이 병원의 그 항목 가격을 보여 준다. */
+  /** 지도에서 보던 항목이 있으면 대표 항목 대신 이 병원의 그 항목 가격을 보여 준다. */
   item: string | null;
   itemName: string;
   origin: LatLng | null;

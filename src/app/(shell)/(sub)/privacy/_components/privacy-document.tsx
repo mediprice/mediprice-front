@@ -9,7 +9,7 @@ import { RightsSections } from './rights-sections';
 import { SharingSections } from './sharing-sections';
 import { TechnologySections } from './technology-sections';
 
-/** 목차 순서이자 각 항의 앵커. 항 번호는 메시지 제목에 있으므로 순서를 바꾸면 제목도 고친다. */
+/** 항 번호는 메시지 제목에 있으므로 순서를 바꾸면 제목도 고친다. */
 const SECTIONS = [
   { id: 'purpose', key: 'purpose' },
   { id: 'items', key: 'items' },

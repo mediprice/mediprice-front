@@ -57,7 +57,7 @@ type VoicePanelProps = {
   onTypeInstead: () => void;
 };
 
-/** 입력창 자리에 열리는 음성 입력. 글로 바꾼 내용은 확인 단계에서 고친 뒤에만 보낸다. */
+/** 입력창 자리에 열리는 음성 입력이고, 글로 바꾼 내용은 확인 단계에서 고친 뒤에만 보낸다. */
 export function VoicePanel(props: VoicePanelProps) {
   const { state, onCancel } = props;
   const t = useTranslations('ai.voice');

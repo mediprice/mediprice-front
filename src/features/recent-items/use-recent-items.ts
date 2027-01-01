@@ -24,12 +24,12 @@ function snapshot() {
   return cachedItems;
 }
 
-/** 이 기기에만 남긴 최근 본 항목. 서버 렌더와 첫 렌더는 빈 목록이다. */
+/** 서버 렌더와 첫 렌더는 빈 목록이다. */
 export function useRecentItems() {
   return useSyncExternalStore(subscribeRecentItems, snapshot, () => EMPTY);
 }
 
-/** 항목 화면을 열면 이름을 안 뒤 한 번 남긴다. 로그인 기록(최근 기록)과는 별개로 기기 안에만 둔다. */
+/** 로그인 기록(최근 기록)과는 별개로, 이름을 안 뒤 기기 안에만 한 번 남긴다. */
 export function useRecordRecentItem(item: RecentItem | null) {
   const code = item?.code;
   const name = item?.name;

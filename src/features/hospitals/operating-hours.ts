@@ -31,7 +31,7 @@ function isValidHours(
   );
 }
 
-/** 요일순으로 정렬하고 연속된 요일의 시간이 같으면 "월–금"처럼 한 줄로 묶는다. 형식이 깨진 값은 버린다. */
+/** 연속된 요일의 시간이 같으면 "월–금"처럼 한 줄로 묶고, 형식이 깨진 값은 버린다. */
 export function groupOperatingHours(hours: readonly DayHours[]): HoursGroup[] {
   const valid = hours
     .filter(isValidHours)
@@ -85,7 +85,7 @@ function parseCount(value: string | null | undefined) {
   return Number.isInteger(count) && count > 0 ? count : undefined;
 }
 
-/** 심평원 운영 정보는 자유 형식 문자열이라 보여 줄 수 있는 값만 골라 낸다. 모두 비면 isEmpty다. */
+/** 심평원 운영 정보는 자유 형식 문자열이라 보여 줄 수 있는 값만 골라 낸다. */
 export function summarizeOperatingInfo(
   info: OperatingInfo | null | undefined,
 ): OperatingSummary | null {

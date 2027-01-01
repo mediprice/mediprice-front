@@ -2,20 +2,17 @@ import { useEffect, useRef } from 'react';
 
 const KEY = 'mpSheet';
 
-/** 열린 순서대로 쌓인 대화상자의 닫기 함수. 길이가 곧 기록에 쌓여 있어야 할 칸 수다. */
+/** 열린 순서대로 쌓은 닫기 함수이며, 길이가 곧 기록에 쌓여 있어야 할 칸 수다. */
 const openDialogs: (() => void)[] = [];
 let isTraversing = false;
 let isScheduled = false;
 let isListening = false;
-/**
- * 우리가 쌓은 칸이 기록 맨 위일 때의 기록 길이와 깊이. 시트가 열린 사이 라우터의 이동이 끝나면 Next가 그 칸의 state를 통째로
- * 바꿔 써 표시가 지워진다. 길이가 그대로면 새 칸이 쌓인 것이 아니라 우리 칸이 바뀐 것이다.
- */
+/** 라우터 이동이 끝나며 Next가 우리 칸의 state를 바꿔 써 표시를 지워도 길이가 그대로면 우리 칸으로 본다. */
 let top: { length: number; depth: number } | null = null;
-/** 표시가 지워진 칸에 라우터가 써 둔 주소와 state. 되돌아간 칸에 옮겨 적어, 라우터가 바꾸려던 칸이 바뀌게 한다. */
+/** 표시가 지워진 칸에 라우터가 써 둔 주소와 state로, 되돌아간 칸에 옮겨 적어 라우터의 이동을 살린다. */
 let carried: { state: unknown; url: string } | null = null;
 
-/** 브라우저는 기록을 50칸까지만 센다. 꽉 차면 길이로는 새 칸이 쌓였는지 알 수 없다. */
+/** 브라우저는 기록을 50칸까지만 세므로 꽉 차면 길이로는 새 칸이 쌓였는지 알 수 없다. */
 const MAX_HISTORY = 50;
 
 function markOf(state: unknown): unknown {
@@ -24,7 +21,7 @@ function markOf(state: unknown): unknown {
     : undefined;
 }
 
-/** 기록 칸에 적힌 깊이와 열린 대화상자 수의 차이. 양수면 그만큼 쌓고, 음수면 그만큼 되돌린다. */
+/** 양수면 그만큼 칸을 쌓고, 음수면 그만큼 되돌린다. */
 export function historyDelta(marked: unknown, open: number) {
   const depth =
     typeof marked === 'number' && Number.isInteger(marked) && marked > 0
@@ -59,7 +56,7 @@ function traverse(steps: number) {
   window.history.go(steps);
 }
 
-/** 같은 순간의 닫힘과 열림(메뉴 → 신고 창)은 한 번에 맞춰 칸을 다시 쓴다. 되돌리는 중에는 끝난 뒤 다시 맞춘다. */
+/** 같은 순간의 닫힘과 열림(메뉴 → 신고 창)을 한 번에 맞추고, 되돌리는 중이면 끝난 뒤 다시 맞춘다. */
 function reconcile() {
   isScheduled = false;
   if (isTraversing) return;
@@ -107,16 +104,13 @@ function handlePopState(event: PopStateEvent) {
       );
       carried = null;
     }
-    /**
-     * 우리가 되돌린 칸은 주소가 같아 라우터가 알 필요가 없다. 알리면 닫으면서 시작한 이동(필터 적용, 시트 안 링크)을 라우터가 버린다.
-     * 그 사이 이동이 먼저 끝나 엉뚱한 칸에 닿았으면 라우터가 따라오게 그대로 알린다.
-     */
+    /** 되돌린 칸을 라우터에 알리면 닫으면서 시작한 이동(필터 적용, 시트 안 링크)을 버리므로 제자리일 때는 막는다. */
     if (delta() === 0) event.stopImmediatePropagation();
     reconcile();
     return;
   }
   const steps = delta();
-  /** 시트 안의 링크로 떠났다 돌아오면 주인 없는 칸에 닿는다. 그 칸은 건너뛴다. */
+  /** 시트 안의 링크로 떠났다 돌아와 닿은 주인 없는 칸은 건너뛴다. */
   if (steps < 0) traverse(steps);
   else
     openDialogs
@@ -135,10 +129,7 @@ function syncDialogHistory() {
   schedule();
 }
 
-/**
- * 대화상자가 열려 있는 동안 기록 한 칸을 쌓아 뒤로 가기가 화면을 떠나지 않고 맨 위 대화상자 하나만 닫게 한다.
- * 돌려주는 함수는 닫혔을 때 부른다. 닫기 버튼·Esc·바깥 누름으로 닫혔으면 쌓은 칸을 되돌려 찌꺼기를 남기지 않는다.
- */
+/** 돌려주는 함수는 닫혔을 때 부르며, 버튼·Esc·바깥 누름으로 닫혔으면 쌓은 칸을 되돌려 찌꺼기를 남기지 않는다. */
 function holdDialogHistory(close: () => void) {
   openDialogs.push(close);
   syncDialogHistory();
@@ -149,7 +140,7 @@ function holdDialogHistory(close: () => void) {
   };
 }
 
-/** 대화상자에 뒤로 가기를 잇는다. 열려 있는 동안 뒤로 가기는 화면을 떠나지 않고 이 대화상자만 닫는다. */
+/** 열려 있는 동안 기록 한 칸을 쌓아 뒤로 가기가 화면을 떠나지 않고 이 대화상자만 닫게 한다. */
 export function useDialogHistory(isOpen: boolean, close: () => void) {
   const closeRef = useRef(close);
   useEffect(() => {

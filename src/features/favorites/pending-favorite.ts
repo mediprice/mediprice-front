@@ -24,7 +24,7 @@ export function savePendingFavorite(
   writeJson('session', KEY, { ...value, savedAt: now });
 }
 
-/** 지금 화면이 남긴 화면과 같고 오래되지 않았으면 꺼내고 지운다. 아니면 지우기만 한다(한 번만 쓴다). */
+/** 화면이 다르거나 오래됐어도 꺼내는 즉시 지워 한 번만 쓴다. */
 export function takePendingFavorite(
   currentPath: string,
   now = Date.now(),

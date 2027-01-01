@@ -6,10 +6,7 @@ type Located = {
   distanceMeters: number;
 };
 
-/**
- * 서버는 약 1km로 흐린 중심에서 거리를 재므로, 브라우저에만 있는 정확한 중심에서 다시 재고 가까운 순으로 다시 놓는다.
- * 위치가 없는 병원은 서버 값을 그대로 둔다.
- */
+/** 서버는 약 1km로 흐린 중심에서 거리를 재므로 브라우저에만 있는 정확한 중심에서 다시 재고 가까운 순으로 놓는다. */
 export function withExactDistances<T extends Located>(
   hospitals: readonly T[],
   center: LatLng,
@@ -34,7 +31,7 @@ export function withExactDistances<T extends Located>(
     : measured.sort((a, b) => a.distanceMeters - b.distanceMeters);
 }
 
-/** 이어 받은 페이지를 한 줄로 펴고(같은 병원은 한 번), 정확한 중심에서 다시 재 반경 밖은 뺀다. 서버는 흐린 중심에서 넉넉한 반경으로 찾는다. */
+/** 서버는 흐린 중심에서 넉넉한 반경으로 찾으므로 정확한 중심에서 다시 재 반경 밖은 뺀다. */
 export function nearbyWithin<T extends Located & { ykiho: string }>(
   pages: readonly { content: readonly T[] }[],
   center: LatLng,

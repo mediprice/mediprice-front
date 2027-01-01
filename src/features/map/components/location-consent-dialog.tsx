@@ -16,7 +16,7 @@ import { PendingFact } from '@/features/legal/components/pending-fact';
 import { savePendingLocation } from '@/features/map/pending-location';
 import { cn } from '@/lib/utils';
 
-/** 현재 위치를 처음 쓸 때 받는 위치정보 이용 동의. 고지(목적·항목·기간·거부 권리)를 읽고 체크해야 동의 버튼이 켜지며, 같은 탭에서 연 약관에서 돌아오면 지도가 이 창을 다시 연다. */
+/** 약관을 같은 탭에서 열므로 돌아올 곳을 남겨 두고, 돌아오면 지도가 이 창을 다시 연다. */
 export function LocationConsentDialog({
   open,
   onOpenChange,

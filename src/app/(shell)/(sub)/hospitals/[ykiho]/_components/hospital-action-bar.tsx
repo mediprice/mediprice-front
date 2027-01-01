@@ -12,7 +12,7 @@ import type { components } from '@/lib/api/schema';
 
 type Hospital = components['schemas']['HospitalDetailResponse'];
 
-/** 모바일 병원 상세 아래에 늘 떠 있는 관심·전화·길찾기. 길찾기가 이 화면의 대표 행동이다. */
+/** 길찾기가 이 화면의 대표 행동이라 가장 크게 둔다. */
 export function HospitalActionBar({
   hospital,
   position,

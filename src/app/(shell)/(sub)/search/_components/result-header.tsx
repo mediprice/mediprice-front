@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { PageContainer } from '@/components/layout/page-container';
 import { PageTitle } from '@/components/ui/page-title';
 
-/** 결과 제목과 개수. 개수가 바뀌면 화면 낭독기가 status 문구를 읽는다. */
+/** 개수가 바뀌면 화면 낭독기가 status 문구를 읽는다. */
 export function ResultHeader({
   title,
   description,

@@ -10,7 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-/** S-12 관심. 찜한 병원 목록(백엔드는 병원만 찜할 수 있다). */
 export default function FavoritesPage() {
   return (
     <ClientMessages namespaces={['library.favorites', 'mypage.menu']}>

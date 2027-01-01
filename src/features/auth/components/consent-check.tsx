@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** 동의 항목 한 줄. 문서 링크는 체크 영역 밖에 두어 링크를 눌러도 체크가 바뀌지 않는다. */
+/** 문서 링크는 체크 영역 밖에 두어 링크를 눌러도 체크가 바뀌지 않는다. */
 export function ConsentCheck({
   id,
   label,

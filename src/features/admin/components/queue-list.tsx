@@ -14,14 +14,13 @@ import { cn } from '@/lib/utils';
 import { AdminQueryError } from './admin-query-error';
 import { QueuePagination } from './queue-pagination';
 
-/** 백엔드 PageResponse 모양. 신고·권리침해 신고 같은 대기열이 같은 목록을 쓴다. */
+/** 백엔드 PageResponse에서 목록이 쓰는 칸만 고른 모양이다. */
 export type QueuePage<T> = {
   content: T[];
   totalElements: number;
   totalPages: number;
 };
 
-/** 처리 대기열 한 페이지. 행 모양과 문구만 대기열마다 넘기고, 불러오기·빈 상태·오류·페이지 이동은 여기서 맡는다. */
 export function QueueList<T>({
   headingId,
   label,

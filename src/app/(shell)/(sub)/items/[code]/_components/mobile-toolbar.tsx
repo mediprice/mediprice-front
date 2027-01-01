@@ -11,10 +11,7 @@ import {
 import { FilterSheet } from './filter-sheet';
 import { SortSheet } from './sort-sheet';
 
-/**
- * 모바일에서 스크롤해도 상단 바 아래에 붙어 있는 필터·지도·정렬 한 줄. 낮은 화면(가로)에서는 본문을 가리지 않게 붙이지 않는다.
- * 큰 글자에서도 줄을 바꾸지 않는다: 폭이 좁으면(rem 컨테이너 쿼리) 필터·지도는 아이콘만 보이고, 그래도 넘치면 옆으로 민다.
- */
+/** 낮은 화면(가로)에서는 본문을 가리지 않게 붙이지 않고, 큰 글자로 폭이 좁으면 필터·지도는 아이콘만 보인다. */
 export function MobileToolbar({
   code,
   filters,

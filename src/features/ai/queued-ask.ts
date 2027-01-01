@@ -10,7 +10,7 @@ const queuedAskSchema = z.object({
   mode: z.enum(['send', 'draft']),
 });
 
-/** 다른 화면(홈 상자·분류 화면)에서 AI 찾기로 넘길 첫 질문. send는 바로 보내고, draft는 입력창에만 채운다. 이 탭에만 둔다. */
+/** send는 바로 보내고 draft는 입력창에만 채우며, 이 탭에만 둔다. */
 export function queueAsk(text: string, mode: QueuedAskMode) {
   const trimmed = text.trim();
   if (!trimmed) return;
@@ -19,10 +19,12 @@ export function queueAsk(text: string, mode: QueuedAskMode) {
       STORAGE_KEY,
       JSON.stringify({ text: trimmed, mode }),
     );
-  } catch {}
+  } catch {
+    /** 저장소를 쓸 수 없으면 질문을 넘기지 않고 AI 찾기를 빈 채로 연다. */
+  }
 }
 
-/** 넘겨받은 질문을 꺼내고 지운다. 새로 고쳐도 두 번 보내지 않는다. */
+/** 꺼내면서 지워서 새로 고쳐도 두 번 보내지 않는다. */
 export function takeQueuedAsk(): QueuedAsk | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);

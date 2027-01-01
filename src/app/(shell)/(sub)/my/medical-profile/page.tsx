@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-/** S-11 의료 프로필. 백엔드는 자유 글 칸(질환·약·알레르기·메모)과 출생 연도·성별만 저장한다. */
+/** 백엔드는 자유 글 칸(질환·약·알레르기·메모)과 출생 연도·성별만 저장한다. */
 export default async function MedicalProfilePage() {
   const t = await getTranslations('library.medicalProfile');
   return (

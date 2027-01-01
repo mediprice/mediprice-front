@@ -1,7 +1,7 @@
 export const SECTIONS = ['prices', 'hours', 'location', 'reviews'] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
-/** 탭 아래 선(line)에 닿은 마지막 구역이 현재 위치다. 짧은 마지막 구역은 위에 닿지 못하므로 끝까지 내렸으면 후기를 켠다. */
+/** 짧은 마지막 구역은 탭 아래 선(line)에 닿지 못하므로 끝까지 내렸으면 후기를 켠다. */
 export function activeSection({
   tops,
   line,

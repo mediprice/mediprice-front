@@ -15,7 +15,7 @@ const { access: ACCESS_COOKIE, refresh: REFRESH_COOKIE } = sessionCookieNames();
 const sido = [{ code: '110000', name: '서울' }];
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** 두 탭이 함께 쓰는 브라우저 쿠키. 요청을 보낼 때 읽고, 응답이 도착하면 Set-Cookie를 반영한다. */
+/** 두 탭이 함께 쓰는 브라우저 쿠키로, 요청을 보낼 때 읽고 응답이 도착하면 Set-Cookie를 반영한다. */
 function cookieJar() {
   const jar = new Map([
     [ACCESS_COOKIE, 'a0'],
@@ -32,10 +32,7 @@ function cookieJar() {
   return { jar, apply };
 }
 
-/**
- * 백엔드(PR #35)처럼 Refresh를 회전시킨다. 회전에 쓴 Refresh가 유예 시간 안에 다시 오면 401 REFRESH_TOKEN_ALREADY_ROTATED,
- * 지나서 오면 그 회원의 Refresh를 모두 폐기하고 401 INVALID_REFRESH_TOKEN이다. 처리 시간(latencyMs)이 지난 뒤 판정한다.
- */
+/** 백엔드(PR #35)처럼 회전에 쓴 Refresh가 유예 시간 안에 다시 오면 ALREADY_ROTATED, 지나서 오면 모두 폐기하고 INVALID다. */
 function rotatingBackend({ latencyMs = 20, graceMs = 30_000 } = {}) {
   const valid = new Set(['r0']);
   const rotatedAt = new Map<string, number>();
@@ -85,7 +82,7 @@ function rotatingBackend({ latencyMs = 20, graceMs = 30_000 } = {}) {
   };
 }
 
-/** Vercel 인스턴스 하나. 재발급 라우트(POST /bff/session/refresh)와 같은 조합이고, 인스턴스마다 합치는 상태를 따로 가진다. */
+/** 재발급 라우트(POST /bff/session/refresh)와 같은 조합이며, Vercel 인스턴스마다 합치는 상태를 따로 가진다. */
 function bffInstance(
   base: string,
   browser: ReturnType<typeof cookieJar>,
@@ -115,7 +112,7 @@ function bffInstance(
   );
 }
 
-/** 탭 하나. 재발급을 합치는 상태가 탭마다 따로라 두 탭은 각자 재발급을 요청한다. */
+/** 재발급을 합치는 상태가 탭마다 따로라 두 탭은 각자 재발급을 요청한다. */
 function tab(base: string) {
   const onSessionExpired = vi.fn();
   const client = createApiClient({

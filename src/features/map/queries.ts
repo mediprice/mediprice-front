@@ -33,13 +33,12 @@ export type NearbySearch = {
   npayCode?: string;
   /** 항목 코드와 함께 주면 이 범위의 가격만으로 병원별 최저가를 매기고, 범위 안 가격이 없는 병원은 뺀다. */
   band?: PriceBand | null;
-  /** 한 번에 받을 병원 수. 기본은 지도에 올리는 50곳이다. */
   size?: number;
-  /** 가까운 순(기본) 또는 가격 낮은 순. 가격순은 항목 코드가 있을 때만 보낸다. */
+  /** 가격순은 항목 코드가 있을 때만 보낸다. */
   sort?: NearbySort;
-  /** 항목 없이 비급여 가격이 있는 병원만(병원별 항목 수와 함께). */
+  /** 항목이 없을 때만 보내며, 비급여 가격이 있는 병원만 받는다. */
   pricedOnly?: boolean;
-  /** 항목 없이 이 중분류의 가격이 있는 병원만(홈 분야 칩). */
+  /** 항목이 없을 때만 보내며, 이 중분류의 가격이 있는 병원만 받는다. */
   categoryCodes?: readonly string[];
 };
 
@@ -49,16 +48,13 @@ export type NearbySort = 'distance' | 'price';
 const DISTRICT_SAMPLE = 5;
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
-/** 지도에 한꺼번에 올려도 느려지지 않는 크기. 더 보려면 목록에서 다음 페이지를 받는다. */
+/** 지도에 한꺼번에 올려도 느려지지 않는 크기다. */
 const NEARBY_PAGE_SIZE = 50;
 
-/** 흐린 중심은 정확한 중심에서 최대 약 710m(위도·경도 0.005°) 떨어진다. 그만큼 넓혀 받아야 반경 안 병원을 놓치지 않는다. */
+/** 흐린 중심은 정확한 중심에서 최대 약 710m 떨어지므로 그만큼 넓혀 받아야 반경 안 병원을 놓치지 않는다. */
 const COARSE_PADDING_METERS = 800;
 
-/**
- * 지도 중심이 한국 밖이어도 400이 나지 않게 범위 안으로 붙이고, 약 1km 격자로 흐린 좌표만 보낸다(coarsenLatLng).
- * 반경은 흐린 만큼 넓혀 보내므로, 받은 병원은 nearbyWithin으로 정확한 중심에서 다시 재 반경 밖을 뺀다.
- */
+/** 흐린 좌표와 넓힌 반경만 보내므로, 받은 병원은 nearbyWithin으로 정확한 중심에서 다시 걸러야 한다. */
 export function toNearbyCondition(search: NearbySearch): NearbyCondition {
   const center = coarsenLatLng(clampToKorea(search));
   return {
@@ -82,17 +78,14 @@ export const mapKeys = {
 };
 
 export const mapQueries = {
-  /** 위치 기능을 판단할 동의 현황. 다른 탭·기기의 철회를 놓치지 않게 화면에 붙을 때마다 다시 받고, 받는 동안은 판단을 미룬다. */
+  /** 다른 탭·기기의 철회를 놓치지 않게 화면에 붙을 때마다 다시 받는다. */
   locationConsent: (isSignedIn: boolean) =>
     queryOptions({
       ...consentQueries.status(),
       staleTime: 0,
       enabled: isSignedIn,
     }),
-  /**
-   * 좁힌 시·군·구의 중심. 지역 API에 좌표가 없어, 그 지역에서 이 항목 가격을 공개한 병원 몇 곳 가운데 한가운데 병원의 좌표를 쓴다.
-   * 좌표를 하나도 못 얻으면 null이고, 지도는 시청·도청 기준으로 연다.
-   */
+  /** 지역 API에 좌표가 없어 그 지역에서 이 항목 가격을 공개한 병원 몇 곳 가운데 한가운데 병원의 좌표를 쓴다. */
   districtCenter: (npayCode: string, condition: NpayPriceCondition) =>
     queryOptions({
       queryKey: [
@@ -115,6 +108,7 @@ export const mapQueries = {
           }),
         );
         const ids = [...new Set(prices.content.map((row) => row.ykiho))];
+        /** 일부 병원을 못 받아도 남은 좌표로 어림한다. */
         const details = await Promise.all(
           ids.slice(0, DISTRICT_SAMPLE).map((ykiho) =>
             unwrap(
@@ -136,7 +130,7 @@ export const mapQueries = {
       },
       staleTime: ONE_DAY,
     }),
-  /** 가까운 순. 항목 코드를 주면 그 항목 가격이 있는 병원만, 병원별 최저가(minPrice)와 함께 온다. 흐린 위치가 계정과 묶이지 않게 로그인 없이 보낸다. */
+  /** 흐린 위치가 계정과 묶이지 않게 로그인 없이 보낸다. */
   nearby: (search: NearbySearch) => {
     const condition = toNearbyCondition(search);
     const size = search.size ?? NEARBY_PAGE_SIZE;
@@ -162,7 +156,7 @@ export const mapQueries = {
 };
 
 export const locationUsageMutations = {
-  /** 현재 위치로 주변 병원을 찾았다는 사실을 기록한다. 다른 탭·기기에서 철회해 동의가 없다고 하면(403) 동의 현황을 다시 받는다. */
+  /** 다른 탭·기기에서 철회해 동의가 없다고 하면(403) 동의 현황을 다시 받는다. */
   record: (queryClient: QueryClient) =>
     mutationOptions({
       mutationFn: () => locationUsageApi.record(),

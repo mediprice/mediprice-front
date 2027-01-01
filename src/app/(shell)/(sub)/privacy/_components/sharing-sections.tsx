@@ -60,7 +60,6 @@ function OverseasTable({ processors }: { processors: Processor[] }) {
   );
 }
 
-/** 5~7항: 제3자 제공, 처리 위탁, 국외 이전. 업체와 국가는 legal-facts.json에서 온다. */
 export function SharingSections() {
   const t = useTranslations('legal.privacy');
   const tProcessors = useTranslations('legal.processors');

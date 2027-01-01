@@ -24,7 +24,7 @@ function info(overrides: Partial<OperatingInfo> = {}): OperatingInfo {
   };
 }
 
-/** 2026-12-01은 화요일이다. KST 시각으로 만든다. */
+/** 2026-12-01은 화요일이다. */
 const kst = (date: string, time: string) =>
   new Date(`${date}T${time}:00+09:00`);
 

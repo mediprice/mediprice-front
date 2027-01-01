@@ -3,7 +3,7 @@ import { unwrap } from '@/lib/api/unwrap';
 
 export function createLocationUsageApi(client: ApiClient = apiClient) {
   return {
-    /** 주변 병원 검색에 현재 위치를 쓴 사실만 남긴다(좌표는 보내지 않는다). 동의가 없으면 403이다. */
+    /** 현재 위치를 쓴 사실만 남기고 좌표는 보내지 않는다(동의가 없으면 403). */
     record: () =>
       unwrap(
         client.POST('/api/users/me/location-usages', {

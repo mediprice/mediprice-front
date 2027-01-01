@@ -13,10 +13,7 @@ import {
 } from '@/features/favorites/queries';
 import { showToast } from '@/features/feedback/toast-store';
 
-/**
- * 로그인하지 않은 채 관심을 눌러 로그인하고 돌아오면, 같은 화면에서 그 병원을 관심에 넣고 보던 위치로 돌려놓은 뒤 알린다.
- * 셸 레이아웃에 한 번만 둔다.
- */
+/** 로그인하고 돌아오면 같은 화면에서 그 병원을 관심에 넣고 보던 위치로 돌려놓으며, 셸 레이아웃에 한 번만 둔다. */
 export function PendingFavoriteRunner() {
   const t = useTranslations('library.favoriteButton');
   const { status } = useSession();

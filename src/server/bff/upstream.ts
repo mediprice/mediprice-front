@@ -12,7 +12,7 @@ import { gatewayTimeout, unavailable } from './responses';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-/** `/bff/api/**`를 백엔드의 `/api/` 아래로만 변환한다. 경로를 벗어나려는 시도는 `null`로 거부한다. */
+/** `/bff/api/**`를 백엔드의 `/api/` 아래로만 변환하고, 경로를 벗어나려는 시도는 `null`로 거부한다. */
 export function resolveBackendUrl(segments: string[], search: string) {
   const [root, ...rest] = segments;
   if (root !== 'api' || rest.length === 0 || !rest.every(isSafeSegment)) {
@@ -48,7 +48,7 @@ export function isSameOrigin(request: NextRequest) {
   }
 }
 
-/** 다른 사이트의 요청이나 페이지 이동(주소창·링크·폼)으로 연 relay는 받지 않는다. 이 앱은 relay를 fetch로만 부른다. Fetch Metadata가 없는 클라이언트는 지금처럼 통과한다. */
+/** relay는 fetch로만 부르므로 다른 사이트 요청과 페이지 이동은 받지 않으며, Fetch Metadata가 없는 클라이언트는 통과한다. */
 export function isCrossSiteOrNavigation(headers: Headers) {
   return (
     headers.get('sec-fetch-site') === 'cross-site' ||
@@ -56,7 +56,7 @@ export function isCrossSiteOrNavigation(headers: Headers) {
   );
 }
 
-/** X-Forwarded-Host는 Vercel처럼 플랫폼이 덮어쓰는 환경에서만 믿는다. 그 밖에서는 클라이언트가 지어낼 수 있다. */
+/** X-Forwarded-Host는 클라이언트가 지어낼 수 있으므로 Vercel처럼 플랫폼이 덮어쓰는 환경에서만 믿는다. */
 function requestHostOf(headers: Headers) {
   const forwarded = process.env.VERCEL ? headers.get('x-forwarded-host') : null;
   return forwarded ?? headers.get('host');
@@ -65,7 +65,7 @@ function requestHostOf(headers: Headers) {
 const CLIENT_IP_HEADER = 'x-mediprice-client-ip';
 export const SECRET_HEADER = 'x-mediprice-bff-secret';
 
-/** Cloudflare가 공개한 프록시 대역(cloudflare.com/ips). 여기서 온 요청만 CF-Connecting-IP를 믿는다. */
+/** Cloudflare가 공개한 프록시 대역(cloudflare.com/ips)에서 온 요청만 CF-Connecting-IP를 믿는다. */
 const CLOUDFLARE_PROXIES = new BlockList();
 for (const cidr of [
   '173.245.48.0/20',
@@ -104,7 +104,7 @@ function parseIp(value: string | null | undefined) {
   return z.union([z.ipv4(), z.ipv6()]).safeParse(ip).success ? ip : null;
 }
 
-/** 플랫폼(Vercel)이 붙인 접속 주소를 쓰되, 그 주소가 Cloudflare면 Cloudflare가 적은 사용자 IP를 쓴다. 형식이 IP가 아니면 버린다. */
+/** 플랫폼(Vercel)이 붙인 접속 주소가 Cloudflare 대역일 때만 Cloudflare가 적은 사용자 IP를 쓰고, IP 형식이 아니면 버린다. */
 function clientIpOf(incoming: Headers) {
   const peer = parseIp(
     incoming.get('x-real-ip') ?? incoming.get('x-forwarded-for')?.split(',')[0],
@@ -113,18 +113,19 @@ function clientIpOf(incoming: Headers) {
   return parseIp(incoming.get('cf-connecting-ip')) ?? peer;
 }
 
-/** 브라우저가 계정 없이 보내 달라고 한 공개 조회(주변 병원 등). 로그인 쿠키가 있어도 Access를 붙이지 않는다. */
+/** 계정 없이 보내 달라고 한 공개 조회(주변 병원 등)는 로그인 쿠키가 있어도 Access를 붙이지 않는다. */
 export function isAnonymousRequest(incoming: Headers) {
   return incoming.get(ANONYMOUS_REQUEST_HEADER) === '1';
 }
 
-/** 백엔드로 보낼 헤더. 브라우저의 Cookie·Authorization은 버리고 쿠키의 Access로 Authorization을 만든다. User-Agent는 백엔드가 동의 기록의 근거로 남긴다. 공유 비밀값이 있으면 사용자 IP를 함께 보낸다(AI 비회원 한도용). */
+/** 브라우저의 Cookie·Authorization은 버리고 쿠키의 Access로만 Authorization을 만든다. */
 export function forwardHeaders(
   incoming: Headers,
   accessToken?: string,
   sharedSecret: string | undefined = env.BFF_SHARED_SECRET,
 ) {
   const headers = new Headers();
+  /** User-Agent는 백엔드가 동의 기록의 근거로 남긴다. */
   for (const name of ['content-type', 'accept', 'user-agent']) {
     const value = incoming.get(name);
     if (value) headers.set(name, value);
@@ -132,6 +133,7 @@ export function forwardHeaders(
   if (accessToken) headers.set('authorization', `Bearer ${accessToken}`);
 
   const clientIp = clientIpOf(incoming);
+  /** 공유 비밀값이 있을 때만 사용자 IP를 함께 보낸다(AI 비회원 한도용). */
   if (sharedSecret && clientIp) {
     headers.set(SECRET_HEADER, sharedSecret);
     headers.set(CLIENT_IP_HEADER, clientIp);
@@ -139,14 +141,14 @@ export function forwardHeaders(
   return headers;
 }
 
-/** 플랫폼 함수 제한보다 먼저 끊어 AI 응답처럼 긴 호출도 우리 에러 본문으로 끝나게 한다. 본문 전송까지 포함한 시간이다. */
+/** 플랫폼 함수 제한보다 먼저 끊어 긴 호출(AI 응답)도 우리 에러 본문으로 끝나게 하며, 본문 전송까지 포함한 시간이다. */
 const UPSTREAM_TIMEOUT_MS = 35_000;
 
 export function isTimeout(error: unknown) {
   return error instanceof Error && error.name === 'TimeoutError';
 }
 
-/** 연결 실패는 502, 제한 시간 초과는 504 응답으로 바꾼다. 리다이렉트는 따라가지 않아 Refresh 본문·비밀 헤더가 다른 주소로 다시 가지 않는다. */
+/** 연결 실패는 502, 제한 시간 초과는 504 응답으로 바꾼다. */
 export async function callBackend(
   url: URL,
   init: Omit<RequestInit, 'redirect'>,
@@ -155,6 +157,7 @@ export async function callBackend(
   try {
     return await fetch(url, {
       ...init,
+      /** 리다이렉트를 따라가지 않아 Refresh 본문·비밀 헤더가 다른 주소로 다시 가지 않는다. */
       redirect: 'manual',
       signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
     });

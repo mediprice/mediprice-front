@@ -19,10 +19,7 @@ import { toPriceConditions } from '@/features/npay/price-filters';
 import { npayQueries } from '@/features/npay/queries';
 import { DEFAULT_REGION, sidoCodesOf } from '@/features/regions/service-region';
 
-/**
- * 머리의 요약: 결론 문장, 서울·경기 범위 막대 위에 찍은 병원 번호 점, 결론과 같은 기준(같은 세부 항목 또는 가장 낮은 공개 가격)의 병원별 가격 목록.
- * 가격마다 어느 세부 항목인지 이름을 붙인다. 막대는 장식이고 같은 내용을 목록이 글자로 전한다.
- */
+/** 막대는 장식이고 같은 내용을 병원별 가격 목록이 글자로 전한다. */
 export function CompareSummaryPanel({
   row,
   basis,

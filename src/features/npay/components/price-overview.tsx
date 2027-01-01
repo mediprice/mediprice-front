@@ -3,9 +3,7 @@ import { useTranslations } from 'next-intl';
 import type { PriceSummary } from '@/features/npay/price-summary';
 import { cn } from '@/lib/utils';
 
-/**
- * 평균을 크게, 병원 수를 작게 보여 준다. 최저~최고는 항목 화면(견주기 어려운 가격을 뺀 기준)과 숫자가 달라 여기서는 보이지 않는다.
- */
+/** 최저~최고는 항목 화면(견주기 어려운 가격을 뺀 기준)과 숫자가 달라 여기서는 보이지 않는다. */
 export function PriceOverview({
   summary,
   className,

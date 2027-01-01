@@ -15,7 +15,7 @@ import { errorMessageKey } from '@/lib/api/error-message';
 
 import { isItemNotFound } from './use-item-ready';
 
-/** 없는 코드는 서버가 404로 끝낸다. 서버가 백엔드를 읽지 못해 브라우저가 다시 읽었을 때만 여기서 "찾을 수 없음"을 보여 준다. */
+/** 없는 코드는 서버가 404로 끝내므로, 서버가 못 읽어 브라우저가 다시 읽었을 때만 여기서 안내한다. */
 export function ItemGate({
   code,
   children,

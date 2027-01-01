@@ -62,7 +62,6 @@ function summary(npayCode: string, avgPrice: number | null) {
   };
 }
 
-/** 분류 코드별 전체 항목을 페이지로 잘라 돌려주는 가짜 백엔드 */
 function serveItems(byCode: Record<string, number>, requests: URL[] = []) {
   server.use(
     http.get(`${BASE}/api/npay-items`, ({ request }) => {
@@ -228,7 +227,6 @@ describe('searchQueries.items 목록에 든 가격 요약', () => {
     ).toEqual(summary('A', 10000));
   });
 
-  /** 분류마다 항목 수와 가격 유무를 정해 답한다. */
   function serveCategories(
     byCode: Record<string, { total: number; avgPrice: number | null }>,
     requests: string[] = [],

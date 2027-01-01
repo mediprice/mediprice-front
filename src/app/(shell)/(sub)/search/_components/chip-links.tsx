@@ -18,7 +18,7 @@ type ChipLink = {
   isSelected?: boolean;
 };
 
-/** 분류를 고르는 칩 줄. 모바일은 가로로 밀고 오른쪽 끝을 흐리게 해 더 있음을 알린다(끝까지 밀면 여백만 흐려진다). lg부터 줄바꿈한다. */
+/** 모바일은 가로로 밀고 오른쪽 끝을 흐리게 해 더 있음을 알리며, lg부터 줄바꿈한다. */
 export function ChipLinks({
   label,
   chips,
@@ -32,7 +32,7 @@ export function ChipLinks({
   extra?: ReactNode;
   /** 줄 아래 한 줄 안내(예: 고른 칩의 설명). */
   note?: ReactNode;
-  /** 데스크톱에서 칩이 여러 줄로 쌓이지 않게 이 개수까지만 보이고 "더 보기"로 펼친다(고른 칩은 늘 보인다). 모바일은 가로로 밀어 본다. */
+  /** 데스크톱에서 여러 줄로 쌓이지 않게 이 개수까지만 보이고 "더 보기"로 펼친다(고른 칩은 늘 보인다). */
   collapseAfter?: number;
 }) {
   const t = useTranslations('search.category');

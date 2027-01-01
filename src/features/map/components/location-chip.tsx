@@ -8,7 +8,7 @@ import { useGeolocation } from '@/features/map/use-geolocation';
 import { useLocationAccess } from '@/features/map/use-location-access';
 import { cn } from '@/lib/utils';
 
-/** 지금 기준 위치를 짧게 보여 준다. 누르면 지도로 가서 기존 위치 게이트(로그인·동의·권한)를 거친다. */
+/** 누르면 지도로 가서 기존 위치 게이트(로그인·동의·권한)를 거친다. */
 export function LocationChip({
   className,
   ...props

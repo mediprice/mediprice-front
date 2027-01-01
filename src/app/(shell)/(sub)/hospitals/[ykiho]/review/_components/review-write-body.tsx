@@ -35,7 +35,7 @@ export function ReviewWriteBody<T extends string>({
   );
 }
 
-/** 후기 한 건을 읽는 API가 없어 내 후기 목록에서 찾는다. 다른 병원의 후기 번호면 찾지 못한 것으로 본다. */
+/** 후기 한 건을 읽는 API가 없어 내 후기 목록에서 찾는다. */
 function EditBody<T extends string>({
   editId,
   ...props

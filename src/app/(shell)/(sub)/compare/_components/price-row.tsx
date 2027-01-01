@@ -10,14 +10,10 @@ import type {
 } from '@/features/comparison/queries';
 import { cn } from '@/lib/utils';
 
-/** 모바일에서 옆으로 밀어도 남는 첫 열. */
 export const LABEL_CELL =
   'sticky left-0 z-10 border-r border-hairline bg-surface py-3 pr-2.5 pl-(--page-gutter) align-top text-left text-caption-strong text-text-secondary lg:px-6 lg:py-4 lg:text-label';
 
-/**
- * 항목 하나의 병원별 가격. 한 병원 안의 세부 가격은 가장 낮은 값~가장 높은 값으로 보여 주고, 가장 낮은 곳에 표시를 단다.
- * basis를 주면(선택 항목) 머리 요약과 같은 기준 가격을 크게 쓰고 전체 범위는 그 아래에 둔다.
- */
+/** basis를 주면(선택 항목) 머리 요약과 같은 기준 가격을 크게 쓰고 전체 범위는 그 아래에 둔다. */
 export function PriceRow({
   hospitals,
   row,
@@ -30,9 +26,8 @@ export function PriceRow({
 }: {
   hospitals: readonly ComparisonHospital[];
   row: ComparisonItem;
-  /** "최저"를 달 병원. 없으면 병원별 가장 낮은 가격으로 고른다. */
+  /** 없으면 병원별 가장 낮은 가격으로 "최저"를 고른다. */
   lowest?: ReadonlySet<string>;
-  /** 머리 요약의 기준. 요약과 표가 같은 가격을 말하게 한다. */
   basis?: ComparisonBasis | null;
   label: string;
   sublabel?: string | null;
@@ -156,7 +151,6 @@ function CellPrice({
   const t = useTranslations('common.price');
   const low = min ?? max;
   const high = max ?? min;
-  /** 줄을 바꿔야 하면 "5,000~" 다음에서 바꾼다. */
   let isMaxNext = false;
   if (low == null || high == null) {
     return (

@@ -25,7 +25,7 @@ import {
 import { errorMessageKey } from '@/lib/api/error-message';
 import { cn } from '@/lib/utils';
 
-/** 처리 방법·사유·알림 기록을 받고, 확인을 한 번 더 받은 뒤 보낸다. 제출 버튼은 다이얼로그 바닥에 있어 formId로 잇는다. */
+/** 제출 버튼은 다이얼로그 바닥에 있어 formId로 잇는다. */
 export function ClaimResolveForm({
   claim,
   formId,

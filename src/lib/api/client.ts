@@ -19,7 +19,7 @@ type Options = {
   refresh?: ReturnType<typeof createRefresher>;
 };
 
-/** 401이면 재발급을 거쳐 같은 요청을 한 번만 다시 보낸다. 필수 동의가 없어 거부되면(403) 동의 화면으로 보내도록 알린다. */
+/** 401이면 재발급을 거쳐 같은 요청을 한 번만 다시 보내고, 필수 동의 누락(403)은 동의 화면으로 보내도록 알린다. */
 export function createApiFetch({
   baseUrl,
   onSessionExpired,
@@ -72,7 +72,7 @@ export function createApiClient(options: Options) {
   });
 }
 
-/** 쿼리 옵션이 받는 생성 클라이언트. 서버 prefetch는 같은 옵션에 익명 공개 클라이언트를 넘긴다. */
+/** 서버 prefetch는 같은 쿼리 옵션에 익명 공개 클라이언트를 넘긴다. */
 export type ApiClient = ReturnType<typeof createApiClient>;
 
 /** 브라우저 전용이다(상대 경로 `/bff`를 쓴다). */

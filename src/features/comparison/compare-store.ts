@@ -13,7 +13,7 @@ import {
 export type CompareHospital = {
   ykiho: string;
   name: string;
-  /** 담은 화면의 항목. 모두 같은 항목에서 담았을 때만 비교 화면이 그 항목 가격을 보여 준다. */
+  /** 담은 화면의 항목이고, 비교 기준 항목을 고를 때 쓴다(basketItemCode). */
   itemCode: string | null;
 };
 
@@ -122,17 +122,13 @@ export const useCompareStore = create<CompareState>()(
   ),
 );
 
-/** 담을 때 고른 항목들(중복 없이 담은 순서). 항목 없이 담은 병원은 빠진다. */
 export function basketItemCodes(hospitals: readonly CompareHospital[]) {
   return [
     ...new Set(hospitals.flatMap((h) => (h.itemCode ? [h.itemCode] : []))),
   ];
 }
 
-/**
- * 비교 기준으로 쓸 항목. 관심·지도처럼 항목 없이 담은 병원은 무시해 그 한 곳 때문에 가격 비교가 사라지지 않게 한다.
- * 담은 항목이 서로 다르면 가장 많이 담긴 항목, 같은 수면 나중에 담은 항목이다. 하나도 없으면 null.
- */
+/** 가장 많이 담긴 항목(같은 수면 나중 것)을 고르고, 항목 없이 담은 병원은 무시해 가격 비교가 사라지지 않게 한다. */
 export function basketItemCode(hospitals: readonly CompareHospital[]) {
   const counts = new Map<string, number>();
   let best: string | null = null;
@@ -156,7 +152,7 @@ export function buildBasketHref(hospitals: readonly CompareHospital[]) {
   );
 }
 
-/** 저장된 비교함을 다 불러왔는지. 서버 렌더링과 첫 렌더는 false다. */
+/** 서버 렌더링과 첫 렌더는 false다. */
 export function useCompareHydrated() {
   return useSyncExternalStore(
     (onChange) => useCompareStore.persist.onFinishHydration(onChange),

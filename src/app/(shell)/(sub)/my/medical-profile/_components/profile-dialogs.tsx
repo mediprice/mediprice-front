@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { useLeaveGuard } from '@/lib/navigation/use-leave-guard';
 
-/** 삭제 확인과 저장하지 않은 채 나가기 확인. */
 export function ProfileDialogs({
   isDeleting,
   onDeletingChange,

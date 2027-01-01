@@ -25,7 +25,6 @@ export function parseRecentItems(raw: string | null): RecentItem[] {
   }
 }
 
-/** 방금 본 항목을 맨 앞에 두고, 같은 항목은 하나만 남긴다. */
 export function pushRecentItem(
   items: readonly RecentItem[],
   item: RecentItem,

@@ -21,7 +21,7 @@ export type MyMenuItem = {
   icon: ReactNode;
 };
 
-/** 마이 홈 메뉴와 데스크톱 옆 메뉴가 같은 목록을 쓴다. 화면이 생기면 href를 채운다. */
+/** 마이 홈 메뉴와 데스크톱 옆 메뉴가 같은 목록을 쓴다. */
 export function useMyMenuItems(): MyMenuItem[] {
   const t = useTranslations('mypage.menu');
   const icon = { 'aria-hidden': true } as const;

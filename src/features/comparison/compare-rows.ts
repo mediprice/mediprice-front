@@ -2,7 +2,7 @@ import type { ComparisonHospital, ComparisonItem } from './queries';
 
 type PriceCell = ComparisonItem['prices'][number];
 
-/** 같은 행에서 가장 낮은 가격(각 병원의 최저가 기준)을 낸 병원들. 가격이 둘 이상이고 서로 다를 때만 표시한다. */
+/** 가격이 둘 이상이고 서로 다를 때만 가장 낮은 병원을 표시한다. */
 export function findLowest(cells: readonly PriceCell[]) {
   const priced = cells.filter(
     (cell): cell is PriceCell & { minPrice: number } => cell.minPrice != null,

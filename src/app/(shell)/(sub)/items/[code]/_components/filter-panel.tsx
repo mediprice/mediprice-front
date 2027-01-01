@@ -16,7 +16,7 @@ import {
 import { regionQueries } from '@/features/regions/queries';
 import { SERVICE_REGIONS } from '@/features/regions/service-region';
 
-/** 지역·시군구·종별 입력. 값은 부모가 쥔다(데스크톱 열은 바로 적용, 모바일 시트는 임시 선택). */
+/** 값은 부모가 쥔다(데스크톱 열은 바로 적용, 모바일 시트는 임시 선택). */
 export function FilterPanel({
   value,
   onChange,

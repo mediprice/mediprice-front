@@ -11,7 +11,6 @@ export type OfferingPrice =
 
 const HIGHLIGHT_COUNT = 2;
 
-/** 홈 분야(물리치료·치과·…) 안에서의 순서. 홈 분야가 아니면 null. */
 function homeRank(categoryCode: string | null): number | null {
   if (!categoryCode) return null;
   const index = HOME_CATEGORIES.findIndex(({ categoryCodes }) =>
@@ -20,7 +19,7 @@ function homeRank(categoryCode: string | null): number | null {
   return index === -1 ? null : index;
 }
 
-/** 인기 순위 데이터가 없어 규칙으로 줄 세운다: 홈 분야 항목을 홈 순서대로 먼저, 나머지는 분류 이름순, 같은 분류 안은 싼 것부터. */
+/** 인기 순위 데이터가 없어 홈 분야 순서, 분류 이름순, 같은 분류 안은 싼 순으로 줄 세운다. */
 export function sortOfferings(
   list: readonly HospitalOffering[],
 ): HospitalOffering[] {
@@ -37,7 +36,6 @@ export function sortOfferings(
   });
 }
 
-/** 분야 칩의 중분류 코드로 거른다. null이면 그대로다. */
 export function filterOfferings(
   list: readonly HospitalOffering[],
   categoryCodes: readonly string[] | null,
@@ -70,17 +68,16 @@ export function offeringPrice(offering: HospitalOffering): OfferingPrice {
   };
 }
 
-/** 항목의 제목. "파절 등"처럼 이름만으로 알기 어려운 항목이 많아 소분류(광중합형 복합레진 충전)를 앞세운다. */
+/** "파절 등"처럼 이름만으로 알기 어려운 항목이 많아 소분류(광중합형 복합레진 충전)를 앞세운다. */
 export function offeringTitle(offering: HospitalOffering): string {
   return offering.subcategoryName ?? offering.name;
 }
 
-/** 제목 아래 줄(세부 이름). 제목과 같으면 null. */
 export function offeringDetail(offering: HospitalOffering): string | null {
   return offering.name === offeringTitle(offering) ? null : offering.name;
 }
 
-/** 요약 카드에 띄울 대표 항목(정렬 순서의 앞 두 개, 분야 칩을 골랐으면 그 안에서). 같은 제목은 한 번만 고른다. */
+/** 요약 카드의 대표 항목은 같은 제목을 한 번만 고른다. */
 export function pickHighlights(
   list: readonly HospitalOffering[],
   categoryCodes: readonly string[] | null,

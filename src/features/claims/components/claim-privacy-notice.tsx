@@ -8,7 +8,7 @@ import { PendingFact } from '@/features/legal/components/pending-fact';
 
 const NOTICES = ['purpose', 'items', 'period', 'refuse'] as const;
 
-/** 신청인 이름·이메일 수집·이용 안내(목적·항목·보유 기간·거부 권리)와 필수 동의. 문구를 고치면 CLAIM_PRIVACY_NOTICE_VERSION을 올린다. */
+/** 안내 문구를 고치면 CLAIM_PRIVACY_NOTICE_VERSION을 올린다. */
 export function ClaimPrivacyNotice({
   id,
   error,

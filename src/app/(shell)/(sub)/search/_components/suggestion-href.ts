@@ -5,7 +5,6 @@ import {
 
 export type SuggestionId = 'category' | 'allCategories' | 'hospital' | 'item';
 
-/** 결과가 마음에 들지 않을 때 이어 갈 검색. 같은 검색어와 지역을 유지한다. */
 export function suggestionHref(
   id: SuggestionId,
   keyword: string,

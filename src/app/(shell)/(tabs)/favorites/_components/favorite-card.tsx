@@ -11,13 +11,12 @@ import { HospitalIdentity } from '@/features/hospitals/components/hospital-ident
 import { toTelHref } from '@/features/hospitals/detail-links';
 import { cn } from '@/lib/utils';
 
-/** 줄 전체가 병원 상세 링크다(이름 링크를 줄 크기로 넓힌다). 하트·비교 담기·전화는 링크 위에 따로 놓인다. */
+/** 이름 링크를 줄 크기로 넓혀 줄 전체를 누르게 하고, 하트·비교 담기·전화는 그 위에 놓는다. */
 export function FavoriteCard({
   favorite,
   onRemove,
 }: {
   favorite: FavoriteHospital;
-  /** 하트를 누르면 부모가 빼고 되돌리기를 띄운다. */
   onRemove: () => void;
 }) {
   const t = useTranslations('library.favorites');

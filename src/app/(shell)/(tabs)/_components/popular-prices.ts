@@ -9,7 +9,7 @@ import { HOME_REVALIDATE_SECONDS } from '@/server/api/home-data';
 import { getRequestQueryClient } from '@/server/api/prefetch';
 import { createPublicApi } from '@/server/api/public-client';
 
-/** 실제 순위가 이만큼 모여야 순위로 보여 준다. 모자라면 고른 목록(POPULAR_ITEMS)을 순위 없이 보여 준다. */
+/** 실제 순위가 이만큼 모여야 순위로 보여 주고, 모자라면 고른 목록(POPULAR_ITEMS)을 쓴다. */
 export const POPULAR_ROW_COUNT = 6;
 
 const homeApi = createPublicApi({ revalidate: HOME_REVALIDATE_SECONDS });
@@ -20,7 +20,7 @@ export function popularCodesOf(ranked: readonly { code: string }[]) {
     : POPULAR_ITEMS.map(({ code }) => code);
 }
 
-/** 인기 항목 카드의 서울·경기 요약을 카드와 같은 키로 채운다. 실패한 항목은 빠져 브라우저가 다시 읽는다. */
+/** 카드와 같은 키로 채우고, 실패한 항목은 빠져 브라우저가 다시 읽는다. */
 export async function prefetchPopularPrices(codes: readonly string[]) {
   const queryClient = getRequestQueryClient();
   await Promise.all(

@@ -17,10 +17,7 @@ import { npayQueries } from '@/features/npay/queries';
 import { FilterSheet } from './filter-sheet';
 import { useApplyFilters } from './use-apply-filters';
 
-/**
- * 결과 0건. 지역이 좁으면 먼저 전국으로 넓혀 보게 하고, 다른 조건이 있으면 바꾸거나 모두 풀게 한다.
- * 전국에도 없으면 같은 분류의 다른 항목으로 이어 준다(빈 검색 화면으로 보내지 않는다).
- */
+/** 전국에도 없으면 빈 검색 화면 대신 같은 분류의 다른 항목으로 이어 준다. */
 export function ZeroResults({
   code,
   filters,

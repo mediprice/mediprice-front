@@ -17,7 +17,6 @@ import {
 
 import { useApplyFilters } from './use-apply-filters';
 
-/** 모바일 정렬 시트. 고르면 바로 적용하고 닫는다. */
 export function SortSheet({
   code,
   filters,

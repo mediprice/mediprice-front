@@ -35,7 +35,6 @@ function newTabLink(href: '/terms' | '/privacy') {
   };
 }
 
-/** 셸에 하나만 렌더하고 openLoginDialog()로 연다. 헤더에서 직접 열면(general) 제목이 "로그인", 막힌 행동에서 열면 "로그인이 필요해요"다. */
 export function LoginDialog() {
   const t = useTranslations('auth.loginDialog');
   const { isOpen, reason, returnTo, opener } = useLoginDialogState();

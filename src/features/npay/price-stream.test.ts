@@ -20,7 +20,6 @@ function row(ykiho: string, price: number): HospitalPrice {
   };
 }
 
-/** 정렬된 행 배열을 size씩 잘라 주는 가짜 백엔드 */
 function backend(streams: Record<string, HospitalPrice[]>, size = 2) {
   const fetchPage = vi.fn(async (condition: string, page: number) => {
     const all = streams[condition] ?? [];

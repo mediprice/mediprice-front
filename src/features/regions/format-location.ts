@@ -10,10 +10,7 @@ const METROPOLITAN = new Set([
   '세종',
 ]);
 
-/**
- * HIRA 시군구 이름을 읽기 좋게 바꾼다. 광역시는 앞의 시 이름을 빼고("부산남구" → "남구"),
- * 구가 있는 일반 시는 시와 구를 띄운다("부천원미구" → "부천시 원미구", 해당 시 이름은 모두 두 글자다).
- */
+/** HIRA 시군구 이름에서 광역시는 앞의 시 이름을 빼고("부산남구" → "남구"), 구가 있는 일반 시는 시와 구를 띄운다. */
 export function formatLocation(
   sidoName: string | null | undefined,
   sgguName: string | null | undefined,
@@ -29,6 +26,7 @@ export function formatLocation(
     sggu.endsWith('구') &&
     !sggu.includes(' ')
   ) {
+    /** 구가 있는 일반 시의 이름은 모두 두 글자다("부천원미구" → "부천시 원미구"). */
     sggu = `${sggu.slice(0, 2)}시 ${sggu.slice(2)}`;
   }
   return [sido, sggu].filter(Boolean).join(' ');

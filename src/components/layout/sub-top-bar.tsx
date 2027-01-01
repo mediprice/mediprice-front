@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 
 import { BackLink } from './back-link';
 
-/** 모바일 하위 화면의 상단 바(뒤로 가기와 제목). 데스크톱에서는 TopNav가 대신하므로 숨는다. */
+/** 데스크톱에서는 TopNav가 대신하므로 숨는다. */
 export function SubTopBar<T extends string>({
   title,
   backHref,
@@ -14,10 +14,10 @@ export function SubTopBar<T extends string>({
   showSearch = true,
 }: {
   title: string;
-  /** 이 화면으로 처음 들어왔을 때 돌아갈 곳. 앱 안에서 왔으면 온 곳으로 돌아간다. `/items/${code}` 같은 동적 경로도 받는다. */
+  /** 이 화면으로 처음 들어왔을 때만 쓰이고, 앱 안에서 왔으면 온 곳으로 돌아간다. */
   backHref: Route<T>;
   actions?: ReactNode;
-  /** 다른 항목·병원을 다시 찾을 입구. 검색 화면처럼 검색창이 이미 있는 곳에서만 끈다. */
+  /** 검색 화면처럼 검색창이 이미 있는 곳에서만 끈다. */
   showSearch?: boolean;
 }) {
   const t = useTranslations('common.actions');

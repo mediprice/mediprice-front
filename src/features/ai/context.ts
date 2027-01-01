@@ -1,5 +1,5 @@
 import { coarsenLatLng, type LatLng } from '@/features/map/map-geo';
-import type { MedicalProfile } from '@/features/medical-profile/api';
+import type { MedicalProfile } from '@/features/medical-profile/queries';
 
 export const AGE_BANDS = [
   '10s',
@@ -13,7 +13,7 @@ export const AGE_BANDS = [
 ] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
 
-/** AI 찾기 "내 상황" 판의 값. 이 대화에만 쓰고, 새 대화를 시작하면 지운다. */
+/** 이 대화에만 쓰고, 새 대화를 시작하면 지운다. */
 export type SituationContext = {
   location: (LatLng & { label: string; source: 'device' }) | null;
   ageBand: AgeBand | null;
@@ -29,8 +29,7 @@ export const EMPTY_SITUATION: SituationContext = {
 /** 백엔드 AiTurnContext.profile 최대 길이. */
 const PROFILE_MAX = 200;
 
-/** AI 서버로 보내는 요약 문구. 화면 문구가 아니라 언어 모델이 읽는 값이다. */
-
+/** 화면 문구가 아니라 언어 모델이 읽는 요약 표기다. */
 const AGE_TEXT: Record<Exclude<AgeBand, 'none'>, string> = {
   // eslint-disable-next-line no-restricted-syntax -- 언어 모델에 보내는 요약 표기
   '10s': '10대',
@@ -50,7 +49,7 @@ const AGE_TEXT: Record<Exclude<AgeBand, 'none'>, string> = {
 // eslint-disable-next-line no-restricted-syntax -- 언어 모델에 보내는 요약 표기
 const ALLERGY_PREFIX = '알레르기: ';
 
-/** 출생 연도로 나이대를 고른다(만 나이를 따지지 않고 올해 기준). 없거나 미래면 null. */
+/** 만 나이를 따지지 않고 올해 기준으로 고르며, 없거나 미래면 null이다. */
 export function ageBandFromBirthYear(
   birthYear: number | null,
   now: Date,
@@ -63,7 +62,7 @@ export function ageBandFromBirthYear(
   return decades[Math.max(0, Math.floor(age / 10) - 1)] ?? '10s';
 }
 
-/** 나이대와 알레르기를 언어 모델에 보낼 한 줄로 요약한다. 둘 다 비면 null(보내지 않음). */
+/** 둘 다 비면 null이라 보내지 않는다. */
 export function summarizeProfile(
   context: Pick<SituationContext, 'ageBand' | 'allergies'>,
 ): string | null {
@@ -79,7 +78,7 @@ export function summarizeProfile(
   return parts.length > 0 ? parts.join(', ').slice(0, PROFILE_MAX) : null;
 }
 
-/** 턴 요청에 실을 context. 위치는 약 1km 격자로 흐린다. 실을 값이 없으면 undefined(키를 빼고 보낸다). */
+/** 위치는 약 1km 격자로 흐리고, 실을 값이 없으면 undefined라 키를 빼고 보낸다. */
 export function toTurnContext(
   context: SituationContext,
 ): { location?: LatLng & { label: string }; profile?: string } | undefined {
@@ -97,7 +96,7 @@ export function toTurnContext(
 
 export type ProfileLoadState = 'none' | 'needsReconsent' | 'empty' | 'ready';
 
-/** "내 프로필에서 불러오기"를 쓸 수 있는지. 지금 버전의 건강 정보 동의가 있어야 AI로 보낼 수 있다. */
+/** 지금 버전의 건강 정보 동의가 있어야 프로필을 AI로 보낼 수 있다. */
 export function profileLoadState(
   profile: MedicalProfile | null,
   currentVersion: string,
@@ -108,7 +107,7 @@ export function profileLoadState(
   return profile.birthYear === null && !hasAllergies ? 'empty' : 'ready';
 }
 
-/** 이번 턴에 실을 내 상황. 위치는 지금 쓸 수 있을 때(로그인·위치 동의가 확인됨)만 싣고, 아니면 빼고 나머지는 그대로 둔다. */
+/** 위치는 지금 쓸 수 있을 때(로그인·위치 동의가 확인됨)만 싣고, 나머지는 그대로 둔다. */
 export function contextForTurn(
   context: SituationContext,
   isLocationAllowed: boolean,
@@ -116,10 +115,7 @@ export function contextForTurn(
   return isLocationAllowed ? context : { ...context, location: null };
 }
 
-/**
- * AI 결과의 주변 병원을 잴 중심. 지역이 기기 위치에서 왔으면(장소 이름이 내 위치 표시와 같음) 서버가 흐린 중심 대신
- * 기기에만 있는 정확한 위치를 쓴다. 말한 장소면 AI가 준 중심을 쓴다.
- */
+/** 지역이 기기 위치에서 왔으면(장소 이름이 내 위치 표시와 같음) 서버가 흐린 중심 대신 기기의 정확한 위치를 쓴다. */
 export function nearbyCenter(
   near: { center: LatLng; place: string | null },
   device: (LatLng & { label: string }) | null,

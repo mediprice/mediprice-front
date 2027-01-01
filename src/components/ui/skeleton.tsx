@@ -2,7 +2,6 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** 불러오는 동안 자리를 잡아 레이아웃이 흔들리지 않게 한다. 크기는 className으로 준다. */
 export function Skeleton({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span

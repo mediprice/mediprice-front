@@ -37,12 +37,12 @@ import {
 import type { CenterSource } from './base-caption';
 import { searchAfterLocationLoss, visiblePosition } from './location-loss';
 
-/** deferred: 현재 위치를 쓰지 않고 지역 중심(서울시청 등)을 보고 있다. "내 위치 사용"으로 이어 간다. */
+/** deferred는 현재 위치를 쓰지 않고 지역 중심(서울시청 등)을 보고 있는 상태다. */
 export type LocationNotice = 'denied' | 'unavailable' | 'outside' | 'deferred';
-/** 지도가 맞출 검색 영역. 사용자 동작마다 새 객체라서 같은 곳을 다시 골라도 지도가 돌아온다. */
+/** 사용자 동작마다 새 객체라서 같은 곳을 다시 골라도 지도가 돌아온다. */
 export type MapSearch = { center: LatLng; radius: RadiusOption };
 
-/** 항목 화면에서 시·군·구로 좁혀 왔으면 그 조건(가격 목록 조회용). 아니면 null. */
+/** 항목 화면에서 시·군·구로 좁혀 왔을 때만 그 조건을 돌려준다. */
 function districtConditionOf(initial: MapParams) {
   if (!initial.item || initial.center || !initial.back) return null;
   const filters = parsePriceFilters(
@@ -53,11 +53,7 @@ function districtConditionOf(initial: MapParams) {
 
 const currentPath = () => window.location.pathname + window.location.search;
 
-/**
- * 검색 중심을 URL(공유한 지역) → 항목 화면에서 좁힌 시·군·구 → 현재 위치 → 지역 중심 순서로 정한다. 현재 위치는 로그인 + 위치 동의 + 브라우저 권한이
- * 모두 있을 때만 읽는다(docs 13.5). 권한이 이미 있으면 로그인·동의 상태와 위치를 받을 때까지 조회를 미뤄 요청이 두 번
- * 나가지 않게 한다. 현재 위치는 URL에 남기지 않는다(공유 링크로 새지 않게).
- */
+/** 검색 중심은 URL → 좁힌 시·군·구 → 현재 위치 → 지역 중심 순서로 정하고, 현재 위치는 URL에 남기지 않는다. */
 export function useMapSearch(initial: MapParams) {
   const [search, setSearch] = useState<MapSearch | null>(
     initial.center ? { center: initial.center, radius: initial.radius } : null,
@@ -72,7 +68,7 @@ export function useMapSearch(initial: MapParams) {
     locationUsageMutations.record(queryClient),
   );
   const access = useLocationAccess();
-  /** 동의 현황을 다시 받는 동안(null)에도 마지막으로 안 값. 그동안 내 위치가 깜빡이지 않게 한다. */
+  /** 동의 현황을 다시 받는 동안(null)에도 마지막 값을 써서 내 위치가 깜빡이지 않게 한다. */
   const [knownAccess, setKnownAccess] = useState(access);
   if (access !== null && access !== knownAccess) setKnownAccess(access);
   const geo = useGeolocation();
@@ -84,7 +80,7 @@ export function useMapSearch(initial: MapParams) {
     },
   });
   const radius = search?.radius ?? initial.radius;
-  /** 진입 판단은 화면마다 한 번만 한다. 공유한 지역(URL)으로 들어오면 하지 않는다. */
+  /** 진입 판단은 화면마다 한 번만 하고, 공유한 지역(URL)으로 들어오면 하지 않는다. */
   const [districtCondition] = useState(() => districtConditionOf(initial));
   const district = useQuery({
     ...mapQueries.districtCenter(initial.item ?? '', districtCondition ?? {}),
@@ -106,7 +102,7 @@ export function useMapSearch(initial: MapParams) {
   }
   const hasResumed = useRef(false);
 
-  /** 세션·동의 상태가 권한보다 늦게 오면 그때 다시 판단한다(locationEntryStep이 기다리라고 하는 동안은 조회하지 않는다). */
+  /** 세션·동의 상태가 권한보다 늦게 오면 그때 다시 판단한다. */
   if (entry === 'wait') {
     const step = locationEntryStep({ access, permission: geo.permission });
     if (step !== 'wait') {
@@ -151,7 +147,7 @@ export function useMapSearch(initial: MapParams) {
     if (result.status === 'located') {
       moveTo(result.position, 'location');
       setNotice(null);
-      /** 이용 기록은 검색과 따로 한 번만 보낸다. 실패해도 검색은 그대로 두고 다시 보내지 않는다. */
+      /** 이용 기록은 검색과 따로 한 번만 보내고, 실패해도 다시 보내지 않는다. */
       recordUsage();
       return;
     }
@@ -159,7 +155,7 @@ export function useMapSearch(initial: MapParams) {
     showFallbackIfEmpty();
   }
 
-  /** 로그인하지 않았으면 로그인 창, 동의가 없으면 동의 창, 둘 다 있으면 위치를 찾는다(권한을 묻지 않았으면 브라우저가 묻는다). */
+  /** 권한을 아직 묻지 않았으면 locate()에서 브라우저가 묻는다. */
   function continueLocation() {
     if (access === null) return;
     if (access === 'signedOut') {
@@ -214,12 +210,11 @@ export function useMapSearch(initial: MapParams) {
 
   return {
     search,
-    /** 지금 검색 중심이 어디서 왔는지(내 위치·지도 이동·공유 주소·지역 중심). */
     source,
     radius,
     /** source가 district일 때 그 시·군·구 이름. */
     districtName: district.data?.name ?? null,
-    /** 내 위치를 쓰려면 먼저 풀어야 할 것. 누르기 전에 알려 준다. */
+    /** 내 위치를 쓰려면 먼저 풀어야 할 것을 누르기 전에 알려 준다. */
     locationHint:
       geo.permission === 'denied'
         ? ('denied' as const)

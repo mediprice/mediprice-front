@@ -10,10 +10,7 @@ export type SelectOption = { value: string; label: string };
 /** Radix Select는 빈 문자열을 값으로 쓸 수 없어 "전체"처럼 비어 있는 선택을 이 값으로 바꿔 다룬다. */
 const EMPTY = '__all__';
 
-/**
- * 브라우저 기본 셀렉트 대신 쓰는 고르기(시안 C). 둥근 칸을 누르면 목록이 떠서 고른 항목에 체크가 보인다.
- * name을 주면 폼 제출 값도 함께 보낸다. 빈 문자열("전체")도 값으로 쓸 수 있다.
- */
+/** 브라우저 기본 셀렉트 대신 쓰며(시안 C), name을 주면 폼 제출 값도 함께 보낸다. */
 export function Select({
   id,
   name,
@@ -63,7 +60,7 @@ export function Select({
         )}
       >
         <span className="min-w-0 truncate">
-          {/** 값을 부모가 쥐고 있으면 이름을 바로 그려, 스크립트가 붙기 전에도 칸이 비어 보이지 않게 한다. */}
+          {/* 값을 부모가 쥐고 있으면 이름을 바로 그려, 스크립트가 붙기 전에도 칸이 비어 보이지 않게 한다. */}
           <RadixSelect.Value>
             {value === undefined
               ? undefined

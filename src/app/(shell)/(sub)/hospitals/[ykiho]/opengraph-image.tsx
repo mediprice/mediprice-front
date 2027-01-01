@@ -23,7 +23,7 @@ export const alt = createTranslator({
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-/** 병원 이름, 종별·지역, 공개한 비급여 항목 수, 공개 가격 기준일. 병원 키 형식이 아니면 백엔드에 묻지 않고 공통 문구로 그린다. */
+/** 병원 키 형식이 아니면 백엔드에 묻지 않고 공통 문구로 그린다. */
 export default async function HospitalOpengraphImage({
   params,
 }: {

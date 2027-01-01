@@ -6,7 +6,7 @@ import { startNavigation } from '@/lib/navigation/start-navigation';
 
 import { searchSubmitHref } from './search-submit';
 
-/** 검색 양식(`next/form`)의 보내기. 빈 검색어는 브라우저 말풍선 대신 자체 안내를 띄우고, 보낼 때는 이동 진행 막대를 켠다. */
+/** 빈 검색어는 브라우저 말풍선 대신 자체 안내를 띄우고, 보낼 때는 이동 진행 막대를 켠다. */
 export function useSearchSubmit() {
   const [isKeywordMissing, setIsKeywordMissing] = useState(false);
   return {

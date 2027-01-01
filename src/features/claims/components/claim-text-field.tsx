@@ -5,7 +5,6 @@ import { FIELD_CLASS } from '@/components/ui/field';
 import { claimFormErrorKey } from '@/features/claims/schemas';
 import { cn } from '@/lib/utils';
 
-/** 한 줄 입력 칸. 안내 문구는 항상 보이고, 오류는 그 아래에 붙는다. */
 export function ClaimTextField({
   id,
   label,

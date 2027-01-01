@@ -9,7 +9,7 @@ import type { components } from '@/lib/api/schema';
 type Item = components['schemas']['NpayItemDetailResponse'];
 type Translate = Awaited<ReturnType<typeof getTranslations<'items.metadata'>>>;
 
-/** 항목 이름을 제목에, 서울·경기 평균이 있으면 설명에 넣는다. 백엔드가 답하지 않았으면(null) 공통 문구다. */
+/** 백엔드가 답하지 않았으면(null) 공통 문구다. */
 export function buildItemMetadata({
   code,
   item,
@@ -22,7 +22,6 @@ export function buildItemMetadata({
   item: Item | null;
   summary: PriceSummary | null;
   regionLabel: string;
-  /** 공유 미리보기의 사이트 이름(루트 metadata.title과 같다). */
   siteName: string;
   t: Translate;
 }): Metadata {

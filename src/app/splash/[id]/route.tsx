@@ -15,7 +15,7 @@ export function generateStaticParams() {
   return SPLASH_SCREENS.map(({ id }) => ({ id }));
 }
 
-/** globals.css의 어두운 바탕색. */
+/** globals.css의 어두운 바탕색과 같은 값이다. */
 const DARK_BG = '#121418';
 
 export async function GET(

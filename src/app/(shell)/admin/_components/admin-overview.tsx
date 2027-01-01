@@ -15,9 +15,19 @@ import { errorMessageKey } from '@/lib/api/error-message';
 
 const QUEUES_HEADING_ID = 'admin-queues';
 
-function PendingReportsCard() {
+function CountError({ error }: { error: unknown }) {
   const t = useTranslations('admin.overview');
   const tErrors = useTranslations('errors');
+  return (
+    <div role="alert" className="flex flex-col gap-0.5 text-body-sm">
+      <p className="text-danger">{t('countError')}</p>
+      <p className="text-text-secondary">{tErrors(errorMessageKey(error))}</p>
+    </div>
+  );
+}
+
+function PendingReportsCard() {
+  const t = useTranslations('admin.overview');
   const count = useQuery(adminQueries.pendingCount());
 
   return (
@@ -29,12 +39,7 @@ function PendingReportsCard() {
       {count.isPending ? (
         <Skeleton className="h-8 w-24" />
       ) : count.isError ? (
-        <div role="alert" className="flex flex-col gap-0.5 text-body-sm">
-          <p className="text-danger">{t('countError')}</p>
-          <p className="text-text-secondary">
-            {tErrors(errorMessageKey(count.error))}
-          </p>
-        </div>
+        <CountError error={count.error} />
       ) : (
         <p className="text-heading tabular-nums">
           {count.data > 0
@@ -54,10 +59,8 @@ function PendingReportsCard() {
   );
 }
 
-/** 대기와 기한 지남을 함께 보여 준다. */
 function PendingClaimsCard() {
   const t = useTranslations('admin.overview');
-  const tErrors = useTranslations('errors');
   const pending = useQuery(adminClaimQueries.count('PENDING'));
   const overdue = useQuery(adminClaimQueries.count('EXPIRED_PENDING'));
   const error = pending.error ?? overdue.error;
@@ -72,12 +75,7 @@ function PendingClaimsCard() {
       {pending.isPending || overdue.isPending ? (
         <Skeleton className="h-8 w-24" />
       ) : error ? (
-        <div role="alert" className="flex flex-col gap-0.5 text-body-sm">
-          <p className="text-danger">{t('countError')}</p>
-          <p className="text-text-secondary">
-            {tErrors(errorMessageKey(error))}
-          </p>
-        </div>
+        <CountError error={error} />
       ) : total === 0 ? (
         <p className="text-heading">{t('claimsNone')}</p>
       ) : (

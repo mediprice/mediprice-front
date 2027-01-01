@@ -7,7 +7,7 @@ import { BrandLink } from './brand-link';
 import type { NavItem } from './nav-item';
 import { NavLink } from './nav-link';
 
-/** 데스크톱(lg 이상) 상단 내비게이션. 활성 항목은 굵기 대신 밑줄로 표시해 옆 항목이 밀리지 않게 한다. */
+/** 활성 항목은 굵기 대신 밑줄로 표시해 옆 항목이 밀리지 않게 한다. */
 export function TopNav({
   items,
   actions,

@@ -15,10 +15,7 @@ import {
 import { useSession } from '@/features/auth/use-session';
 import { subscribeRequiredConsentsMissing } from '@/lib/api/session-events';
 
-/**
- * 셸에 한 번 둔다. 내 정보가 필수 동의 누락을 알리면(로그인 중 약관이 바뀐 경우 등) 동의 화면으로 보내고, 그동안 화면을 가린다. 약관 문서는 읽을 수 있게 둔다.
- * 쓰기 요청이 필수 동의 누락(403)으로 거부되면 내 정보를 다시 받아 같은 흐름으로 보낸다.
- */
+/** 필수 동의가 빠졌으면 동의 화면으로 보내고 그동안 화면을 가리되, 약관 문서는 읽을 수 있게 둔다. */
 export function ConsentGate() {
   const t = useTranslations('auth.consent');
   const router = useRouter();
@@ -28,6 +25,7 @@ export function ConsentGate() {
   const isBlocked =
     needsRequiredConsent(user) && !isConsentExemptPath(pathname);
 
+  /** 쓰기 요청이 필수 동의 누락(403)으로 거부되면 내 정보를 다시 받아 같은 흐름으로 보낸다. */
   useEffect(
     () =>
       subscribeRequiredConsentsMissing(() => {

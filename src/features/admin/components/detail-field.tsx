@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** 검토 다이얼로그의 이름–값 한 줄. dl 안에서 쓴다. */
+/** dt·dd를 내므로 dl 안에서 쓴다. */
 export function DetailField({
   label,
   children,

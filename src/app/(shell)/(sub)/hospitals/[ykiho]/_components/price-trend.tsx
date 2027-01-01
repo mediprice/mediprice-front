@@ -11,7 +11,6 @@ import { TrendChart } from './trend-chart';
 
 type Trend = Extract<TrendSummary, { kind: 'trend' }>;
 
-/** 두 달 이상 기록이 있을 때만 뜨는 가격 추이 카드. 기본으로 펼쳐 둔다. */
 export function PriceTrend({
   summary,
   name,

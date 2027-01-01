@@ -8,7 +8,7 @@ import {
 } from '@/features/medical-profile/schemas';
 import { cn } from '@/lib/utils';
 
-/** 글 칸 하나(라벨과 입력). 글자 수는 저장할 때처럼 앞뒤 공백을 빼고 센다. */
+/** 글자 수는 저장할 때처럼 앞뒤 공백을 빼고 센다. */
 export function ProfileTextField({
   id,
   label,
@@ -19,9 +19,9 @@ export function ProfileTextField({
 }: Omit<ComponentProps<'textarea'>, 'id' | 'value'> & {
   id: string;
   label: string;
-  /** 지금 입력된 글(글자 수 표시용). 입력은 register로 받는다. */
+  /** 글자 수 표시용이고 입력 자체는 register로 받는다. */
   text: string;
-  /** zod·서버 오류 메시지(키). */
+  /** zod·서버 오류 메시지 키다. */
   error?: string;
 }) {
   const t = useTranslations('library.medicalProfile');

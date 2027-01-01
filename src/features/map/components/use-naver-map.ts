@@ -30,10 +30,7 @@ export function toNaverBounds(api: NaverMapsApi, area: MapSearchArea) {
   );
 }
 
-/**
- * SDK를 불러와 지도를 만든다. 키가 없거나, 스크립트를 못 받았거나, 인증에 실패하면 'unavailable'이고
- * 화면은 지도 없이 목록으로 계속 쓸 수 있다.
- */
+/** 키가 없거나 SDK 로딩·인증에 실패하면 'unavailable'이고, 화면은 지도 없이 목록으로 계속 쓸 수 있다. */
 export function useNaverMap(
   container: HTMLDivElement | null,
   initialArea: MapSearchArea,
@@ -91,11 +88,7 @@ export function useNaverMap(
   return { handle: status === 'ready' ? handle : null, status };
 }
 
-/**
- * 네이버 로고·지도 데이터 링크(외부 사이트)는 보이게 두되 Tab 순서에서는 뺀다. 키보드 사용자가 본문 대신
- * 10px짜리 이름 없는 링크부터 지나지 않게 한다. 글자가 없는 법적 고지 링크(ssl.pstatic.net)에는 이름을 붙인다.
- * SDK가 나중에 그리므로 바뀔 때마다 다시 적용한다.
- */
+/** 키보드 사용자가 이름 없는 외부 링크부터 지나지 않게 하며, SDK가 나중에 그리므로 바뀔 때마다 다시 적용한다. */
 function keepNaverLinksOutOfTabOrder(
   container: HTMLElement,
   legalLabel: string,

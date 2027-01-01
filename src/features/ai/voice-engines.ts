@@ -6,7 +6,7 @@ export type VoiceHandlers = {
   onInterim: (text: string) => void;
   /** 브라우저 음성 인식이 끝났을 때의 글. */
   onText: (text: string) => void;
-  /** 녹음이 끝났을 때의 음성. 서버 변환은 부르는 쪽이 한다. */
+  /** 녹음이 끝났을 때의 음성이고, 서버 변환은 부르는 쪽이 한다. */
   onAudio: (audio: Blob) => void;
   onError: (error: VoiceError) => void;
 };
@@ -42,7 +42,7 @@ type RecognitionConstructor = new () => Recognition;
 function findRecognition(): RecognitionConstructor | null {
   for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
     const value: unknown = Reflect.get(window, name);
-    /** 표준화 전 API라 lib.dom에 생성자 타입이 없다. pickVoiceEngine이 함수인지 확인했다. */
+    /** 표준화 전 API라 lib.dom에 생성자 타입이 없어, 함수인지 확인한 뒤 단언한다. */
     if (typeof value === 'function') return value as RecognitionConstructor;
   }
   return null;

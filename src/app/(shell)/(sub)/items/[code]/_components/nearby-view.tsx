@@ -53,7 +53,7 @@ function rememberScroll(event: Event) {
   }
 }
 
-/** 지역 가격 줄과 같은 평평한 3줄: 이름|가격, 종별·거리|평균 꼬리표, 길찾기·전화·비교. 줄 전체는 병원 화면 링크다. */
+/** 줄 전체가 병원 화면 링크다(이름 링크의 after가 줄을 덮는다). */
 function NearbyRow({
   hospital,
   code,
@@ -110,7 +110,7 @@ function NearbyRow({
           <AverageTag price={hospital.minPrice} average={average} />
         )}
       </div>
-      {/** 버튼 사이 틈을 눌러도 줄 링크로 넘어가지 않게 묶음째 링크 위에 올린다. */}
+      {/* 버튼 사이 틈을 눌러도 줄 링크로 넘어가지 않게 묶음째 링크 위에 올린다. */}
       <div className="relative z-10 mt-2 flex flex-wrap items-center gap-2">
         <DirectionsButton
           name={hospital.name}
@@ -138,7 +138,6 @@ function NearbyRow({
   );
 }
 
-/** 내 위치 주변에서 이 항목 가격이 있는 병원. 모바일은 지도 위 끌어 올리는 목록, 데스크톱은 지도와 목록을 나란히 둔다. */
 export function NearbyView({
   code,
   position,
@@ -148,7 +147,7 @@ export function NearbyView({
 }: {
   code: string;
   position: LatLng;
-  /** 항목 머리(제목·분류·공유). 데스크톱은 목록 위, 모바일은 병원 줄을 가리지 않게 목록 아래에 둔다. */
+  /** 항목 머리이며, 모바일은 병원 줄을 가리지 않게 목록 아래에 둔다. */
   explanation?: ReactNode;
   /** 목록 바로 위의 출처 한 문장. */
   note?: ReactNode;
@@ -159,7 +158,7 @@ export function NearbyView({
   const tActions = useTranslations('common.actions');
   const whenOnline = useWhenOnline();
   const { sort, radius } = readNearbyOptions(useSearchParams());
-  /** 정렬·반경은 주소에 둬서 상세를 보고 돌아와도 남는다. 서버 화면을 다시 부르지 않게 history로만 고친다. */
+  /** 정렬·반경은 서버 화면을 다시 부르지 않게 history로만 주소를 고친다. */
   const setOptions = (next: Partial<NearbyOptions>) => {
     const query = writeNearbyOptions(window.location.search, {
       sort,
@@ -220,7 +219,7 @@ export function NearbyView({
     [hospitals, t],
   );
 
-  /** 핀을 누르면 그 병원 줄을 보인다. 모바일은 시트를 반 높이로 열고 시트 안에서만 민다(scrollIntoView는 페이지까지 민다). */
+  /** scrollIntoView는 페이지까지 밀므로 모바일은 시트를 반 높이로 열고 시트 안에서만 민다. */
   const select = (id: string) => {
     setSelectedId(id);
     const row = document.getElementById(`nearby-${id}`);
@@ -306,7 +305,7 @@ export function NearbyView({
   const wider = RADIUS_OPTIONS.find((value) => value > radius);
   const list = (
     <div className="flex flex-col">
-      {/** 데스크톱은 위의 항목 머리가 같은 문장을 이미 보인다. */}
+      {/* 데스크톱은 위의 항목 머리가 같은 문장을 이미 보인다. */}
       {!isDesktop && note}
       {query.isPending ? (
         <ul aria-busy="true" className="divide-y divide-hairline">

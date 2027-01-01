@@ -4,19 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
-import { SelectedItemCard } from '@/app/(shell)/(sub)/hospitals/[ykiho]/_components/selected-item-card';
-import {
-  useItemPrices,
-  usePriceTrend,
-  useRegionSummary,
-} from '@/app/(shell)/(sub)/hospitals/[ykiho]/_components/use-item-prices';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton } from '@/features/favorites/components/favorite-button';
 import { DirectionsButton } from '@/features/hospitals/components/directions-button';
 import { OpenStatusLine } from '@/features/hospitals/components/open-status-line';
+import { SelectedItemCard } from '@/features/hospitals/components/selected-item-card';
 import {
   toTelHref,
   type VariantSelection,
@@ -34,16 +29,40 @@ import {
   priceRowName,
 } from '@/features/hospitals/price-groups';
 import { hospitalQueries } from '@/features/hospitals/queries';
+import {
+  useItemPrices,
+  usePriceTrend,
+  useRegionSummary,
+} from '@/features/hospitals/use-item-prices';
 import type { LatLng } from '@/features/map/map-geo';
 import { useDistanceLabel } from '@/features/map/use-distance-label';
 import { DEFAULT_REGION } from '@/features/regions/service-region';
 
 import { OfferingPriceText } from './offering-price-text';
 
-/** 한 분류에서 처음 보여 줄 항목 수. 병원에 따라 수백 개라 나머지는 펼쳐서 본다. */
+/** 병원에 따라 항목이 수백 개라 한 분류에서 이만큼만 먼저 보여 준다. */
 const GROUP_PREVIEW = 5;
 
-/** 데스크톱 왼쪽 패널의 병원 머리(목록으로, 이름, 진료 상태, 길찾기·전화·관심). 모바일은 요약 카드가 대신한다. */
+function BackButton({
+  onClick,
+  children,
+}: {
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="-ml-2 flex min-h-11 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
+    >
+      <ChevronLeft aria-hidden="true" className="size-5" />
+      {children}
+    </button>
+  );
+}
+
+/** 데스크톱 왼쪽 패널의 병원 머리이고, 모바일은 HospitalPeekCard가 대신한다. */
 export function HospitalPanelHeader({
   ykiho,
   distanceMeters,
@@ -65,14 +84,7 @@ export function HospitalPanelHeader({
       : null;
   return (
     <div className="flex flex-col gap-3 pt-4 px-page pb-4">
-      <button
-        type="button"
-        onClick={onBack}
-        className="-ml-2 flex min-h-11 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
-      >
-        <ChevronLeft aria-hidden="true" className="size-5" />
-        {t('back')}
-      </button>
+      <BackButton onClick={onBack}>{t('back')}</BackButton>
       <h2
         data-hospital-title
         tabIndex={-1}
@@ -138,10 +150,6 @@ function ClassAndDistance({
   return <>{[className, distance].filter(Boolean).join(' · ')}</>;
 }
 
-/**
- * 병원 패널 본문: 공개 가격 항목(분류별로 묶은 항목과 가격). 항목을 누르면 병원 상세와 같은 가격 카드가 이 자리에서 열린다.
- * 분야 칩을 골랐으면 그 분야만 먼저 보여 주고, 다른 분야는 펼쳐서 본다.
- */
 export function HospitalOfferings({
   ykiho,
   categoryCodes,
@@ -152,11 +160,11 @@ export function HospitalOfferings({
 }: {
   ykiho: string;
   categoryCodes: readonly string[] | null;
-  /** 지도에서 보던 항목. 있으면 그 항목(과 같은 분류)을 맨 앞에 두고 상세 링크에도 실어 보낸다. */
+  /** 지도에서 보던 항목이 있으면 그 항목(과 같은 분류)을 맨 앞에 두고 상세 링크에도 실어 보낸다. */
   item: string | null;
   itemName: string;
   fieldName: string | null;
-  /** 항목 가격 카드를 열 때(시트 스크롤을 맨 위로). */
+  /** 항목 가격 카드를 열 때 부른다(시트 스크롤을 맨 위로). */
   onOpenItem: () => void;
 }) {
   const t = useTranslations('map.hospital');
@@ -337,7 +345,6 @@ function OfferingGroup({
   );
 }
 
-/** 항목 하나를 고르면 병원 상세와 같은 가격 카드(이 병원 가격, 서울·경기 평균과의 비교)를 보여 준다. */
 function ItemPriceView({
   ykiho,
   item,
@@ -358,14 +365,7 @@ function ItemPriceView({
   const summary = useRegionSummary(item, DEFAULT_REGION);
   return (
     <div className="flex flex-col gap-4 pt-2 px-page pb-6">
-      <button
-        type="button"
-        onClick={onBack}
-        className="-ml-2 flex min-h-11 items-center gap-1 self-start rounded-full px-2 text-label text-text-secondary hover:bg-surface active:bg-surface"
-      >
-        <ChevronLeft aria-hidden="true" className="size-5" />
-        {t('backToOfferings')}
-      </button>
+      <BackButton onClick={onBack}>{t('backToOfferings')}</BackButton>
       <SelectedItemCard
         ykiho={ykiho}
         item={item}

@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 
 type AdminNavItem = { key: 'overview' | 'reports' | 'claims'; href: Route };
 
-/** 처리 대기열이 늘면 항목을 더한다. */
 const ITEMS: readonly AdminNavItem[] = [
   { key: 'overview', href: '/admin' },
   { key: 'reports', href: '/admin/reports' },
@@ -20,7 +19,6 @@ function isCurrent(pathname: string, href: string) {
     : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** 운영 화면의 탭. 현재 항목은 굵기와 밑줄로 함께 알린다. */
 export function AdminNav() {
   const t = useTranslations('admin.nav');
   const pathname = usePathname();

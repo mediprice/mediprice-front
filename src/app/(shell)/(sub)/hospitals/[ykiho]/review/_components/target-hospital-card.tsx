@@ -9,13 +9,12 @@ import { hospitalQueries } from '@/features/hospitals/queries';
 import { formatLocation } from '@/features/regions/format-location';
 import { errorMessageKey } from '@/lib/api/error-message';
 
-/** 후기를 쓸 병원. 후기 화면에서는 바꿀 수 없어 잠금 표시와 함께 보여 준다. */
+/** 후기 화면에서는 병원을 바꿀 수 없어 잠금 표시와 함께 보여 준다. */
 export function TargetHospitalCard({
   ykiho,
   fallbackName,
 }: {
   ykiho: string;
-  /** 병원 정보를 못 받았을 때 쓸 이름(수정할 후기에 담긴 병원 이름). */
   fallbackName?: string | null;
 }) {
   const t = useTranslations('reviews.form');

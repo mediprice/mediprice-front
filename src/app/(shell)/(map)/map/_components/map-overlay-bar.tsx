@@ -7,10 +7,7 @@ import { useTranslations } from 'next-intl';
 import { HOME_CATEGORIES, type HomeCategoryId } from '@/features/npay/catalog';
 import { cn } from '@/lib/utils';
 
-/**
- * 지도 탭 위쪽 줄: 이름 검색(검색 화면으로)과 분야 칩. 항목을 정해 들어왔으면 칩 대신 그 항목 이름과 지우기가 있다.
- * floating은 모바일 지도 위에 떠 있는 모양, panel은 데스크톱 왼쪽 패널 안의 모양이다.
- */
+/** floating은 모바일 지도 위에 떠 있는 모양, panel은 데스크톱 왼쪽 패널 안의 모양이다. */
 export function MapOverlayBar({
   variant,
   item,

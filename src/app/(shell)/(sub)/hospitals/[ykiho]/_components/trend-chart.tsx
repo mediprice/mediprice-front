@@ -10,7 +10,7 @@ function cssVars(vars: Record<`--${string}`, string>) {
   return vars as CSSProperties;
 }
 
-/** 단일 시리즈 선 차트. 화면 읽기 프로그램에는 같은 값을 표로 준다. */
+/** 화면 읽기 프로그램에는 같은 값을 표로 준다. */
 export function TrendChart({
   summary,
   name,

@@ -11,7 +11,7 @@ import {
 import type { ViewHistory } from '@/features/history/queries';
 import { cn } from '@/lib/utils';
 
-/** 줄 전체가 다시 보기 링크다(제목 링크를 줄 크기로 넓힌다). 삭제는 링크 위에 따로 놓인 아이콘 버튼이다. */
+/** 제목 링크를 줄 크기로 넓혀 줄 전체를 누르게 하고, 삭제 버튼은 그 위에 놓는다. */
 export function HistoryEntry({
   entry,
   onRemove,

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 
-/** 자해·자살 표현이면 대화를 멈추고 109 안내만 남긴다. 안내 문장은 AI 서버의 고정 문구(SELF_HARM_REPLY)가 말풍선에 있다. */
+/** 자해·자살 표현이면 109 안내만 남기고, 안내 문장은 AI 서버의 고정 문구(SELF_HARM_REPLY)가 말풍선에 있다. */
 export function CrisisCard() {
   const t = useTranslations('ai.safety');
   return (

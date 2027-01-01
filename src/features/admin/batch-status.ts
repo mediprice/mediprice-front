@@ -1,3 +1,4 @@
+/** Spring Batch의 BatchStatus 이름과 같다. */
 const BATCH_STATUSES = [
   'COMPLETED',
   'STARTING',
@@ -14,7 +15,6 @@ export type BatchTone = 'positive' | 'warning' | 'running';
 
 const RUNNING = new Set<string>(['STARTING', 'STARTED', 'STOPPING']);
 
-/** Spring Batch의 BatchStatus 이름. 모르는 값은 UNKNOWN으로 다룬다. */
 export function batchStatusKey(status: string | null): BatchStatusKey {
   if (status === null) return 'none';
   return BATCH_STATUSES.find((candidate) => candidate === status) ?? 'UNKNOWN';

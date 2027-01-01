@@ -8,11 +8,11 @@ import { callBackend, SECRET_HEADER } from './upstream';
 
 export type ExchangeResult =
   | { status: 'ok'; tokens: Tokens }
-  /** 코드가 없거나 만료·사용됐거나 확인 값이 다르다(백엔드는 비밀값이 없으면 403). 다시 로그인해야 한다. */
+  /** 코드가 없거나 만료·사용됐거나 확인 값이 달라(백엔드는 비밀값이 없으면 403) 다시 로그인해야 한다. */
   | { status: 'rejected' }
   | { status: 'unavailable' };
 
-/** 콜백의 일회용 로그인 코드를 BFF 비밀값과 함께 백엔드에서 토큰으로 바꾼다. 코드만 새어도 비밀값 없이는 쓸 수 없다. */
+/** 일회용 로그인 코드를 BFF 비밀값과 함께 토큰으로 바꾸므로 코드만 새어도 비밀값 없이는 쓸 수 없다. */
 export async function exchangeLoginCode(
   body: { code: string; loginState: string },
   incoming: Headers,

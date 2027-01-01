@@ -5,7 +5,7 @@ import { PageContainer } from '@/components/layout/page-container';
 import { SectionHeader } from '@/components/ui/section-header';
 import type { SiteStats } from '@/server/api/home-data';
 
-/** Figma "07 신뢰 안내"와 지금 볼 수 있는 병원·항목·가격 수, 데이터 기준일. stats가 없으면(통계 API 장애·배포 전) 숫자 없이 그린다. */
+/** stats가 없으면(통계 API 장애·배포 전) 숫자 없이 그린다. */
 export function TrustSection({ stats }: { stats: SiteStats | null }) {
   const t = useTranslations('home.trust');
   const format = useFormatter();

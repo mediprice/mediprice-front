@@ -9,7 +9,6 @@ import { formatItemPath } from '@/features/npay/item-name';
 
 import { PriceRow } from './price-row';
 
-/** 병원들이 함께 공개한 다른 항목. 분류마다 tbody 하나로 묶고 분류 이름을 그 묶음의 머리글로 둔다. */
 export function CommonItemRows({
   hospitals,
   items,

@@ -37,7 +37,7 @@ export function ClaimView({
   const format = useFormatter();
   const queryClient = useQueryClient();
   const hospital = useQuery(hospitalQueries.detail(ykiho));
-  /** 병원 화면에서 넘어왔을 때만 후기 내용을 안다. 접수하면 목록이 다시 받아져 사라지므로 처음 값을 둔다. */
+  /** 접수하면 목록이 다시 받아져 캐시에서 사라지므로 처음 찾은 후기를 붙잡아 둔다. */
   const [review] = useState(() =>
     findCachedHospitalReview(queryClient, ykiho, reviewId),
   );
@@ -88,7 +88,7 @@ export function ClaimView({
           >
             {t('target')}
           </h2>
-          {/** 내부 후기 번호는 보이지 않는다(접수에는 주소의 번호를 쓴다). 후기는 병원 이름과 아래 작성자·별점·작성일로 알아본다. */}
+          {/* 내부 후기 번호는 보여 주지 않고 병원 이름과 작성자·별점·작성일로 알아보게 한다. */}
           {hospital.isPending ? (
             <Skeleton className="my-0.5 h-5 w-44" />
           ) : (

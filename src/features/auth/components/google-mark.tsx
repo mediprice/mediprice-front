@@ -1,4 +1,4 @@
-/** Google 브랜드 가이드의 4색 G 로고. 브랜드 색이라 토큰을 쓰지 않는다. */
+/** Google 브랜드 가이드의 4색 G 로고라 토큰 대신 브랜드 색을 쓴다. */
 export function GoogleMark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" className="size-5 shrink-0">

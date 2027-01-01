@@ -37,7 +37,6 @@ function Row({
   );
 }
 
-/** 홈의 분야 목록. 분야마다 대표 항목을 한 줄로 보여 줘 무엇이 들어 있는지 알 수 있게 하고, 끝에 내 주변 병원 입구를 둔다. */
 export function FieldList() {
   const t = useTranslations('home.categories');
   const ids = [...HOME_CATEGORIES.map(({ id }) => id), 'all' as const];

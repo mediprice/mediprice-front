@@ -26,7 +26,7 @@ export function preloadReportForm() {
   void import('./report-form');
 }
 
-/** S-20 후기 신고. 모바일은 바텀시트, 데스크톱은 가운데 모달이다. 이미 신고한 후기(409)는 실패가 아니라 결과로 보여 준다. */
+/** 이미 신고한 후기(409)는 실패가 아니라 결과로 보여 준다. */
 export function ReportDialog({
   review,
   open,

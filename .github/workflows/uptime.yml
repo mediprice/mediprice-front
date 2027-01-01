@@ -2,7 +2,7 @@ name: Uptime
 
 on:
   schedule:
-    # Off the hour: GitHub delays or drops jobs scheduled at busy minutes.
+    # 정각에는 GitHub이 예약 작업을 늦추거나 빠뜨리므로 정각을 피한다.
     - cron: '17,47 * * * *'
   workflow_dispatch:
 
@@ -16,8 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Neither URL may touch the database, which would keep it awake.
-      # The home page revalidates through the backend, so check a static page.
+      # DB를 깨우지 않도록 홈(백엔드로 revalidate) 대신 정적 페이지와 liveness만 확인한다.
       - name: Check site and backend
         run: |
           failed=0

@@ -7,7 +7,7 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useDialogHistory } from '@/components/ui/dialog-history';
 
-/** 비교함 비우기 확인. 확인 다이얼로그는 모든 화면 크기에서 가운데 320px 모달이다(docs 13.3). */
+/** 확인 다이얼로그는 모든 화면 크기에서 가운데 320px 모달이다(docs 13.3). */
 export function ClearCompareDialog({
   count,
   onConfirm,

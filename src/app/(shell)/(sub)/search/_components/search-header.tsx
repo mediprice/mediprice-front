@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { SearchForm } from './search-form';
 
-/** 검색어를 고쳐 다시 찾는 띠. 폼은 URL이 바뀔 때마다 새로 그려야 입력값이 URL과 맞으므로 key를 준다. */
+/** 폼은 URL이 바뀔 때마다 새로 그려야 입력값이 URL과 맞으므로 key를 준다. */
 export function SearchHeader({
   type,
   keyword,
@@ -22,7 +22,7 @@ export function SearchHeader({
   type: 'item' | 'hospital';
   keyword: string;
   region: ServiceRegion;
-  /** 데스크톱 경로의 마지막 이름. 없으면 경로를 그리지 않는다(분류 화면은 자기 경로가 있다). */
+  /** 없으면 경로를 그리지 않는다(분류 화면은 자기 경로가 있다). */
   current?: string;
   className?: string;
 }) {

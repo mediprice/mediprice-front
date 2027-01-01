@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 type Option<T extends string> = { value: T; label: string };
 
-/** 몇 개 중 하나를 고르는 라디오 묶음(Figma "세그먼트"). 좁거나 글자가 크면 줄을 바꾼다. 네이티브 radio라 화살표 키로 옮겨 다닌다. 묶음 이름은 aria-labelledby로 준다. */
+/** 네이티브 radio라 화살표 키로 옮겨 다니며, 묶음 이름은 aria-labelledby로 준다. */
 export function SegmentedControl<T extends string>({
   name,
   value,

@@ -1,4 +1,4 @@
-/** 병원이 가운데에 오고, 가까운 이웃 몇 곳이 함께 보이는 폭(최소·최대). */
+/** 가까운 이웃 몇 곳이 함께 보이는 지도 폭의 최소·최대(m)다. */
 const MIN_VIEW_RADIUS = 400;
 const MAX_VIEW_RADIUS = 1000;
 const NEIGHBORS_IN_VIEW = 4;

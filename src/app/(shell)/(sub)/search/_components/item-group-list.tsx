@@ -13,17 +13,13 @@ import { ItemRow } from './item-row';
 import { KeepPhrase } from './keep-phrase';
 import { UnpricedItems } from './unpriced-items';
 
-/**
- * 가격이 있는 항목을 "분야 > 중분류" 머리 아래에 묶고, 그 지역에 가격이 없는 항목은 맨 아래 접힌 목록으로 모은다.
- * 가격 유무는 목록 조회 때 이미 알고 있고, 페이지마다 묶어 뒤에 붙이므로 "더 보기"를 눌러도 이미 본 행이 옮겨 가지 않는다.
- */
+/** 페이지마다 묶어 뒤에 붙이므로 "더 보기"를 눌러도 이미 본 행이 옮겨 가지 않는다. */
 export function ItemGroupList({
   pages,
   region,
   headingAs: Heading = 'h2',
   omitSharedMajor = false,
 }: {
-  /** 받은 순서대로의 페이지. */
   pages: readonly (readonly ItemResult[])[];
   region: ServiceRegion;
   headingAs?: 'h2' | 'h3';

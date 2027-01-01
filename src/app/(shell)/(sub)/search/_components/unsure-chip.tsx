@@ -8,7 +8,7 @@ import { Chip } from '@/components/ui/chip';
 import { queueAsk } from '@/features/ai/queued-ask';
 import { startNavigation } from '@/lib/navigation/start-navigation';
 
-/** 하위 분류를 고르기 어려울 때 AI 찾기로 넘긴다. 바로 보내지 않고 입력창에만 채워, 하루 이용 횟수를 쓰지 않는다. */
+/** 바로 보내지 않고 AI 입력창에만 채워, 하루 이용 횟수를 쓰지 않는다. */
 export function UnsureChip({ name }: { name: string }) {
   const t = useTranslations('search.category');
   const router = useRouter();

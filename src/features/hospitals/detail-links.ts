@@ -2,7 +2,7 @@ import { z } from 'zod/mini';
 
 const npayCodeSchema = z.string().check(z.regex(/^[A-Za-z0-9]{1,20}$/));
 
-/** URL의 item 파라미터. 배열이거나 형식이 맞지 않으면 선택하지 않은 것으로 본다. */
+/** 배열이거나 형식이 맞지 않으면 선택하지 않은 것으로 본다. */
 export function parseItemParam(value: unknown): string | null {
   const result = npayCodeSchema.safeParse(value);
   return result.success ? result.data : null;
@@ -27,10 +27,7 @@ export function parseYkiho(value: string): string | null {
 
 type LatLng = { lat: number; lng: number };
 
-/**
- * 네이버 지도 앱의 대중교통 길찾기(URL Scheme, nmap://route/public). 출발지를 모르면 비워서 앱이 현재 위치에서 시작한다.
- * 기기에서 이미 아는 위치만 출발지로 넘기며, 이 값은 우리 서버로 가지 않는다. appname은 웹이면 이 사이트 주소다.
- */
+/** 기기에서 이미 아는 위치만 출발지로 넘기고, 모르면 비워서 앱이 현재 위치에서 시작하게 한다. */
 export function buildNaverRouteScheme(
   destination: LatLng & { name: string },
   appname: string,
@@ -50,7 +47,7 @@ export function buildNaverRouteScheme(
   return `nmap://route/public?${params.toString()}`;
 }
 
-/** 카카오맵 앱의 대중교통 길찾기. 출발지를 모르면 sp를 빼서 앱이 현재 위치에서 시작한다. */
+/** 출발지를 모르면 sp를 빼서 앱이 현재 위치에서 시작하게 한다. */
 export function buildKakaoRouteScheme(
   destination: LatLng,
   origin?: LatLng | null,
@@ -59,7 +56,7 @@ export function buildKakaoRouteScheme(
   return `kakaomap://route?${start}ep=${destination.lat},${destination.lng}&by=PUBTRANS`;
 }
 
-/** 카카오맵 웹 길찾기(도착지 고정). 앱이 없을 때 쓴다. */
+/** 앱이 없을 때 쓰는 웹 길찾기다(도착지 고정). */
 export function buildKakaoWebUrl(destination: LatLng & { name: string }) {
   return `https://map.kakao.com/link/to/${encodeURIComponent(destination.name)},${destination.lat},${destination.lng}`;
 }
@@ -88,7 +85,6 @@ export function toHomepageUrl(value: string | null | undefined) {
   }
 }
 
-/** 전화번호에서 숫자와 +만 남겨 tel: 링크를 만든다. 숫자가 너무 적으면 링크를 만들지 않는다. */
 export function toTelHref(phone: string | null | undefined) {
   const digits = phone?.replace(/[^\d+]/g, '') ?? '';
   return digits.replace(/\D/g, '').length >= 7 ? `tel:${digits}` : null;
@@ -97,7 +93,7 @@ export function toTelHref(phone: string | null | undefined) {
 const BACK_KEYS = new Set(['region', 'sggu', 'institution', 'sort', 'prices']);
 const BACK_VALUE = /^[A-Za-z0-9_-]{1,40}$/;
 
-/** 항목 가격 화면(S-06)이 넘긴 검색 조건. 허용한 키와 안전한 값만 있을 때만 쿼리 문자열로 돌려준다. */
+/** 항목 가격 화면이 넘긴 검색 조건은 허용한 키와 안전한 값만 있을 때만 쿼리 문자열로 돌려준다. */
 export function parseBackParam(value: unknown): string | null {
   if (typeof value !== 'string' || value === '' || value.length > 200) {
     return null;
@@ -125,7 +121,7 @@ const variantSchema = z.object({
   ),
 });
 
-/** 목록 행이 보여 준 세부 항목(이름과 가격). 같은 이름이 여러 가격으로 있을 수 있어 가격을 함께 받는다. */
+/** 같은 이름이 여러 가격으로 있을 수 있어 가격을 함께 받는다. */
 export function parseVariantParam(
   variant: unknown,
   price: unknown,
@@ -135,7 +131,7 @@ export function parseVariantParam(
   return { name: result.data.variant, price: result.data.price ?? null };
 }
 
-/** 병원 화면이 목록 행과 같은 세부 항목을 먼저 고르도록 붙이는 쿼리. parseVariantParam과 짝이다. */
+/** 병원 화면이 목록 행과 같은 세부 항목을 먼저 고르도록 붙이며, parseVariantParam과 짝이다. */
 export function variantQuery(selection: { name: string; price: number }) {
   return { variant: selection.name, price: String(selection.price) };
 }

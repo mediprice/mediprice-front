@@ -45,7 +45,6 @@ export async function generateMetadata({
   });
 }
 
-/** 병원 상세(항목에서 왔으면 선택 카드까지)를 서버에서 익명으로 읽어 HTML에 담고, 브라우저는 같은 키로 이어받는다. */
 export default async function HospitalDetailPage({
   params,
   searchParams,

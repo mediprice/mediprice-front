@@ -8,7 +8,6 @@ type FactRow = {
   value: ReactNode | null | false;
 };
 
-/** 약관·방침의 이름-값 목록. 다른 화면처럼 상자 없이 가는 선으로만 나눈다. */
 export function FactList({ title, rows }: { title?: string; rows: FactRow[] }) {
   const visible = rows.filter((row) => row.value !== false);
   return (

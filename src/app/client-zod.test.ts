@@ -10,7 +10,7 @@ import {
   SRC,
 } from '@/test/client-graph';
 
-/** 폼(react-hook-form + zod 스키마)이 첫 화면에 있는 라우트. 이 화면들만 zod classic을 첫 로드에 받는다. */
+/** 첫 화면에 폼(react-hook-form + zod 스키마)이 있어 zod classic을 첫 로드에 받아도 되는 라우트다. */
 const FORM_ROUTES = [
   '(shell)/(tabs)/ai',
   '(shell)/admin',
